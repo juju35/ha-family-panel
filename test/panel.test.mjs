@@ -153,11 +153,18 @@ test("a day is planned in Mealie: a free slot gets a meal, a planned one is chan
 });
 
 test("without Mealie's update and delete actions, a planned meal is not offered for change", async () => {
-  const hass = makeHass({ services: { mealie: { get_mealplan: {}, set_mealplan: {}, set_random_mealplan: {} } } });
-  const el = await open("meals", hass);
-  await new Promise((r) => setTimeout(r, 20));
-  const html = el.shadowRoot.innerHTML;
-  // Tonight (planned) has no Change button; Saturday (free) can be planned
-  assert.doesNotMatch(html, /data-action="meal" data-day="2026-11-26"/);
-  assert.match(html, /data-action="meal" data-day="2026-11-28" data-type="dinner"/);
+  // The mock week: Saturday 28 Nov. is in the days drawn only around the mock's now
+  const realNow = Date.now;
+  Date.now = () => NOW;
+  try {
+    const hass = makeHass({ services: { mealie: { get_mealplan: {}, set_mealplan: {}, set_random_mealplan: {} } } });
+    const el = await open("meals", hass);
+    await new Promise((r) => setTimeout(r, 20));
+    const html = el.shadowRoot.innerHTML;
+    // Tonight (planned) has no Change button; Saturday (free) can be planned
+    assert.doesNotMatch(html, /data-action="meal" data-day="2026-11-26"/);
+    assert.match(html, /data-action="meal" data-day="2026-11-28" data-type="dinner"/);
+  } finally {
+    Date.now = realNow;
+  }
 });
