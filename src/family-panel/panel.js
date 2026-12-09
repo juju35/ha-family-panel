@@ -78,7 +78,7 @@ export const FP_CALENDAR_PIC = `<svg width="52" height="52" viewBox="0 0 58 58" 
 
 export class FamilyPanel extends HTMLElement {
   static STYLE = `
-    :host { display:block; min-height:100%; background:var(--primary-background-color); color:var(--primary-text-color);
+    :host { display:block; min-height:100%; background:transparent; color:var(--primary-text-color);
             --fp-accent:${FP_ACCENT}; --fp-card:var(--card-background-color, #fff); --fp-muted:var(--secondary-text-color, #5b6470);
             --fp-tile:color-mix(in srgb, var(--primary-text-color) 5%, var(--fp-card)); --fp-line:var(--divider-color, rgba(127,127,127,.2));
             --fp-good:#1e8e5a; --fp-warn:#c77700; --fp-bad:#d93838; --fp-info:#2f6fde; --fp-teal:#0e9aa7;
