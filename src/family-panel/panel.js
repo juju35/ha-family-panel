@@ -197,7 +197,6 @@ export class FamilyPanel extends HTMLElement {
     .count .num { font-size:30px; font-weight:800; letter-spacing:-.02em; color:color-mix(in srgb, var(--fp-teal) 80%, var(--primary-text-color)); line-height:1.1; }
     .rows { display:flex; flex-direction:column; gap:6px; font-size:13px; }
     .row { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--fp-tile); border-radius:10px; padding:9px 12px; min-width:0; }
-    .row.bad { background:color-mix(in srgb, var(--fp-bad) 10%, transparent); }
     .row > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .row label { display:flex; gap:10px; align-items:center; min-width:0; cursor:pointer; }
     .row.done { color:var(--fp-muted); text-decoration:line-through; }
@@ -206,9 +205,11 @@ export class FamilyPanel extends HTMLElement {
     .avg { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:4px 10px; align-items:center; font-size:12.5px; }
     .avg .bar { grid-column:1 / -1; margin-bottom:6px; }
     .picker { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
-    .chip.sel { box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--fp-accent) 40%, transparent); }
     .chip { cursor:default; border:0; font-family:inherit; }
-    button.chip { cursor:pointer; }
+    /* Chips that are buttons (child, period, meal): outlined, never filled; the selected one in the accent */
+    button.chip { cursor:pointer; background:transparent; color:var(--primary-text-color); border:1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); padding:4px 10px; }
+    button.chip:hover { background:color-mix(in srgb, var(--fp-accent) 8%, transparent); border-color:color-mix(in srgb, var(--fp-accent) 40%, transparent); }
+    button.chip.sel { border-color:color-mix(in srgb, var(--fp-accent) 60%, transparent); color:color-mix(in srgb, var(--fp-accent) 40%, var(--primary-text-color)); }
     .week { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:10px; }
     .day { min-height:260px; padding:10px; }
     .day.today { box-shadow:inset 0 0 0 1.5px var(--fp-accent), 0 6px 18px color-mix(in srgb, var(--fp-accent) 8%, transparent); }

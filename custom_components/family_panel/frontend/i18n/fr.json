@@ -133,6 +133,8 @@
   "punishment": "Punition",
   "exemption": "Dispense",
   "observation": "Observation",
+  "positive": "positive",
+  "negative": "négative",
   "justified": "justifiée",
   "not_justified": "non justifiée",
   "nothing_to_report": "Rien à signaler",

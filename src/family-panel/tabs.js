@@ -40,9 +40,7 @@ FamilyPanel.STYLE += `
   .item + .item { margin-top:7px; }
   .item .grow { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
   .item .grow .small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .item.bad { background:color-mix(in srgb, var(--fp-bad) 10%, var(--fp-tile)); }
-  .item.warn { background:color-mix(in srgb, var(--fp-warn) 10%, var(--fp-tile)); }
-  .item.ok { background:color-mix(in srgb, var(--fp-good) 10%, var(--fp-tile)); }
+  /* Calm tiles: the row stays neutral, its state shows in its dot, its coloured line or its badge */
   .item.warn, .item.bad, .item.ok { color:inherit; }
   .item.done .grow { color:var(--fp-muted); text-decoration:line-through; }
   .item .dot { width:9px; height:9px; }
@@ -102,7 +100,6 @@ FamilyPanel.STYLE += `
   .ask { position:fixed; inset:0; z-index:10; display:grid; justify-items:center; align-items:start; background:rgba(0,0,0,.38); padding:72px 16px 16px; }
   .ask .card { width:min(400px, 100%); box-shadow:0 12px 40px rgba(0,0,0,.35); }
   .asktext { font-size:15px; font-weight:600; line-height:1.4; }
-  .lateCard { background:color-mix(in srgb, var(--fp-bad) 7%, var(--fp-card)); }
   @container fp-main (max-width: 640px) { .plates { grid-template-columns:repeat(4, minmax(0,1fr)); } }
 `;
 
@@ -336,7 +333,7 @@ Object.assign(FamilyPanel.prototype, {
       ? `<div class="sect">${fpEsc(fpT("liaison_book"))}</div>${k.words
           .map(
             (w) =>
-              `<div class="item warn"><span class="grow"><b>${fpEsc(w.title || "—")}</b><span class="small muted">${fpEsc([w.author, w.day ? fpDate(this._hass, `${w.day}T12:00:00`, { day: "numeric", month: "short" }) : ""].filter(Boolean).join(" · "))}</span></span>${
+              `<div class="item"><span class="grow"><b>${fpEsc(w.title || "—")}</b><span class="small muted">${fpEsc([w.author, w.day ? fpDate(this._hass, `${w.day}T12:00:00`, { day: "numeric", month: "short" }) : ""].filter(Boolean).join(" · "))}</span></span>${
                 this._has("ent_one", "sign_word") && w.id ? this._btn(fpT("sign"), `data-action="sign" data-word="${fpEsc(w.id)}" data-kid="${fpEsc(w.child)}" data-name="${fpEsc(w.title)}"`, "acc") : ""
               }</div>`,
           )
@@ -381,12 +378,16 @@ Object.assign(FamilyPanel.prototype, {
   /** Absences justified or not, late arrivals, punishments. */
   _lifeCard(k) {
     const day = (v) => (v ? fpDate(this._hass, v.length === 10 ? `${v}T12:00:00` : v, { weekday: "short", day: "numeric", month: "short" }) : "");
+    // Calm tiles (ha-* charter): a neutral row, its state in a coloured badge
+    const badge = (text, c) => `<span class="tag" style="--c:${c}">${fpEsc(text)}</span>`;
+    const justified = (ok, late) => badge(fpT(ok ? "justified" : "not_justified"), ok ? "var(--fp-good)" : late ? "var(--fp-warn)" : "var(--fp-bad)");
+    const row = (title, when, sub, end = "") => `<div class="item"><span class="grow"><b>${fpEsc(title)}</b> · ${fpEsc(when)}<span class="small muted">${fpEsc(sub)}</span></span>${end}</div>`;
     const rows = [
-      ...k.absenceList.slice(0, 5).map((a) => `<div class="item${a.justified ? "" : " bad"}"><span class="grow"><b>${fpEsc(fpT("absence"))}</b> · ${fpEsc(day(a.from))}<span class="small muted">${fpEsc([a.hours, a.reason, fpT(a.justified ? "justified" : "not_justified")].filter(Boolean).join(" · "))}</span></span></div>`),
-      ...k.delayList.slice(0, 4).map((d) => `<div class="item warn"><span class="grow"><b>${fpEsc(fpT("late"))}</b> · ${fpEsc(day(d.day))}<span class="small muted">${fpEsc([d.minutes !== null ? `${d.minutes} min` : "", d.reason, fpT(d.justified ? "justified" : "not_justified")].filter(Boolean).join(" · "))}</span></span></div>`),
-      ...k.punishments.slice(0, 4).map((p) => `<div class="item"><span class="grow"><b>${fpEsc(p.nature || fpT("punishment"))}</b> · ${fpEsc(day(p.day))}<span class="small muted">${fpEsc(p.reason)}</span></span></div>`),
-      ...k.exemptions.slice(0, 3).map((x) => `<div class="item"><span class="grow"><b>${fpEsc(fpT("exemption"))}</b> · ${fpEsc([day(x.from), x.to && fpKeyOf(x.to) !== fpKeyOf(x.from) ? day(x.to) : ""].filter(Boolean).join(" → "))}<span class="small muted">${fpEsc(x.reason)}</span></span></div>`),
-      ...k.observations.slice(0, 4).map((o) => `<div class="item${o.tone === "bad" ? " warn" : o.tone === "good" ? " ok" : ""}"><span class="grow"><b>${fpEsc(o.reason || fpT("observation"))}</b> · ${fpEsc(day(o.day))}<span class="small muted">${fpEsc(o.detail)}</span></span></div>`),
+      ...k.absenceList.slice(0, 5).map((a) => row(fpT("absence"), day(a.from), [a.hours, a.reason].filter(Boolean).join(" · "), justified(a.justified, false))),
+      ...k.delayList.slice(0, 4).map((d) => row(fpT("late"), day(d.day), [d.minutes !== null ? `${d.minutes} min` : "", d.reason].filter(Boolean).join(" · "), justified(d.justified, true))),
+      ...k.punishments.slice(0, 4).map((p) => row(p.nature || fpT("punishment"), day(p.day), p.reason)),
+      ...k.exemptions.slice(0, 3).map((x) => row(fpT("exemption"), [day(x.from), x.to && fpKeyOf(x.to) !== fpKeyOf(x.from) ? day(x.to) : ""].filter(Boolean).join(" → "), x.reason)),
+      ...k.observations.slice(0, 4).map((o) => row(o.reason || fpT("observation"), day(o.day), o.detail, o.tone ? badge(fpT(o.tone === "good" ? "positive" : "negative"), o.tone === "good" ? "var(--fp-good)" : "var(--fp-warn)") : "")),
     ].join("");
     return `<div class="card"><div class="h"><b>${fpEsc(fpT("school_life"))}</b></div>${rows || `<div class="empty">${fpEsc(fpT("nothing_to_report"))}</div>`}</div>`;
   },

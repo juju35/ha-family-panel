@@ -133,6 +133,8 @@
   "punishment": "Покарання",
   "exemption": "Звільнення",
   "observation": "Зауваження",
+  "positive": "позитивне",
+  "negative": "негативне",
   "justified": "з поважної причини",
   "not_justified": "без поважної причини",
   "nothing_to_report": "Нічого повідомити",

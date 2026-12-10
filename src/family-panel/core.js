@@ -152,6 +152,8 @@ export const FP_EN = {
   punishment: "Punishment",
   exemption: "Exemption",
   observation: "Observation",
+  positive: "positive",
+  negative: "negative",
   justified: "justified",
   not_justified: "not justified",
   nothing_to_report: "Nothing to report",

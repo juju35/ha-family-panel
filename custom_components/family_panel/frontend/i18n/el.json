@@ -133,6 +133,8 @@
   "punishment": "Τιμωρία",
   "exemption": "Απαλλαγή",
   "observation": "Παρατήρηση",
+  "positive": "θετική",
+  "negative": "αρνητική",
   "justified": "δικαιολογημένη",
   "not_justified": "αδικαιολόγητη",
   "nothing_to_report": "Τίποτα να αναφερθεί",

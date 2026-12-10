@@ -133,6 +133,8 @@
   "punishment": "Castigo",
   "exemption": "Dispensa",
   "observation": "Observação",
+  "positive": "positiva",
+  "negative": "negativa",
   "justified": "justificada",
   "not_justified": "injustificada",
   "nothing_to_report": "Nada a assinalar",

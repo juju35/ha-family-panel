@@ -133,6 +133,8 @@
   "punishment": "Kazna",
   "exemption": "Oslobođenje",
   "observation": "Zapažanje",
+  "positive": "pozitivno",
+  "negative": "negativno",
   "justified": "opravdano",
   "not_justified": "neopravdano",
   "nothing_to_report": "Ništa za prijavu",

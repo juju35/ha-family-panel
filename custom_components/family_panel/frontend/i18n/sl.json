@@ -133,6 +133,8 @@
   "punishment": "Kazen",
   "exemption": "Oprostitev",
   "observation": "Opažanje",
+  "positive": "pozitivno",
+  "negative": "negativno",
   "justified": "opravičeno",
   "not_justified": "neopravičeno",
   "nothing_to_report": "Nič za poročati",

@@ -133,6 +133,8 @@
   "punishment": "Наказание",
   "exemption": "Освобождаване",
   "observation": "Забележка",
+  "positive": "положителна",
+  "negative": "отрицателна",
   "justified": "извинено",
   "not_justified": "неизвинено",
   "nothing_to_report": "Нищо за отбелязване",

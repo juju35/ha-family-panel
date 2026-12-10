@@ -133,6 +133,8 @@
   "punishment": "Sods",
   "exemption": "Atbrīvojums",
   "observation": "Piezīme",
+  "positive": "pozitīva",
+  "negative": "negatīva",
   "justified": "attaisnots",
   "not_justified": "neattaisnots",
   "nothing_to_report": "Nav ko ziņot",

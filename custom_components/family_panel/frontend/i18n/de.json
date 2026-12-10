@@ -133,6 +133,8 @@
   "punishment": "Strafe",
   "exemption": "Befreiung",
   "observation": "Beobachtung",
+  "positive": "positiv",
+  "negative": "negativ",
   "justified": "entschuldigt",
   "not_justified": "nicht entschuldigt",
   "nothing_to_report": "Nichts zu melden",

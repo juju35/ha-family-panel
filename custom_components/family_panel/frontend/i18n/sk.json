@@ -133,6 +133,8 @@
   "punishment": "Trest",
   "exemption": "Oslobodenie",
   "observation": "Poznámka",
+  "positive": "pozitívna",
+  "negative": "negatívna",
   "justified": "ospravedlnená",
   "not_justified": "neospravedlnená",
   "nothing_to_report": "Nič na hlásenie",

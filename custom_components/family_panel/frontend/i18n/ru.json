@@ -133,6 +133,8 @@
   "punishment": "Наказание",
   "exemption": "Освобождение",
   "observation": "Замечание",
+  "positive": "положительное",
+  "negative": "отрицательное",
   "justified": "по уважительной причине",
   "not_justified": "без уважительной причины",
   "nothing_to_report": "Нечего сообщить",
