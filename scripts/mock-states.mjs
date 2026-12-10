@@ -311,3 +311,124 @@ export const mockWS = (msg) => {
   if (msg.type === "call_service" && msg.service === "get_recipes") return { response: { recipes: [{ recipe_id: "r6", name: "Pumpkin soup", total_time: "35" }] } };
   return inventory;
 };
+
+// ── A Skolengo pupil (infernalK/ha-skolengo), for the tests: not part of the family above, so the README captures
+// stay as they are. The sensors are shaped like the integration's: instants in UTC, homework split in `assignments` /
+// `done_assignments` with an HTML text, grades in `evaluations` (`mark` / `scale`), averages per subject in
+// `by_subject`, terms in `periods` with the breakdowns `evaluations_by_period` / `average_by_period`, and the school's
+// news on a device of its own. Every name, teacher and text is made up.
+const utc = (n, time) => new Date(day(n, time)).toISOString().replace(".000Z", "Z");
+const SK = "sensor.skolengo_lou_garnier";
+const skLesson = (n, start, end, subject, location, teacher, extra = {}) => ({ id: `${subject}${n}${start}`, subject, subject_color: "#4f8fd6", start: utc(n, start), end: utc(n, end), location, canceled: false, teachers: [teacher], ...extra });
+const skHomework = (n, subject, title, html, done, teacher) => ({ id: `${subject}${n}`, subject, subject_color: "#d36b5e", due_date: day(n), done, title, html, teacher });
+const skEval = (n, subject, title, mark, period, extra = {}) => ({ id: `${subject}${n}`, subject, title, date: `${day(n)}T08:00:00Z`, mark, scale: 20, coefficient: 1, class_average: null, skills: [], teachers: [], period_id: period, ...extra });
+const skRecord = (type, from, to, reason = null, comment = null) => ({ id: `${type}${from}`, type, start: from, end: to, status: reason ? "LOCKED" : "NEW", reason, reason_code: reason ? "MAL" : null, comment });
+const SK_PERIODS = [
+  { id: "t1", label: "Term 1", start_date: day(-86), end_date: day(3), current: true },
+  { id: "t2", label: "Term 2", start_date: day(4), end_date: day(100), current: false },
+];
+const skEvals = [
+  skEval(-1, "Mathematics", "Fractions quiz", 16.5, "t1", { class_average: 12.4 }),
+  skEval(-5, "French", "Dictation", 13, "t1", { class_average: 11.8 }),
+  skEval(-8, "History-Geography", "The Middle Ages", 9.5, "t1", { class_average: 11.2, coefficient: 2 }),
+  skEval(-12, "English", "Listening", 8, "t1", { class_average: 6.5, scale: 10 }),
+  skEval(-15, "Life and Earth Sciences", "Lab report", null, "t1", { skills: [{ skill: "Observe", level: "Very good mastery" }] }),
+];
+const skSubjects = [
+  { subject: "Mathematics", subject_color: "#4f8fd6", average: 15.2, class_average: 12.1 },
+  { subject: "French", subject_color: "#d36b5e", average: 12.8, class_average: 11.6 },
+  { subject: "History-Geography", subject_color: "#e0a64a", average: 10.4, class_average: 11.3 },
+];
+const skFresh = { up_to_date: true, last_update: "2026-11-26T16:00:00Z" };
+const skHw = [
+  skHomework(1, "Mathematics", "Linear equations", "<p>Revise chapter 4 for the test.</p><ul><li>Exercises 12&nbsp;to 15 page 86</li></ul>", false, "Mr Roussel"),
+  skHomework(1, "Technology", "Bridge model", "<p>Finish the sketch of the bridge.</p>", true, "Mr Picard"),
+  skHomework(4, "French", "Reading", "<p>Read chapters 3 and 4 of the novel.</p>", false, "Ms Lambert"),
+];
+
+/** The Skolengo pupil as the discovery gives it (roles from the integration's translation keys). */
+export const skolengoChild = {
+  id: "lou_garnier",
+  name: "Lou Garnier",
+  school: {
+    source: "skolengo",
+    entities: {
+      class: `${SK}_classe`,
+      lessons_today: `${SK}_emploi_du_temps_aujourd_hui`,
+      lessons_next_day: `${SK}_emploi_du_temps_jour_suivant`,
+      homework: `${SK}_devoirs_a_faire`,
+      grades: `${SK}_notes`,
+      average: `${SK}_moyenne_generale`,
+      absences: `${SK}_absences`,
+      delays: `${SK}_retards`,
+      exemptions: `${SK}_dispenses`,
+      observations: `${SK}_observations`,
+      punishments: `${SK}_punitions`,
+      information: "sensor.skolengo_college_des_tilleuls_news",
+    },
+  },
+  points: null,
+  family_link: null,
+};
+export const skolengoStates = Object.fromEntries(
+  [
+    st(`${SK}_classe`, "4e B", { school: "Collège des Tilleuls", ...skFresh }),
+    st(`${SK}_emploi_du_temps_aujourd_hui`, 4, {
+      day: day(0),
+      lessons: [
+        skLesson(0, "08:00", "09:00", "Mathematics", "B12", "Mr Roussel"),
+        skLesson(0, "09:00", "10:00", "French", "A04", "Ms Lambert"),
+        skLesson(0, "10:15", "11:15", "English", "A11", "Ms Perrin", { canceled: true }),
+        skLesson(0, "13:30", "15:30", "Physical Education", "Gym", "Mr Caron"),
+      ],
+      ...skFresh,
+    }),
+    st(`${SK}_emploi_du_temps_jour_suivant`, 3, {
+      day: day(1),
+      lessons: [
+        skLesson(1, "10:15", "11:15", "Mathematics", "B12", "Mr Roussel"),
+        skLesson(1, "08:00", "09:00", "Music", "C02", "Ms Renaud", { canceled: true }),
+        skLesson(1, "09:00", "10:00", "Technology", "C10", "Mr Picard"),
+      ],
+      ...skFresh,
+    }),
+    st(`${SK}_devoirs_a_faire`, 2, { assignments: skHw.filter((h) => !h.done), done_assignments: skHw.filter((h) => h.done), ...skFresh }),
+    st(`${SK}_notes`, skEvals.length, {
+      evaluations: [...skEvals, skEval(-200, "Mathematics", "Last year", 4, null)],
+      average: 13.21,
+      periods: SK_PERIODS,
+      evaluations_by_period: { t1: { evaluations: skEvals, average: 13.21 } },
+      ...skFresh,
+    }),
+    st(`${SK}_moyenne_generale`, 12.5, {
+      by_subject: [...skSubjects, { subject: "Music", average: 9, class_average: 12 }],
+      periods: SK_PERIODS,
+      average_by_period: { t1: { average: 13.21, by_subject: skSubjects } },
+      ...skFresh,
+    }),
+    st(`${SK}_absences`, 2, {
+      absences: [skRecord("ABSENCE", utc(-3, "08:00"), utc(-3, "12:00")), skRecord("ABSENCE", utc(-16, "08:00"), utc(-15, "17:00"), "Illness", "Medical certificate given")],
+      ...skFresh,
+    }),
+    st(`${SK}_retards`, 1, { delays: [skRecord("LATENESS", utc(-6, "08:00"), utc(-6, "08:12"), "Bus late")], ...skFresh }),
+    st(`${SK}_dispenses`, 1, { exemptions: [skRecord("EXEMPTION", utc(-2, "08:00"), utc(10, "17:00"), "Sprained ankle", "No running")], ...skFresh }),
+    st(`${SK}_observations`, 2, {
+      positive: 1,
+      negative: 1,
+      observations: [
+        { id: "o1", date: utc(-4, "10:00"), tone: "POSITIVE", reason: "Very good participation", issuer: "Ms Lambert", comment: null },
+        { id: "o2", date: utc(-9, "14:00"), tone: "NEGATIVE", reason: "Forgotten equipment", issuer: "Mr Caron", comment: "Sports kit" },
+      ],
+      ...skFresh,
+    }),
+    st(`${SK}_punitions`, 1, { to_realize: 1, punishments: [{ id: "p1", date: utc(-7, "16:00"), category: "Detention", reason: "Repeated lateness", issuer: "Head teacher", assigned_work: "Copy the school rules" }], ...skFresh }),
+    st("sensor.skolengo_college_des_tilleuls_news", "Winter concert rehearsals", {
+      count: 2,
+      news: [
+        { id: "n1", date: utc(-1, "15:00"), title: "Winter concert rehearsals", summary: "The choir rehearses on Thursdays.", content: "The choir rehearses every Thursday.", author: "Ms Renaud", attachments: [] },
+        { id: "n2", date: utc(-10, "11:00"), title: "Parent-teacher meetings", summary: "Book a slot.", content: "Book a slot.", author: "Head teacher", attachments: [] },
+      ],
+      ...skFresh,
+    }),
+  ].map((s) => [s.entity_id, s]),
+);

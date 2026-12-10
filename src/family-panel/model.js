@@ -1,16 +1,20 @@
 // ── What each tab shows, from the states (pure functions, tested in test/model.test.mjs) ──
-import { fpAddDays, fpDayKey, fpDurationMin, fpItem, fpKeyOf, fpList, fpNum, fpState, fpValid } from "./core.js";
+import { fpAddDays, fpDate, fpDayKey, fpDurationMin, fpItem, fpKeyOf, fpList, fpNum, fpState, fpTime, fpValid } from "./core.js";
 
 const count = (s) => (fpValid(s) ? fpNum(s.state) : null);
 const sortByDay = (a, b) => a.day.localeCompare(b.day) || a.subject.localeCompare(b.subject);
 
-/** A lesson of Pronote's timetable sensors: canceled, changed (Pronote's status), a test, an outing, a detention. */
+const fpJoin = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && x).join(", ") : "");
+/**
+ * A lesson of the timetable sensors: canceled, changed (Pronote's status), a test, an outing, a detention. Pronote's
+ * `start_at` / `classroom` / `teacher_name`, Skolengo's `start` (an instant in UTC) / `location` / `teachers`.
+ */
 export const fpLesson = (l) => ({
-  start: l.start_at || "",
-  end: l.end_at || "",
+  start: l.start_at || l.start || "",
+  end: l.end_at || l.end || "",
   subject: l.lesson || l.subject || "",
-  room: l.classroom || (Array.isArray(l.classrooms) ? l.classrooms.join(", ") : ""),
-  teacher: l.teacher_name || (Array.isArray(l.teacher_names) ? l.teacher_names.join(", ") : ""),
+  room: l.classroom || fpJoin(l.classrooms) || l.location || "",
+  teacher: l.teacher_name || fpJoin(l.teacher_names) || fpJoin(l.teachers),
   canceled: l.canceled === true,
   status: l.status || "",
   test: l.test === true,
@@ -19,22 +23,81 @@ export const fpLesson = (l) => ({
 });
 const fpLessons = (s) => fpList(s, "lessons").map(fpLesson).sort((a, b) => a.start.localeCompare(b.start));
 
-/** A grade of Pronote's grades sensor, on its own scale, with the class average, min and max. */
+/**
+ * A grade on its own scale, with the class average, min and max: Pronote's `grade` / `out_of`, Skolengo's evaluations
+ * (`mark` / `scale`, their title as the comment).
+ */
 export const fpGrade = (g) => ({
   subject: g.subject || "",
-  comment: g.comment || "",
+  comment: g.comment || g.title || "",
   day: fpKeyOf(g.date),
-  value: fpNum(g.grade),
-  raw: String(g.grade ?? ""),
+  value: fpNum(g.grade ?? g.mark),
+  raw: String(g.grade ?? g.mark ?? ""),
   // A scale of 0 (a missing value read as 0) would divide by zero: out of 20 then
-  outOf: fpNum(g.out_of) || 20,
+  outOf: fpNum(g.out_of ?? g.scale) || 20,
   classAvg: fpNum(g.class_average),
   min: fpNum(g.min),
   max: fpNum(g.max),
   coef: fpNum(g.coefficient),
 });
-/** An average per subject, with the class's. */
-export const fpAverage = (a) => ({ subject: a.subject || "", value: fpNum(a.average), outOf: fpNum(a.out_of) || 20, classAvg: fpNum(a.class), min: fpNum(a.min), max: fpNum(a.max) });
+/** An average per subject, with the class's (Pronote's `class`, Skolengo's `class_average`). */
+export const fpAverage = (a) => ({ subject: a.subject || "", value: fpNum(a.average), outOf: fpNum(a.out_of) || 20, classAvg: fpNum(a.class ?? a.class_average), min: fpNum(a.min), max: fpNum(a.max) });
+// A grade worth a line: a mark, or a text Pronote gives instead ("Abs"); Skolengo's skill-only evaluations have none
+const fpMarked = (g) => g.value !== null || g.raw !== "";
+const fpGrades = (items) =>
+  items
+    .map(fpGrade)
+    .filter(fpMarked)
+    .sort((a, b) => b.day.localeCompare(a.day));
+const fpAverages = (items) => items.map(fpAverage).filter((a) => a.value !== null);
+const fpObj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : null);
+const fpArr = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
+
+/**
+ * Skolengo's terms (the `periods` of its grades and average sensors) and the one shown by default: the current one,
+ * else the last one started, else the first.
+ */
+const fpTerms = (grades, average, now = Date.now()) => {
+  const list = [...fpList(average, "periods"), ...fpList(grades, "periods")].filter((p, i, all) => p.id && all.findIndex((x) => x.id === p.id) === i);
+  const today = fpDayKey(now);
+  const started = list.filter((p) => !p.start_date || String(p.start_date) <= today);
+  const current = list.find((p) => p.current === true) || started.at(-1) || list[0];
+  return { list: list.map((p) => ({ id: String(p.id), label: String(p.label || p.id) })), current: current ? String(current.id) : "" };
+};
+/**
+ * The grades, overall average and averages per subject of a Skolengo term, from the `evaluations_by_period` and
+ * `average_by_period` breakdowns; a term they leave out has no grades yet. Null without a breakdown.
+ */
+export const fpTermData = (grades, average, id) => {
+  const evals = fpValid(grades) ? fpObj(grades.attributes?.evaluations_by_period) : null;
+  const avgs = fpValid(average) ? fpObj(average.attributes?.average_by_period) : null;
+  if (!id || (!evals && !avgs)) return null;
+  const e = evals ? fpObj(evals[id]) || {} : null;
+  const a = avgs ? fpObj(avgs[id]) || {} : null;
+  return {
+    average: fpNum(a?.average ?? e?.average),
+    grades: fpGrades(e ? fpArr(e.evaluations) : fpList(grades, "evaluations")),
+    averages: fpAverages(a ? fpArr(a.by_subject) : fpList(average, "by_subject")),
+  };
+};
+
+// The text of a homework's HTML (Skolengo's), without its tags; the panel escapes it when it writes it
+const FP_ENTITIES = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", rsquo: "’", laquo: "«", raquo: "»", hellip: "…", eacute: "é", egrave: "è", agrave: "à", ccedil: "ç" };
+export const fpHtmlText = (html) =>
+  String(html ?? "")
+    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
+    .replace(/<\s*(br|\/p|\/div|\/li|\/h\d)\s*\/?>/gi, " ")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, c) => {
+      if (c[0] !== "#") return FP_ENTITIES[c] ?? m;
+      const n = c[1] === "x" || c[1] === "X" ? Number.parseInt(c.slice(2), 16) : Number.parseInt(c.slice(1), 10);
+      return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m;
+    })
+    .replace(/\s+/g, " ")
+    .trim();
+/** Is an absence or a late arrival justified: Pronote says so, Skolengo gives its reason once justified. */
+const fpJustified = (a) => (a.justified === undefined ? !!(a.reason || a.reason_code) : a.justified === true);
+const fpReasons = (a) => (Array.isArray(a.reasons) ? a.reasons.join(", ") : a.reasons || a.reason || "");
 /** The canteen's next lunch (Pronote's menus): its courses, the foods of each. */
 export const fpMenu = (s, now = Date.now()) => {
   const today = fpDayKey(now);
@@ -54,14 +117,17 @@ export const fpChild = (hass, child, now = Date.now()) => {
   const today = fpDayKey(now);
   const books = child.school?.books || {};
   // Every homework still due (done ones kept, ticked), with the to-do list that marks it done (ENT ONE's notebooks)
-  const allHomework = [...fpList(s("homework"), "homework"), ...fpList(s("homework_list"), "items")]
-    .map((x) => ({ ...fpItem(x), id: String(x.id ?? x.uid ?? ""), todo: books[x.book_id] || "" }))
+  // Skolengo's homework: to do in `assignments`, done in `done_assignments`, its text in HTML
+  const allHomework = [...fpList(s("homework"), "homework"), ...fpList(s("homework"), "assignments"), ...fpList(s("homework"), "done_assignments"), ...fpList(s("homework_list"), "items")]
+    .map((x) => ({ ...fpItem(x), detail: [fpHtmlText(x.html), x.teacher || ""].filter(Boolean).join(" · "), id: String(x.id ?? x.uid ?? ""), todo: books[x.book_id] || "" }))
     .filter((h) => !h.day || h.day >= today)
     .sort(sortByDay);
   const homework = allHomework.filter((h) => !h.done);
   const info = fpList(s("information"), "information_and_surveys");
   const unreadInfo = info.filter((i) => i.read === false).length;
-  const lessons = fpLessons(s("lessons_tomorrow"));
+  const tomorrow = fpDayKey(fpAddDays(now, 1));
+  // Tomorrow's lessons: Pronote's sensor for tomorrow, else the next school day's when it is tomorrow (Skolengo)
+  const lessons = e.lessons_tomorrow ? fpLessons(s("lessons_tomorrow")) : fpLessons(s("lessons_next_day")).filter((l) => fpKeyOf(l.start) === tomorrow);
   const lessonsToday = fpLessons(s("lessons_today"));
   // The next school day's timetable: tomorrow's, else the next day's (after a weekend)
   const nextDay = lessons.length ? lessons : fpLessons(s("lessons_next_day"));
@@ -73,6 +139,15 @@ export const fpChild = (hass, child, now = Date.now()) => {
   const fl = child.family_link?.entities || {};
   const f = (role) => fpState(hass, fl[role]);
   const used = fpDurationMin(f("screen_time"));
+  // Skolengo's terms: the current one's grades and averages, the others picked with the term chips
+  const terms = fpTerms(s("grades"), s("average"), now);
+  const term = fpTermData(s("grades"), s("average"), terms.current);
+  // A time span of Skolengo's records (instants): "08:00 – 12:00", or up to another day
+  const span = (from, to) => {
+    if (!/T\d/.test(String(from)) || !Date.parse(from)) return "";
+    if (!Date.parse(to)) return fpTime(hass, from);
+    return fpKeyOf(to) === fpKeyOf(from) ? `${fpTime(hass, from)} – ${fpTime(hass, to)}` : `→ ${fpDate(hass, to, { day: "numeric", month: "short" })}`;
+  };
   const limit = fpDurationMin(f("daily_limit"));
   return {
     id: child.id,
@@ -81,20 +156,20 @@ export const fpChild = (hass, child, now = Date.now()) => {
     homeworkCount: count(s("homework")) ?? homework.length,
     homework,
     toSign: e.to_sign || e.documents_to_sign ? toSign : null,
-    messages: e.messages ? (count(s("messages")) ?? 0) : e.information ? unreadInfo : null,
-    average: count(s("average")),
+    // Skolengo's school news has no read state: no unread count
+    messages: e.messages ? (count(s("messages")) ?? 0) : e.information && !("news" in (s("information")?.attributes || {})) ? unreadInfo : null,
+    average: term ? term.average : count(s("average")),
     lessons,
     lessonsToday,
     nextDay,
     allHomework,
     entities: e,
     periods: child.school?.periods || {},
-    averages: fpList(s("averages"), "averages")
-      .map(fpAverage)
-      .filter((a) => a.value !== null),
-    grades: fpList(s("grades"), "grades")
-      .map(fpGrade)
-      .sort((a, b) => b.day.localeCompare(a.day)),
+    averages: term ? term.averages : fpAverages([...fpList(s("averages"), "averages"), ...fpList(s("average"), "by_subject")]),
+    grades: term ? term.grades : fpGrades([...fpList(s("grades"), "grades"), ...fpList(s("grades"), "evaluations")]),
+    // The term chips, when there are several terms to pick from
+    terms: terms.list.length > 1 ? terms.list : [],
+    term: terms.current,
     // ENT ONE's words still to sign (the liaison book), Pronote's school information and ENT ONE's messages
     words: fpList(s("to_sign"), "words")
       .filter((w) => !w.signed)
@@ -102,10 +177,28 @@ export const fpChild = (hass, child, now = Date.now()) => {
     infos: [
       ...info.map((i) => ({ title: i.title || "", author: i.author || "", day: fpKeyOf(i.creation_date || i.start_date), unread: i.read === false, entity: e.information })),
       ...fpList(s("messages"), "messages").map((m) => ({ title: m.subject || "", author: m.sender || "", day: fpKeyOf(m.date), unread: m.unread === true, entity: e.messages })),
+      ...fpList(s("information"), "news").map((n) => ({ title: n.title || "", author: n.author || "", day: fpKeyOf(n.date), unread: false, entity: e.information })),
     ].sort((a, b) => Number(b.unread) - Number(a.unread) || b.day.localeCompare(a.day)),
-    absenceList: absences.map((a) => ({ from: a.from || "", to: a.to || "", justified: a.justified === true, hours: a.hours || "", reason: Array.isArray(a.reasons) ? a.reasons.join(", ") : a.reason || a.reasons || "" })),
-    delayList: delays.map((d) => ({ day: fpKeyOf(d.date), minutes: fpNum(d.minutes), justified: d.justified === true, reason: d.justification || (Array.isArray(d.reasons) ? d.reasons.join(", ") : d.reasons || "") })),
-    punishments: fpList(s("punishments"), "punishments").map((p) => ({ day: fpKeyOf(p.date), nature: p.nature || "", reason: Array.isArray(p.reasons) ? p.reasons.join(", ") : p.reasons || "" })),
+    absenceList: absences.map((a) => ({
+      from: a.from || a.start || "",
+      to: a.to || a.end || "",
+      justified: fpJustified(a),
+      hours: a.hours || span(a.start, a.end),
+      reason: [fpReasons(a), a.comment || ""].filter(Boolean).join(" · "),
+    })),
+    delayList: delays.map((d) => ({
+      day: fpKeyOf(d.date || d.start),
+      // Skolengo gives the arrival as the end of the late arrival
+      minutes: fpNum(d.minutes) ?? (Date.parse(d.end) && Date.parse(d.start) ? Math.round((Date.parse(d.end) - Date.parse(d.start)) / 60000) : null),
+      justified: fpJustified(d),
+      reason: d.justification || fpReasons(d),
+    })),
+    punishments: fpList(s("punishments"), "punishments").map((p) => ({ day: fpKeyOf(p.date || p.due), nature: p.nature || p.category || "", reason: [fpReasons(p), p.issuer || "", p.assigned_work || ""].filter(Boolean).join(" · ") })),
+    // Skolengo's exemptions (sport…) and observations (positive or negative)
+    exemptions: fpList(s("exemptions"), "exemptions").map((x) => ({ from: x.start || "", to: x.end || "", reason: [x.reason || "", x.comment || ""].filter(Boolean).join(" · ") })),
+    observations: fpList(s("observations"), "observations")
+      .map((o) => ({ day: fpKeyOf(o.date), reason: o.reason || "", detail: [o.issuer || "", o.comment || ""].filter(Boolean).join(" · "), tone: o.tone === "POSITIVE" ? "good" : o.tone === "NEGATIVE" ? "bad" : "" }))
+      .sort((a, b) => b.day.localeCompare(a.day)),
     menu: fpMenu(s("menus"), now),
     points: child.points || "",
     absences: e.absences ? (absences.length || count(s("absences")) || 0) : null,

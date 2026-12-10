@@ -131,6 +131,8 @@
   "absence": "Absence",
   "late": "Retard",
   "punishment": "Punition",
+  "exemption": "Dispense",
+  "observation": "Observation",
   "justified": "justifiée",
   "not_justified": "non justifiée",
   "nothing_to_report": "Rien à signaler",

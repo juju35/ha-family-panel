@@ -5,7 +5,7 @@
 // points) and Screens (Family Link: week, apps, devices, rules, bonus, lock, ring). Every value from a state goes through
 // fpEsc; the actions call the integrations' own services.
 import { FP_PALETTE, fpAddDays, fpDate, fpDayKey, fpEsc, fpFmtNum, fpInitial, fpKeyOf, fpMinutes, fpNum, fpStartOfDay, fpState, fpT, fpTime, fpValid, fpWeekday } from "./core.js";
-import { fpAverage, fpChores, fpCountdowns, fpGrade, fpLate, fpMealWeek, fpPresence, fpWaste } from "./model.js";
+import { fpAverage, fpChores, fpCountdowns, fpGrade, fpLate, fpMealWeek, fpPresence, fpTermData, fpWaste } from "./model.js";
 import { FP_CALENDAR_PIC, FP_SCHOOL_PIC, FP_SOURCES, FamilyPanel, fpIcon } from "./panel.js";
 
 // Avatars: a colour per person, never the panel's violet accent twice in a row
@@ -260,9 +260,11 @@ Object.assign(FamilyPanel.prototype, {
     // The period shown: the current one, or a past one picked with the period chips
     const period = this._period && k.periods[this._period] ? k.periods[this._period] : null;
     const st = (id) => fpState(this._hass, id);
-    const average = period ? fpNum(st(period.average)?.state) : k.average;
-    const grades = period ? (Array.isArray(st(period.grades)?.attributes?.grades) ? st(period.grades).attributes.grades : []).map(fpGrade) : k.grades;
-    const averages = period ? (Array.isArray(st(period.averages)?.attributes?.averages) ? st(period.averages).attributes.averages : []).map(fpAverage).filter((a) => a.value !== null) : k.averages;
+    // Skolengo's terms: one picked with the term chips, from the breakdowns of its grades and average sensors
+    const term = this._period && this._period !== k.term && k.terms.some((t) => t.id === this._period) ? fpTermData(st(k.entities.grades), st(k.entities.average), this._period) : null;
+    const average = period ? fpNum(st(period.average)?.state) : term ? term.average : k.average;
+    const grades = period ? (Array.isArray(st(period.grades)?.attributes?.grades) ? st(period.grades).attributes.grades : []).map(fpGrade) : term ? term.grades : k.grades;
+    const averages = period ? (Array.isArray(st(period.averages)?.attributes?.averages) ? st(period.averages).attributes.averages : []).map(fpAverage).filter((a) => a.value !== null) : term ? term.averages : k.averages;
     const weekAgo = fpDayKey(fpAddDays(now, -7));
     const tomorrow = fpDayKey(fpAddDays(now, 1));
     const unjustified = k.absenceList.filter((a) => !a.justified).length;
@@ -282,7 +284,7 @@ Object.assign(FamilyPanel.prototype, {
     ].join("");
     return `${picker}<div class="card" style="margin-bottom:14px"><div class="kpis">${kpis}</div></div>
       ${this._grid("wide", [has("lessons_today", "lessons_tomorrow", "lessons_next_day") ? this._timetable(k, now) : "", this._homeworkCard(k, now), has("grades", "averages", "average") || keys.length ? this._gradesCard(k, grades, averages) : ""])}
-      ${this._grid("two", [has("absences", "delays", "punishments") ? this._lifeCard(k) : "", has("menus", "information", "messages") ? this._newsCard(k) : ""], "margin-top:14px")}`;
+      ${this._grid("two", [has("absences", "delays", "punishments", "exemptions", "observations") ? this._lifeCard(k) : "", has("menus", "information", "messages") ? this._newsCard(k) : ""], "margin-top:14px")}`;
   },
   /** Cards side by side, as many columns as there are cards (up to the layout's). */
   _grid(cls, cards, style = "") {
@@ -298,7 +300,7 @@ Object.assign(FamilyPanel.prototype, {
       const start = Date.parse(l.start);
       const end = Date.parse(l.end);
       const cls = l.canceled ? "cx" : l.status ? "ch" : live && start <= now && now < end ? "now" : live && end <= now ? "past" : "";
-      const extra = [l.canceled ? l.status || fpT("canceled") : l.status, l.room, l.test ? fpT("test") : "", l.outing ? fpT("outing") : "", l.detention ? fpT("detention") : "", cls === "now" && end ? fpT("until", { time: fpTime(this._hass, l.end) }) : ""].filter(Boolean).join(" · ");
+      const extra = [l.canceled ? l.status || fpT("canceled") : l.status, l.room, l.teacher, l.test ? fpT("test") : "", l.outing ? fpT("outing") : "", l.detention ? fpT("detention") : "", cls === "now" && end ? fpT("until", { time: fpTime(this._hass, l.end) }) : ""].filter(Boolean).join(" · ");
       return `<div class="les ${cls}"><span class="tm">${fpEsc(fpTime(this._hass, l.start))}</span><span class="grow"><b>${fpEsc(l.subject || "—")}</b> <span class="small muted">${fpEsc(extra)}</span></span></div>`;
     };
     const next = k.nextDay;
@@ -324,7 +326,7 @@ Object.assign(FamilyPanel.prototype, {
             .map((h) => {
               const can = !!(h.todo && h.id);
               const chk = `<button class="chk${h.done ? " on" : ""}"${can ? ` data-action="todo" data-todo="${fpEsc(h.todo)}" data-uid="${fpEsc(h.id)}" data-done="${h.done ? "0" : "1"}"` : " disabled"} aria-label="${fpEsc(fpT(h.done ? "done" : "to_do"))}" aria-pressed="${h.done}"></button>`;
-              return `<div class="item${h.done ? " done" : ""}">${chk}<span class="grow"><b>${fpEsc(h.subject || "—")}</b>${h.text ? ` · ${fpEsc(h.text)}` : ""}</span></div>`;
+              return `<div class="item${h.done ? " done" : ""}">${chk}<span class="grow"><b>${fpEsc(h.subject || "—")}</b>${h.text ? ` · ${fpEsc(h.text)}` : ""}${h.detail ? `<span class="small muted">${fpEsc(h.detail)}</span>` : ""}</span></div>`;
             })
             .join("")}`,
       )
@@ -345,7 +347,12 @@ Object.assign(FamilyPanel.prototype, {
   _gradesCard(k, grades, averages) {
     const keys = Object.keys(k.periods);
     const current = fpState(this._hass, k.entities.current_period);
-    const chips = keys.length
+    // Skolengo's terms by their names, the current one picked until another is
+    const shown = k.terms.some((t) => t.id === this._period) ? this._period : k.term;
+    const terms = k.terms.map((t) => `<button class="chip${t.id === shown ? " sel" : ""}" data-action="period" data-period="${fpEsc(t.id)}">${fpEsc(t.label)}</button>`).join("");
+    const chips = terms
+      ? `<div class="flow">${terms}</div>`
+      : keys.length
       ? `<div class="flow">${[...keys.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map((key) => [key, key.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase())]), ["", fpValid(current) ? current.state : fpT("current_period")]]
           .map(([key, label]) => `<button class="chip${(this._period || "") === key ? " sel" : ""}" data-action="period" data-period="${fpEsc(key)}">${fpEsc(label)}</button>`)
           .join("")}</div>`
@@ -377,6 +384,8 @@ Object.assign(FamilyPanel.prototype, {
       ...k.absenceList.slice(0, 5).map((a) => `<div class="item${a.justified ? "" : " bad"}"><span class="grow"><b>${fpEsc(fpT("absence"))}</b> · ${fpEsc(day(a.from))}<span class="small muted">${fpEsc([a.hours, a.reason, fpT(a.justified ? "justified" : "not_justified")].filter(Boolean).join(" · "))}</span></span></div>`),
       ...k.delayList.slice(0, 4).map((d) => `<div class="item warn"><span class="grow"><b>${fpEsc(fpT("late"))}</b> · ${fpEsc(day(d.day))}<span class="small muted">${fpEsc([d.minutes !== null ? `${d.minutes} min` : "", d.reason, fpT(d.justified ? "justified" : "not_justified")].filter(Boolean).join(" · "))}</span></span></div>`),
       ...k.punishments.slice(0, 4).map((p) => `<div class="item"><span class="grow"><b>${fpEsc(p.nature || fpT("punishment"))}</b> · ${fpEsc(day(p.day))}<span class="small muted">${fpEsc(p.reason)}</span></span></div>`),
+      ...k.exemptions.slice(0, 3).map((x) => `<div class="item"><span class="grow"><b>${fpEsc(fpT("exemption"))}</b> · ${fpEsc([day(x.from), x.to && fpKeyOf(x.to) !== fpKeyOf(x.from) ? day(x.to) : ""].filter(Boolean).join(" → "))}<span class="small muted">${fpEsc(x.reason)}</span></span></div>`),
+      ...k.observations.slice(0, 4).map((o) => `<div class="item${o.tone === "bad" ? " warn" : ""}"><span class="dot" style="--c:${o.tone === "good" ? "var(--fp-good)" : o.tone === "bad" ? "var(--fp-warn)" : "var(--fp-line)"}"></span><span class="grow"><b>${fpEsc(o.reason || fpT("observation"))}</b> · ${fpEsc(day(o.day))}<span class="small muted">${fpEsc(o.detail)}</span></span></div>`),
     ].join("");
     return `<div class="card"><div class="h"><b>${fpEsc(fpT("school_life"))}</b></div>${rows || `<div class="empty">${fpEsc(fpT("nothing_to_report"))}</div>`}</div>`;
   },

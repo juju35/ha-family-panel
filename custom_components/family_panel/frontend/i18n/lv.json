@@ -131,6 +131,8 @@
   "absence": "Kavējums",
   "late": "Nokavēšanās",
   "punishment": "Sods",
+  "exemption": "Atbrīvojums",
+  "observation": "Piezīme",
   "justified": "attaisnots",
   "not_justified": "neattaisnots",
   "nothing_to_report": "Nav ko ziņot",

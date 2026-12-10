@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.4 - 2026-12-10
+
+### Fixes
+- School with Skolengo: the panel now reads the Skolengo integration's own sensors and attributes, as the Skolengo card does. Timetable (subject, times, room, teachers, canceled lessons, the next school day), homework (to do and done, due date, title and text, teacher), grades on their scale with the coefficient and class average, averages per subject and the terms to pick from, absences, late arrivals, punishments, exemptions, observations and the school's news were missing or empty (#14).
+- Timetable: the teacher of each lesson is shown when the integration gives it.
+
 ## 1.1.3 - 2026-12-09
 
 ### Fixes

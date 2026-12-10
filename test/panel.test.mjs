@@ -27,7 +27,7 @@ const open = async (tab, hass = makeHass()) => {
 
 test("the panel is defined and its version follows the integration", () => {
   assert.ok(defined.get("family-panel"));
-  assert.equal(fp.FAMILY_PANEL_VERSION, "1.1.3");
+  assert.equal(fp.FAMILY_PANEL_VERSION, "1.1.4");
 });
 
 test("Today: the header, the children, tonight and the meals", async () => {

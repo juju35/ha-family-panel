@@ -120,3 +120,64 @@ async def test_points_sensor_is_a_whole_word(hass: HomeAssistant):
     assert async_inventory(hass, {})["children"][0]["points"] is None
     _entity(hass, ent, alex, "sensor", "kidschores", "pts", None, "alex_points")
     assert async_inventory(hass, {})["children"][0]["points"] == "sensor.alex_points"
+
+
+async def test_skolengo_roles_and_school_news(hass: HomeAssistant):
+    """Skolengo's own translation keys; its school news, on the school's device, attached to that school's pupils."""
+    sk, lou = _device(hass, "skolengo", "Skolengo - Lou Garnier")
+    keys = {
+        "student_class": "classe",
+        "timetable_today": "emploi_du_temps_aujourd_hui",
+        "timetable_next_day": "emploi_du_temps_jour_suivant",
+        "homework_due": "devoirs_a_faire",
+        "evaluations": "notes",
+        "average_grade": "moyenne_generale",
+        "absences": "absences",
+        "delays": "retards",
+        "exemptions": "dispenses",
+        "observations": "observations",
+        "punishments": "punitions",
+        "next_lesson": "prochain_cours",
+    }
+    for key, object_id in keys.items():
+        _entity(hass, sk, lou, "sensor", "skolengo", f"lou_{key}", key, f"skolengo_lou_{object_id}")
+    hass.states.async_set("sensor.skolengo_lou_classe", "4e B", {"school": "Collège des Tilleuls"})
+    school = dr.async_get(hass).async_get_or_create(
+        config_entry_id=sk.entry_id, identifiers={("skolengo", "school_a")}, name="Skolengo - Collège des Tilleuls"
+    )
+    other = dr.async_get(hass).async_get_or_create(
+        config_entry_id=sk.entry_id, identifiers={("skolengo", "school_b")}, name="Skolengo - Lycée du Port"
+    )
+    _entity(hass, sk, other.id, "sensor", "skolengo", "news_b", "news", "skolengo_lycee_news")
+    news = _entity(hass, sk, school.id, "sensor", "skolengo", "news_a", "news", "skolengo_tilleuls_news")
+
+    children = async_inventory(hass, {})["children"]
+    assert [c["name"] for c in children] == ["Lou Garnier"]  # the schools are not children
+    entities = children[0]["school"]["entities"]
+    assert children[0]["school"]["source"] == "skolengo"
+    assert entities == {
+        "class": "sensor.skolengo_lou_classe",
+        "lessons_today": "sensor.skolengo_lou_emploi_du_temps_aujourd_hui",
+        "lessons_next_day": "sensor.skolengo_lou_emploi_du_temps_jour_suivant",
+        "homework": "sensor.skolengo_lou_devoirs_a_faire",
+        "grades": "sensor.skolengo_lou_notes",
+        "average": "sensor.skolengo_lou_moyenne_generale",
+        "absences": "sensor.skolengo_lou_absences",
+        "delays": "sensor.skolengo_lou_retards",
+        "exemptions": "sensor.skolengo_lou_dispenses",
+        "observations": "sensor.skolengo_lou_observations",
+        "punishments": "sensor.skolengo_lou_punitions",
+        "information": news.entity_id,
+    }
+
+
+async def test_evaluations_stay_pronote_s_own(hass: HomeAssistant):
+    """Pronote's `evaluations` key keeps its role: Skolengo's keys apply to Skolengo only."""
+    pronote, noe = _device(hass, "pronote", "Pronote - Noé")
+    _entity(hass, pronote, noe, "sensor", "pronote", "noe_eval", "evaluations")
+    ent, alex = _device(hass, "ent_one", "Alex")
+    _entity(hass, ent, alex, "sensor", "ent_one", "alex_news", "news")
+    _entity(hass, ent, alex, "sensor", "ent_one", "alex_sign", "words_to_sign")
+    by_name = {c["name"]: c for c in async_inventory(hass, {})["children"]}
+    assert by_name["Noé"]["school"]["entities"] == {"evaluations": "sensor.noe_eval"}
+    assert by_name["Alex"]["school"]["entities"] == {"to_sign": "sensor.alex_sign"}

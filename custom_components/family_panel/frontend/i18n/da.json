@@ -131,6 +131,8 @@
   "absence": "Fravær",
   "late": "For sent",
   "punishment": "Straf",
+  "exemption": "Fritagelse",
+  "observation": "Bemærkning",
   "justified": "godkendt",
   "not_justified": "ikke godkendt",
   "nothing_to_report": "Intet at melde",
