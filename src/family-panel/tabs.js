@@ -36,13 +36,14 @@ FamilyPanel.STYLE += `
   @container fp-main (max-width: 960px) { .wide { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
   @container fp-main (max-width: 640px) { .wide, .two { grid-template-columns:minmax(0,1fr); } }
   .av { border-radius:50%; display:inline-grid; place-items:center; color:#fff; font-weight:700; font-size:13px; flex:none; object-fit:cover; }
-  .item { display:flex; align-items:center; gap:10px; background:var(--fp-tile); border-radius:12px; padding:8px 12px; min-height:42px; font-size:13px; min-width:0; }
+  .item { display:flex; align-items:center; gap:10px; background:var(--fp-tile); border-radius:10px; padding:8px 12px; min-height:42px; font-size:13px; min-width:0; }
   .item + .item { margin-top:7px; }
   .item .grow { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
   .item .grow .small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .item.bad { background:color-mix(in srgb, var(--fp-bad) 10%, var(--fp-tile)); }
   .item.warn { background:color-mix(in srgb, var(--fp-warn) 10%, var(--fp-tile)); }
-  .item.warn, .item.bad { color:inherit; }
+  .item.ok { background:color-mix(in srgb, var(--fp-good) 10%, var(--fp-tile)); }
+  .item.warn, .item.bad, .item.ok { color:inherit; }
   .item.done .grow { color:var(--fp-muted); text-decoration:line-through; }
   .item .dot { width:9px; height:9px; }
   button.item { width:100%; border:0; font:inherit; color:inherit; text-align:left; cursor:pointer; }
@@ -53,7 +54,7 @@ FamilyPanel.STYLE += `
          color:color-mix(in srgb, var(--c, var(--fp-accent)) 80%, var(--primary-text-color)); background:color-mix(in srgb, var(--c, var(--fp-accent)) 12%, transparent); }
   .tag.n { --c:var(--fp-muted); }
   .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; }
-  .kpi { background:var(--fp-tile); border-radius:12px; padding:9px 12px; min-width:0; }
+  .kpi { background:var(--fp-tile); border-radius:10px; padding:9px 12px; min-width:0; }
   .kpi b { display:block; font-size:21px; font-weight:800; letter-spacing:-.01em; }
   .kpi .small { display:block; }
   .tl { border-left:2px solid var(--fp-line); margin-left:4px; padding-left:12px; }
@@ -98,7 +99,7 @@ FamilyPanel.STYLE += `
   .night-ui .bigdish { background:radial-gradient(circle, var(--d) 0 30%, #2b2f38 31% 46%, #4a4237 47% 62%, #3a342c 63%); }
   .editor { margin-top:14px; border-top:1px dashed var(--fp-line); padding-top:12px; }
   .editor .add { margin-top:8px; }
-  .ask { position:fixed; inset:0; z-index:10; display:grid; place-items:center; background:rgba(0,0,0,.38); padding:16px; }
+  .ask { position:fixed; inset:0; z-index:10; display:grid; justify-items:center; align-items:start; background:rgba(0,0,0,.38); padding:72px 16px 16px; }
   .ask .card { width:min(400px, 100%); box-shadow:0 12px 40px rgba(0,0,0,.35); }
   .asktext { font-size:15px; font-weight:600; line-height:1.4; }
   .lateCard { background:color-mix(in srgb, var(--fp-bad) 7%, var(--fp-card)); }
@@ -385,7 +386,7 @@ Object.assign(FamilyPanel.prototype, {
       ...k.delayList.slice(0, 4).map((d) => `<div class="item warn"><span class="grow"><b>${fpEsc(fpT("late"))}</b> · ${fpEsc(day(d.day))}<span class="small muted">${fpEsc([d.minutes !== null ? `${d.minutes} min` : "", d.reason, fpT(d.justified ? "justified" : "not_justified")].filter(Boolean).join(" · "))}</span></span></div>`),
       ...k.punishments.slice(0, 4).map((p) => `<div class="item"><span class="grow"><b>${fpEsc(p.nature || fpT("punishment"))}</b> · ${fpEsc(day(p.day))}<span class="small muted">${fpEsc(p.reason)}</span></span></div>`),
       ...k.exemptions.slice(0, 3).map((x) => `<div class="item"><span class="grow"><b>${fpEsc(fpT("exemption"))}</b> · ${fpEsc([day(x.from), x.to && fpKeyOf(x.to) !== fpKeyOf(x.from) ? day(x.to) : ""].filter(Boolean).join(" → "))}<span class="small muted">${fpEsc(x.reason)}</span></span></div>`),
-      ...k.observations.slice(0, 4).map((o) => `<div class="item${o.tone === "bad" ? " warn" : ""}"><span class="dot" style="--c:${o.tone === "good" ? "var(--fp-good)" : o.tone === "bad" ? "var(--fp-warn)" : "var(--fp-line)"}"></span><span class="grow"><b>${fpEsc(o.reason || fpT("observation"))}</b> · ${fpEsc(day(o.day))}<span class="small muted">${fpEsc(o.detail)}</span></span></div>`),
+      ...k.observations.slice(0, 4).map((o) => `<div class="item${o.tone === "bad" ? " warn" : o.tone === "good" ? " ok" : ""}"><span class="grow"><b>${fpEsc(o.reason || fpT("observation"))}</b> · ${fpEsc(day(o.day))}<span class="small muted">${fpEsc(o.detail)}</span></span></div>`),
     ].join("");
     return `<div class="card"><div class="h"><b>${fpEsc(fpT("school_life"))}</b></div>${rows || `<div class="empty">${fpEsc(fpT("nothing_to_report"))}</div>`}</div>`;
   },
