@@ -187,7 +187,7 @@ export class FamilyPanel extends HTMLElement {
     .who b { display:block; font-size:13px; }
     .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
     /* Buttons: outlined, never filled */
-    .btn { font:inherit; font-size:12.5px; font-weight:600; min-height:34px; padding:6px 12px; border-radius:999px; cursor:pointer;
+    .btn { font:inherit; font-size:13px; font-weight:500; min-height:34px; padding:6px 12px; border-radius:999px; cursor:pointer;
            background:transparent; color:var(--primary-text-color); border:1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); }
     .btn:not([disabled]):hover { background:color-mix(in srgb, var(--fp-accent) 8%, transparent); border-color:color-mix(in srgb, var(--fp-accent) 40%, transparent); }
     .btn.acc { border-color:color-mix(in srgb, var(--fp-accent) 60%, transparent); color:color-mix(in srgb, var(--fp-accent) 40%, var(--primary-text-color)); }
@@ -216,7 +216,7 @@ export class FamilyPanel extends HTMLElement {
     .ev { margin-top:8px; font-size:12px; border-radius:10px; padding:6px 8px; background:color-mix(in srgb, var(--c) 12%, transparent); overflow-wrap:anywhere; }
     @container fp-main (max-width: 900px) { .week { grid-template-columns:repeat(2, minmax(0,1fr)); } .day { min-height:0; } }
     .menu { display:grid; grid-template-columns:70px minmax(0,1fr) minmax(0,1fr); gap:6px; font-size:13px; align-items:center; }
-    .menu .cell { background:var(--fp-tile); border-radius:12px; padding:9px 10px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .menu .cell { background:var(--fp-tile); border-radius:10px; padding:9px 10px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .menu .cell.now { box-shadow:inset 0 0 0 1px var(--fp-accent); }
     .add { display:flex; gap:8px; margin-top:12px; }
     .add input { flex:1; min-width:0; font:inherit; font-size:13px; padding:8px 12px; border-radius:999px; border:1px solid var(--fp-line); background:transparent; color:inherit; }
