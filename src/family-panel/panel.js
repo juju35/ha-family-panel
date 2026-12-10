@@ -187,7 +187,7 @@ export class FamilyPanel extends HTMLElement {
     .who b { display:block; font-size:13px; }
     .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
     /* Buttons: outlined, never filled */
-    .btn { font:inherit; font-size:13px; font-weight:500; min-height:34px; padding:6px 12px; border-radius:999px; cursor:pointer;
+    .btn { font:inherit; font-size:13px; font-weight:500; min-height:34px; padding:6px 12px; border-radius:18px; cursor:pointer;
            background:transparent; color:var(--primary-text-color); border:1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); }
     .btn:not([disabled]):hover { background:color-mix(in srgb, var(--fp-accent) 8%, transparent); border-color:color-mix(in srgb, var(--fp-accent) 40%, transparent); }
     .btn.acc { border-color:color-mix(in srgb, var(--fp-accent) 60%, transparent); color:color-mix(in srgb, var(--fp-accent) 40%, var(--primary-text-color)); }
