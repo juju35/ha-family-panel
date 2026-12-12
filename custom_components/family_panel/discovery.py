@@ -4,7 +4,8 @@ The panel reads states in the browser; this module only says which entity is whi
 
 - the children, one per device of a school integration (Pronote, ENT ONE, Educartable, Skolengo) or of Family Link,
   the devices of one child merged by name, each entity given a role (``homework``, ``screen_time``…) from its
-  translation key, else from the end of its entity id;
+  translation key (Skolengo's own keys first), else from the end of its entity id; Skolengo's school news, on the
+  school's device, attached to the pupils of that school;
 - the calendars, shopping lists, chores, meal plans, waste collections and countdowns: those picked in the options,
   else the ones of the integrations made for them;
 - the saint of the day and the workday sensor, when those integrations are set up.
@@ -68,6 +69,26 @@ SCHOOL_ROLES = {
     "current_period": "current_period",
     "periods": "periods",
 }
+# Skolengo's own translation keys (infernalK/ha-skolengo), read before the shared ones: its `evaluations` sensor holds
+# the grades (not Pronote's skill evaluations), its `average_grade` sensor the overall average and the averages per
+# subject, and its `news` sensor sits on the school's device (attached to the pupils, see _attach_news)
+PLATFORM_ROLES = {
+    "skolengo": {
+        "student_class": "class",
+        "timetable_today": "lessons_today",
+        "timetable_next_day": "lessons_next_day",
+        "homework_due": "homework",
+        "evaluations": "grades",
+        "average_grade": "average",
+        "absences": "absences",
+        "delays": "delays",
+        "exemptions": "exemptions",
+        "observations": "observations",
+        "punishments": "punishments",
+    }
+}
+# School news on a device of its own: one sensor per school, not a child
+NEWS_KEYS = {"skolengo": "news"}
 # Pronote's past periods (terms, semesters): their sensors per translation key, the period named by their
 # `period_key` attribute, else by the end of their entity id
 PERIOD_ROLES = {"grades_period": "grades", "averages_period": "averages", "overall_average_period": "average"}
@@ -131,6 +152,9 @@ def _child_name(device: dr.DeviceEntry | None, fallback: str) -> str:
 
 
 def _school_role(entry: er.RegistryEntry) -> str | None:
+    own = PLATFORM_ROLES.get(entry.platform, {})
+    if entry.translation_key and entry.translation_key in own:
+        return own[entry.translation_key]
     if entry.translation_key and entry.translation_key in SCHOOL_ROLES:
         return SCHOOL_ROLES[entry.translation_key]
     object_id = entry.entity_id.split(".", 1)[1]
@@ -166,8 +190,12 @@ def _children(hass: HomeAssistant, entries: list[er.RegistryEntry]) -> list[dict
     devices = dr.async_get(hass)
     children: dict[str, dict[str, Any]] = {}
     groups: dict[tuple[str, str], list[er.RegistryEntry]] = {}
+    news: list[er.RegistryEntry] = []
     for entry in entries:
         if entry.disabled_by or entry.platform not in (*SCHOOL_PLATFORMS, FAMILY_LINK_PLATFORM):
+            continue
+        if entry.translation_key and NEWS_KEYS.get(entry.platform) == entry.translation_key:
+            news.append(entry)
             continue
         groups.setdefault((entry.platform, entry.device_id or entry.config_entry_id or entry.platform), []).append(
             entry
@@ -196,6 +224,7 @@ def _children(hass: HomeAssistant, entries: list[er.RegistryEntry]) -> list[dict
         if part["entities"]:
             child["family_link" if family_link else "school"] = part
     kids = [c for c in children.values() if c["school"] or c["family_link"]]
+    _attach_news(hass, kids, news)
     # Each child's points (KidsChores, ChoreOps, an input_number…): a sensor or number named after them and "points"
     for kid in kids:
         first = _fold(kid["name"]).split(" ")[0]
@@ -211,6 +240,26 @@ def _children(hass: HomeAssistant, entries: list[er.RegistryEntry]) -> list[dict
             None,
         )
     return kids
+
+
+def _attach_news(hass: HomeAssistant, kids: list[dict[str, Any]], news: list[er.RegistryEntry]) -> None:
+    """The school news sensor of each pupil (Skolengo): the one of their school, else the only one there is."""
+    devices = dr.async_get(hass)
+    for kid in kids:
+        school = kid["school"]
+        if not school or school["source"] not in NEWS_KEYS or "information" in school["entities"]:
+            continue
+        own = [n for n in news if n.platform == school["source"]]
+        state = hass.states.get(school["entities"].get("class", ""))
+        name = _fold(str(state.attributes.get("school") or "")) if state else ""
+
+        def school_of(entry: er.RegistryEntry) -> str:
+            device = devices.async_get(entry.device_id) if entry.device_id else None
+            return _fold(_child_name(device, ""))
+
+        match = next((n for n in own if name and school_of(n) == name), None) or (own[0] if len(own) == 1 else None)
+        if match:
+            school["entities"]["information"] = match.entity_id
 
 
 def _of(entries: list[er.RegistryEntry], domains: tuple[str, ...], platforms: tuple[str, ...]) -> list[str]:

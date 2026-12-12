@@ -20,6 +20,7 @@ import {
   fpWeekday,
 } from "./core.js";
 import { fpChild, fpCountdowns, fpEvent, fpMealWeek, fpProgress, fpSchoolTomorrow, fpWaste } from "./model.js";
+import { fpFold } from "./fold.js";
 import { FP_BINS_SVG, FP_FAMILY_LINK_SVG, fpDevice, fpSceneSvg } from "./scene.js";
 
 // Contrast (ha-* charter: soft-shadowed cards): the cards stand out from the page and their rows from the cards, in a
@@ -70,6 +71,16 @@ export const fpRing = (pct, color, size, inner, stroke = 4) => {
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="color-mix(in srgb, ${color} 18%, transparent)" stroke-width="${stroke}"/>
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${((p / 100) * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg><span class="rin">${inner}</span></span>`;
 };
+// The tabs' icons in the folded bar (Material Design Icons, filled): home, school, calendar, food, check, cellphone, cog
+const FP_TAB_ICONS = {
+  today: "M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z",
+  school: "M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z",
+  agenda: "M15,13H16.5V15.82L18.94,17.23L18.19,18.53L15,16.69V13M19,8H5V19H9.67C9.24,18.09 9,17.07 9,16A7,7 0 0,1 16,9C17.07,9 18.09,9.24 19,9.67V8M5,21C3.89,21 3,20.1 3,19V5C3,3.89 3.89,3 5,3H6V1H8V3H16V1H18V3H19A2,2 0 0,1 21,5V11.1C22.24,12.36 23,14.09 23,16A7,7 0 0,1 16,23C14.09,23 12.36,22.24 11.1,21H5M16,11.15A4.85,4.85 0 0,0 11.15,16C11.15,18.68 13.32,20.85 16,20.85A4.85,4.85 0 0,0 20.85,16C20.85,13.32 18.68,11.15 16,11.15Z",
+  meals: "M11,9H9V2H7V9H5V2H3V9C3,11.12 4.66,12.84 6.75,12.97V22H9.25V12.97C11.34,12.84 13,11.12 13,9V2H11V9M16,6V14H18.5V22H21V2C18.24,2 16,4.24 16,6Z",
+  chores: "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z",
+  screens: "M17,19H7V5H17M17,1H7C5.89,1 5,1.89 5,3V21A2,2 0 0,0 7,23H17A2,2 0 0,0 19,21V3C19,1.89 18.1,1 17,1Z",
+  settings: "M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z",
+};
 // The school integrations by their names
 export const FP_SOURCES = { pronote: "Pronote", ent_one: "ENT ONE", educartable: "Educartable", skolengo: "Skolengo" };
 export const FP_SCHOOL_PIC = `<svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="color-mix(in srgb, #1e8e5a 16%, transparent)"/><path d="M14 30 32 21l18 9-18 9Z" fill="#1e8e5a"/><path d="M21 34v8c6 4 16 4 22 0v-8l-11 5Z" fill="#5bb98a"/><path d="M48 31v10" stroke="#1e8e5a" stroke-width="2.5" stroke-linecap="round"/><circle cx="48" cy="43" r="2.5" fill="#1e8e5a"/></svg>`;
@@ -100,27 +111,30 @@ export class FamilyPanel extends HTMLElement {
     .tt .s { font-size:13px; color:#4f4866; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .night .tt .n { color:#fff; } .night .tt .s { color:rgba(255,255,255,.78); }
     .pill { flex:none; display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; border-radius:999px; padding:4px 10px;
-            background:#fff; color:#5a2fb8; box-shadow:0 1px 4px rgba(31,35,40,.12); white-space:nowrap; }
+            background:#fff; color:#9a5b00; box-shadow:0 1px 4px rgba(31,35,40,.12); white-space:nowrap; }
     .pill::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
     .pill.ok { color:#167048; }
-    .night .pill { background:rgba(255,255,255,.14); color:#e2d8fb; box-shadow:inset 0 0 0 1px rgba(255,255,255,.22); }
+    .night .pill { background:rgba(255,255,255,.14); color:#ffc46b; box-shadow:inset 0 0 0 1px rgba(255,255,255,.22); }
     .night .pill.ok { color:#8fe0b4; }
     .hbtns { position:absolute; right:12px; top:0; bottom:10px; display:flex; align-items:center; gap:6px; }
     .hbtn { all:unset; box-sizing:border-box; cursor:pointer; width:38px; height:38px; border-radius:50%; display:grid; place-items:center;
             color:#33506b; background:#fff; box-shadow:0 1px 4px rgba(31,35,40,.14); }
     .night .hbtn { color:#fff; background:rgba(255,255,255,.12); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2); }
-    .hbtn:focus-visible, .tab:focus-visible, .btn:focus-visible, .chip:focus-visible { outline:2px solid var(--fp-accent); outline-offset:2px; }
+    .hbtn:focus-visible, .btn:focus-visible, .chip:focus-visible { outline:2px solid var(--fp-accent); outline-offset:2px; }
+    .tab:focus-visible { outline:2px solid var(--fp-accent); outline-offset:-2px; }
     .hbtn.spin .i { animation:fp-spin 1s linear infinite; }
     @keyframes fp-spin { to { transform:rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .hbtn.spin .i { animation:none; } }
     @container fp-bar (max-width: 720px) { .fp-scene { display:none; } .htext { right:60px; } }
     @container fp-bar (max-width: 420px) { .tt .s { display:none; } .pill { font-size:0; gap:0; padding:0; width:16px; height:16px; justify-content:center; } }
-    /* Pill tabs on the card background, the active one tinted */
-    .tabs { display:flex; gap:6px; padding:10px 16px; overflow-x:auto; scrollbar-width:none; background:var(--fp-card);
+    /* Text tabs under the top bar, the active one underlined (ha-* panels); icon pills once the bar folds (fold.js) */
+    .tabs { display:flex; gap:4px; padding:0 12px; overflow-x:auto; scrollbar-width:none; background:var(--primary-background-color);
             border-bottom:1px solid var(--fp-line); position:sticky; top:0; z-index:2; }
-    .tab { flex:none; border:0; border-radius:999px; padding:8px 14px; font:inherit; font-size:14px; cursor:pointer; background:transparent; color:var(--fp-muted); }
+    .tabs::-webkit-scrollbar { display:none; }
+    .tab { all:unset; flex:none; cursor:pointer; padding:12px 10px 10px; font-size:14px; font-weight:500; white-space:nowrap;
+           color:var(--fp-muted); border-bottom:2px solid transparent; }
     .tab:hover { color:var(--primary-text-color); }
-    .tab.active { font-weight:700; color:color-mix(in srgb, var(--fp-accent) 75%, var(--primary-text-color)); background:color-mix(in srgb, var(--fp-accent) 14%, transparent); }
+    .tab.active { color:var(--primary-text-color); border-bottom-color:var(--fp-accent); }
     main { max-width:1200px; margin:0 auto; padding:18px 16px 32px; container:fp-main / inline-size; }
     section[hidden] { display:none; }
     .grid2 { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:16px; align-items:start; }
@@ -147,7 +161,7 @@ export class FamilyPanel extends HTMLElement {
     .rin { position:relative; font-size:12px; font-weight:800; }
     .avatar { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:15px; }
     .stats { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
-    .stat { border-radius:12px; padding:9px 10px; background:color-mix(in srgb, var(--c) 10%, transparent); }
+    .stat { border-radius:10px; padding:9px 10px; background:color-mix(in srgb, var(--c) 10%, transparent); }
     .stat .v { font-size:22px; font-weight:800; letter-spacing:-.02em; color:color-mix(in srgb, var(--c) 82%, var(--primary-text-color)); }
     .stat .k { font-size:11.5px; color:var(--fp-muted); }
     .lines { display:flex; flex-direction:column; gap:7px; font-size:12.5px; margin-top:12px; }
@@ -173,16 +187,16 @@ export class FamilyPanel extends HTMLElement {
     .who b { display:block; font-size:13px; }
     .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
     /* Buttons: outlined, never filled */
-    .btn { font:inherit; font-size:12.5px; font-weight:600; min-height:34px; padding:6px 12px; border-radius:999px; cursor:pointer;
-           background:transparent; color:var(--primary-text-color); border:1px solid var(--fp-line); }
-    .btn:hover { background:var(--fp-tile); }
+    .btn { font:inherit; font-size:13px; font-weight:500; min-height:34px; padding:6px 12px; border-radius:18px; cursor:pointer;
+           background:transparent; color:var(--primary-text-color); border:1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); }
+    .btn:not([disabled]):hover { background:color-mix(in srgb, var(--fp-accent) 8%, transparent); border-color:color-mix(in srgb, var(--fp-accent) 40%, transparent); }
+    .btn.acc { border-color:color-mix(in srgb, var(--fp-accent) 60%, transparent); color:color-mix(in srgb, var(--fp-accent) 40%, var(--primary-text-color)); }
     .btn.bad { color:color-mix(in srgb, var(--fp-bad) 85%, var(--primary-text-color)); border-color:color-mix(in srgb, var(--fp-bad) 40%, transparent); }
     .btn[disabled] { opacity:.5; cursor:default; }
     .count { display:flex; align-items:center; gap:14px; }
     .count .num { font-size:30px; font-weight:800; letter-spacing:-.02em; color:color-mix(in srgb, var(--fp-teal) 80%, var(--primary-text-color)); line-height:1.1; }
     .rows { display:flex; flex-direction:column; gap:6px; font-size:13px; }
-    .row { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--fp-tile); border-radius:12px; padding:9px 12px; min-width:0; }
-    .row.bad { background:color-mix(in srgb, var(--fp-bad) 10%, transparent); }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--fp-tile); border-radius:10px; padding:9px 12px; min-width:0; }
     .row > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .row label { display:flex; gap:10px; align-items:center; min-width:0; cursor:pointer; }
     .row.done { color:var(--fp-muted); text-decoration:line-through; }
@@ -191,16 +205,18 @@ export class FamilyPanel extends HTMLElement {
     .avg { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:4px 10px; align-items:center; font-size:12.5px; }
     .avg .bar { grid-column:1 / -1; margin-bottom:6px; }
     .picker { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
-    .chip.sel { box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--fp-accent) 40%, transparent); }
     .chip { cursor:default; border:0; font-family:inherit; }
-    button.chip { cursor:pointer; }
+    /* Chips that are buttons (child, period, meal): outlined, never filled; the selected one in the accent */
+    button.chip { cursor:pointer; background:transparent; color:var(--primary-text-color); border:1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); padding:4px 10px; }
+    button.chip:hover { background:color-mix(in srgb, var(--fp-accent) 8%, transparent); border-color:color-mix(in srgb, var(--fp-accent) 40%, transparent); }
+    button.chip.sel { border-color:color-mix(in srgb, var(--fp-accent) 60%, transparent); color:color-mix(in srgb, var(--fp-accent) 40%, var(--primary-text-color)); }
     .week { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:10px; }
     .day { min-height:260px; padding:10px; }
     .day.today { box-shadow:inset 0 0 0 1.5px var(--fp-accent), 0 6px 18px color-mix(in srgb, var(--fp-accent) 8%, transparent); }
     .ev { margin-top:8px; font-size:12px; border-radius:10px; padding:6px 8px; background:color-mix(in srgb, var(--c) 12%, transparent); overflow-wrap:anywhere; }
     @container fp-main (max-width: 900px) { .week { grid-template-columns:repeat(2, minmax(0,1fr)); } .day { min-height:0; } }
     .menu { display:grid; grid-template-columns:70px minmax(0,1fr) minmax(0,1fr); gap:6px; font-size:13px; align-items:center; }
-    .menu .cell { background:var(--fp-tile); border-radius:12px; padding:9px 10px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .menu .cell { background:var(--fp-tile); border-radius:10px; padding:9px 10px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .menu .cell.now { box-shadow:inset 0 0 0 1px var(--fp-accent); }
     .add { display:flex; gap:8px; margin-top:12px; }
     .add input { flex:1; min-width:0; font:inherit; font-size:13px; padding:8px 12px; border-radius:999px; border:1px solid var(--fp-line); background:transparent; color:inherit; }
@@ -262,6 +278,7 @@ export class FamilyPanel extends HTMLElement {
   }
   disconnectedCallback() {
     clearInterval(this._timer);
+    this._fold?.detach();
   }
 
   async _start() {
@@ -373,6 +390,9 @@ export class FamilyPanel extends HTMLElement {
       settings: () => this._settings(kids),
     };
     const scroll = this.shadowRoot.host.parentElement?.scrollTop;
+    // Drawn again while folded: the new top bar starts folded
+    const folded = !!this.hasAttribute?.("pf-folded");
+    this._fold?.detach();
     const subtitle = `${fpDate(this._hass, now, { weekday: "long", day: "numeric", month: "long" })}${tomorrow ? ` · ${fpT(tomorrow.school ? "tomorrow_school" : "tomorrow_no_school").toLowerCase()}` : ""}`;
     this.shadowRoot.innerHTML = `<style>${FamilyPanel.STYLE}</style>
       <div class="banner${night ? " night" : ""}">
@@ -396,6 +416,22 @@ export class FamilyPanel extends HTMLElement {
       menu.hass = this._hass;
       menu.narrow = this._narrow;
     }
+    this._fold = fpFold(this, {
+      top: ".banner",
+      tabs: ".tabs",
+      tab: ".tab",
+      key: (b) => b.dataset.tab,
+      icons: FP_TAB_ICONS,
+      name: ".tt .n",
+      sub: ".tt .s",
+      icon: ".hicon",
+      status: ".tt .pill",
+      acts: ".hbtns > .hbtn",
+      statusColor: () => (attention ? "var(--fp-warn)" : "var(--fp-good)"),
+      accent: FP_ACCENT,
+      menu: () => ({ hass: this._hass, narrow: this._narrow }),
+      folded,
+    });
     if (scroll && this.shadowRoot.host.parentElement) this.shadowRoot.host.parentElement.scrollTop = scroll;
     if (this._ask) this.shadowRoot.querySelector('.ask [data-action="ask-ok"]')?.focus?.();
   }
