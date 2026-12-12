@@ -6,6 +6,7 @@
 - School with Skolengo: the panel now reads the Skolengo integration's own sensors and attributes, as the Skolengo card does. Timetable (subject, times, room, teachers, canceled lessons, the next school day), homework (to do and done, due date, title and text, teacher), grades on their scale with the coefficient and class average, averages per subject and the terms to pick from, absences, late arrivals, punishments, exemptions, observations and the school's news were missing or empty (#14).
 - Timetable: the teacher of each lesson is shown when the integration gives it.
 - ha-* charter: text tabs under the top bar with the active one underlined, folding on scroll into one bar with the tabs as icon pills (as in the other ha-* panels); the header status pill is amber when something is to handle, green otherwise; outlined buttons as in the other ha-* cards (1 px outline, accent tint on hover, accent outline and text for the main action); rows and tiles with a 10 px radius; calm rows on a neutral background, their state in a coloured badge (justified / not justified, positive / negative observations) or their dot instead of a tinted row; chips used as buttons (child, term, meal) outlined, the selected one in the accent; the confirmation dialog opens at the top of the panel.
+- Folded top bar: the tab pills and the round buttons look as in the other ha-* panels — a thin grey outline at rest, the selected tab and the active button outlined in the accent (1.5 px) with the icon in the accent, without a tinted fill.
 
 ## 1.1.3 - 2026-12-09
 

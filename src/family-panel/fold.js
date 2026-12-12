@@ -29,7 +29,7 @@ const FP_FOLD_CSS = `
   .pf-pill { all:unset; position:relative; flex:none; width:48px; height:40px; box-sizing:border-box; border-radius:999px; cursor:pointer;
              display:grid; place-items:center; color:var(--primary-text-color); border:1px solid var(--divider-color, rgba(0,0,0,.12)); }
   .pf-pill:hover { background:color-mix(in srgb, currentColor 6%, transparent); }
-  .pf-pill[aria-selected="true"] { color:var(--pf-accent); border:1.5px solid var(--pf-accent); background:color-mix(in srgb, var(--pf-accent) 14%, transparent); }
+  .pf-pill[aria-selected="true"] { color:var(--pf-accent); border:1.5px solid var(--pf-accent); }
   .pf-pill:focus-visible, .pf-acts > *:focus-visible { outline:2px solid var(--pf-accent); outline-offset:2px; }
   .pf-pill svg { width:20px; height:20px; flex:none; }
   .pf-end { display:flex; align-items:center; gap:8px; flex:0 1 auto; min-width:0; margin-inline-start:auto; }
