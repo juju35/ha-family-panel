@@ -17,6 +17,7 @@ export const fpLesson = (l) => ({
   teacher: l.teacher_name || fpJoin(l.teacher_names) || fpJoin(l.teachers),
   canceled: l.canceled === true,
   status: l.status || "",
+  color: l.background_color || l.subject_color || "",
   test: l.test === true,
   outing: l.outing === true || l.is_outing === true,
   detention: l.detention === true || l.is_detention === true,

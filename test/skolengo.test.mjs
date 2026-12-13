@@ -122,7 +122,9 @@ test("School tab with a Skolengo pupil: every card, the term chips", async () =>
     await new Promise((r) => setTimeout(r, 20));
     const html = el.shadowRoot.innerHTML;
     assert.match(html, /Mathematics<\/b> <span class="small muted">B12 · Mr Roussel/);
-    assert.match(html, /class="les cx"><span class="tm">[^<]*<\/span><span class="grow"><b>English<\/b> <span class="small muted">Canceled · A11 · Ms Perrin/);
+    // As on the Skolengo card (#16): the subject's colour, the canceled lesson's badge.
+    assert.match(html, /class="les cx"><span class="tm">[^<]*<\/span><span class="sbar" style="--sc:#8a7bd8"><\/span><span class="grow"><b>English<\/b> <span class="small muted">A11 · Ms Perrin<\/span><\/span><span class="tag" style="--c:var\(--fp-bad\)">Canceled<\/span>/);
+    assert.match(html, /class="sdot" style="--sc:#[0-9a-f]{6}"><\/span><span class="grow"><b>Mathematics/);
     assert.match(html, /Linear equations<span class="small muted">Revise chapter 4/);
     assert.match(html, /16\.5<small> \/ 20/);
     assert.match(html, /8<small> \/ 10/);
@@ -138,4 +140,14 @@ test("School tab with a Skolengo pupil: every card, the term chips", async () =>
   } finally {
     Date.now = realNow;
   }
+});
+
+test("subject colours (#16): the integration's, else one stable colour per subject name", () => {
+  const { fpSubjectColor } = fp;
+  assert.equal(fpSubjectColor("Maths", "#4f8fd6"), "#4f8fd6");
+  assert.equal(fpSubjectColor("Maths", "rgb(10, 20, 30)"), "rgb(10, 20, 30)");
+  assert.equal(fpSubjectColor("Maths", "red;background:url(x)"), fpSubjectColor("Maths"), "anything but a colour is ignored");
+  assert.match(fpSubjectColor("History"), /^#[0-9a-f]{6}$/);
+  assert.equal(fpSubjectColor("History"), fpSubjectColor(" history "), "the same subject, the same colour");
+  assert.equal(fpSubjectColor(""), "var(--fp-muted)");
 });
