@@ -1,7 +1,7 @@
 """Constants for the Family Panel integration."""
 
 DOMAIN = "family_panel"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 
 # Files served by the integration, and the sidebar panel (its own path, not /family_panel, so the frontend's panel
 # route never shadows the files)
@@ -10,7 +10,7 @@ PANEL_URL = f"{URL_BASE}/family-panel.js"
 I18N_URL = f"{URL_BASE}/i18n"
 PANEL_PATH = "family"
 PANEL_TITLE = "Family"
-PANEL_ICON = "mdi:account-group"
+PANEL_ICON = "mdi:human-male-female-child"
 
 # Integrations the panel reads, by platform of their entities
 SCHOOL_PLATFORMS = ("pronote", "ent_one", "educartable", "skolengo")
