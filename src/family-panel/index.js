@@ -7,7 +7,7 @@ import "./fold.js";
 import "./panel.js";
 import "./tabs.js";
 // The assembled module's own exports (the other `export`s only join the modules)
-export { FAMILY_PANEL_VERSION, FP_EN, fpEsc, fpNum, fpMinutes } from "./core.js";
+export { FAMILY_PANEL_VERSION, FP_EN, fpEsc, fpNum, fpMinutes, fpSubjectColor } from "./core.js";
 export { fpChild, fpSchoolTomorrow, fpWaste, fpCountdowns, fpMealWeek, fpProgress, fpPresence, fpChores, fpPoints, fpGrade, fpMenu, fpTermData, fpHtmlText } from "./model.js";
 export { fpSceneSvg } from "./scene.js";
 export { FamilyPanel } from "./panel.js";

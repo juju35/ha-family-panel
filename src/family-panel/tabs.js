@@ -4,7 +4,7 @@
 // the week as plates, planning a day in Mealie, the shopping list by aisle), Chores (a filter per person, overdue first,
 // points) and Screens (Family Link: week, apps, devices, rules, bonus, lock, ring). Every value from a state goes through
 // fpEsc; the actions call the integrations' own services.
-import { FP_PALETTE, fpAddDays, fpDate, fpDayKey, fpEsc, fpFmtNum, fpInitial, fpKeyOf, fpMinutes, fpNum, fpStartOfDay, fpState, fpT, fpTime, fpValid, fpWeekday } from "./core.js";
+import { FP_PALETTE, fpAddDays, fpDate, fpDayKey, fpEsc, fpFmtNum, fpInitial, fpKeyOf, fpMinutes, fpNum, fpStartOfDay, fpState, fpSubjectColor, fpT, fpTime, fpValid, fpWeekday } from "./core.js";
 import { fpAverage, fpChores, fpCountdowns, fpGrade, fpLate, fpMealWeek, fpPresence, fpTermData, fpWaste } from "./model.js";
 import { FP_CALENDAR_PIC, FP_SCHOOL_PIC, FP_SOURCES, FamilyPanel, fpIcon } from "./panel.js";
 
@@ -55,16 +55,16 @@ FamilyPanel.STYLE += `
   .kpi { background:var(--fp-tile); border-radius:10px; padding:9px 12px; min-width:0; }
   .kpi b { display:block; font-size:21px; font-weight:800; letter-spacing:-.01em; }
   .kpi .small { display:block; }
-  .tl { border-left:2px solid var(--fp-line); margin-left:4px; padding-left:12px; }
-  .les { display:flex; gap:10px; padding:5px 0; align-items:baseline; font-size:13px; min-width:0; }
+  .tl { display:flex; flex-direction:column; gap:2px; }
+  .les { display:flex; gap:10px; padding:5px 0; align-items:center; font-size:13px; min-width:0; }
+  .sbar { width:4px; height:18px; border-radius:2px; background:var(--sc); flex:none; }
+  .sdot { width:9px; height:9px; border-radius:50%; background:var(--sc); flex:none; }
+  .les .tag { flex:none; }
   .les .tm { width:64px; flex:none; white-space:nowrap; font-size:12px; color:var(--fp-muted); }
   .les .grow { min-width:0; }
   .les.past { opacity:.5; }
-  .les.now b::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--fp-good); margin-right:6px; box-shadow:0 0 0 4px color-mix(in srgb, var(--fp-good) 25%, transparent); animation:fp-pulse 1.6s ease-in-out infinite; }
-  @keyframes fp-pulse { 50% { box-shadow:0 0 0 7px color-mix(in srgb, var(--fp-good) 5%, transparent); } }
-  @media (prefers-reduced-motion: reduce) { .les.now b::before { animation:none; } }
-  .les.cx b { text-decoration:line-through; color:var(--fp-bad); }
-  .les.ch b { color:var(--fp-warn); }
+  .les.now { background:color-mix(in srgb, var(--fp-good) 10%, transparent); border-radius:8px; padding:5px 6px; margin:0 -6px; }
+  .les.cx b { text-decoration:line-through; }
   .chk { width:20px; height:20px; border-radius:50%; border:2px solid color-mix(in srgb, var(--primary-text-color) 30%, transparent); flex:none; background:transparent; padding:0; cursor:pointer; position:relative; }
   .chk.on { background:var(--fp-good); border-color:var(--fp-good); }
   .chk.on::after { content:""; position:absolute; left:5px; top:1px; width:5px; height:10px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
@@ -298,8 +298,17 @@ Object.assign(FamilyPanel.prototype, {
       const start = Date.parse(l.start);
       const end = Date.parse(l.end);
       const cls = l.canceled ? "cx" : l.status ? "ch" : live && start <= now && now < end ? "now" : live && end <= now ? "past" : "";
-      const extra = [l.canceled ? l.status || fpT("canceled") : l.status, l.room, l.teacher, l.test ? fpT("test") : "", l.outing ? fpT("outing") : "", l.detention ? fpT("detention") : "", cls === "now" && end ? fpT("until", { time: fpTime(this._hass, l.end) }) : ""].filter(Boolean).join(" · ");
-      return `<div class="les ${cls}"><span class="tm">${fpEsc(fpTime(this._hass, l.start))}</span><span class="grow"><b>${fpEsc(l.subject || "—")}</b> <span class="small muted">${fpEsc(extra)}</span></span></div>`;
+      const extra = [l.room, l.teacher, l.test ? fpT("test") : "", l.outing ? fpT("outing") : "", l.detention ? fpT("detention") : "", cls === "now" && end ? fpT("until", { time: fpTime(this._hass, l.end) }) : ""].filter(Boolean).join(" · ");
+      // As on the Pronote and Skolengo cards (#16): the subject's colour, a badge for a canceled or changed lesson and
+      // for the one going on.
+      const badge = l.canceled
+        ? [l.status || fpT("canceled"), "var(--fp-bad)"]
+        : l.status
+          ? [l.status, "var(--fp-warn)"]
+          : cls === "now"
+            ? [fpT("lesson_now"), "var(--fp-good)"]
+            : null;
+      return `<div class="les ${cls}"><span class="tm">${fpEsc(fpTime(this._hass, l.start))}</span><span class="sbar" style="--sc:${fpEsc(fpSubjectColor(l.subject, l.color))}"></span><span class="grow"><b>${fpEsc(l.subject || "—")}</b> <span class="small muted">${fpEsc(extra)}</span></span>${badge ? `<span class="tag" style="--c:${badge[1]}">${fpEsc(badge[0])}</span>` : ""}</div>`;
     };
     const next = k.nextDay;
     const nextDay = next[0] ? fpKeyOf(next[0].start) : "";
@@ -324,7 +333,7 @@ Object.assign(FamilyPanel.prototype, {
             .map((h) => {
               const can = !!(h.todo && h.id);
               const chk = `<button class="chk${h.done ? " on" : ""}"${can ? ` data-action="todo" data-todo="${fpEsc(h.todo)}" data-uid="${fpEsc(h.id)}" data-done="${h.done ? "0" : "1"}"` : " disabled"} aria-label="${fpEsc(fpT(h.done ? "done" : "to_do"))}" aria-pressed="${h.done}"></button>`;
-              return `<div class="item${h.done ? " done" : ""}">${chk}<span class="grow"><b>${fpEsc(h.subject || "—")}</b>${h.text ? ` · ${fpEsc(h.text)}` : ""}${h.detail ? `<span class="small muted">${fpEsc(h.detail)}</span>` : ""}</span></div>`;
+              return `<div class="item${h.done ? " done" : ""}">${chk}<span class="sdot" style="--sc:${fpEsc(fpSubjectColor(h.subject, h.color))}"></span><span class="grow"><b>${fpEsc(h.subject || "—")}</b>${h.text ? ` · ${fpEsc(h.text)}` : ""}${h.detail ? `<span class="small muted">${fpEsc(h.detail)}</span>` : ""}</span></div>`;
             })
             .join("")}`,
       )

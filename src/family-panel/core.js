@@ -11,7 +11,7 @@
  * English is built in; the other languages are loaded on demand from /family_panel/i18n/<lang>.json.
  */
 
-export const FAMILY_PANEL_VERSION = "1.1.4";
+export const FAMILY_PANEL_VERSION = "1.2.0";
 export const FP_TABS = ["today", "school", "agenda", "meals", "chores", "screens", "settings"];
 export const FP_ACCENT = "#7c4ddb";
 // One colour per calendar, in order, for the agenda and the timeline
@@ -37,6 +37,7 @@ export const FP_EN = {
   average: "Average",
   no_lessons: "No lessons",
   canceled: "Canceled",
+  lesson_now: "Now",
   homework_list: "Homework",
   no_homework: "No homework due",
   grades: "Averages",
@@ -303,11 +304,24 @@ export const fpDurationMin = (s) => {
 /** The list attribute of a state (Pronote's `homework`, `lessons`…), objects only. */
 export const fpList = (s, attr) => (fpValid(s) && Array.isArray(s.attributes?.[attr]) ? s.attributes[attr].filter((x) => x && typeof x === "object") : []);
 /** A homework-like item read the same way whatever the integration (Pronote, ENT ONE, Educartable, to-do item). */
+// A subject's colour (#16): the one Pronote or Skolengo gives (`background_color`, `subject_color`), else a colour of
+// this palette picked from the subject's name, the same for the same subject everywhere (ENT ONE, Educartable…).
+const FP_SUBJECT_COLORS = ["#5b8def", "#e0705f", "#e0a63b", "#46a874", "#a77bd8", "#d96aa7", "#3fa7b5", "#8a9a5b", "#c98a4b", "#7a86b8"];
+const FP_COLOR_RE = /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%deg]+\))$/i;
+export const fpSubjectColor = (subject, color) => {
+  if (FP_COLOR_RE.test(String(color || "").trim())) return String(color).trim();
+  const name = String(subject || "").trim().toLowerCase();
+  if (!name) return "var(--fp-muted)";
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return FP_SUBJECT_COLORS[h % FP_SUBJECT_COLORS.length];
+};
 export const fpItem = (x) => ({
   subject: x.subject || x.book || x.lesson || x.matiere || "",
   text: x.short_description || x.description || x.title || x.summary || x.text || "",
   day: fpKeyOf(x.date || x.due || x.due_date || x.for_date || x.start_at),
   done: x.done === true || x.status === "completed",
+  color: x.background_color || x.subject_color || "",
 });
 /** A number in the user's language (15.2 → "15,2" in French). */
 export const fpFmtNum = (hass, v) => (v === null || v === undefined ? "—" : new Intl.NumberFormat(fpLang(hass), { maximumFractionDigits: 2 }).format(v));

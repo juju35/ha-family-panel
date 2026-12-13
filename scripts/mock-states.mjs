@@ -1,6 +1,8 @@
 // Mock data for the tests and the README screenshots: a family of two children (Alex, Noé), neutral names only.
 // NOW is a fixed Thursday evening, so every capture shows the same day.
 export const NOW = Date.parse("2026-11-26T17:40:00");
+// Subject colours as Pronote and Skolengo give them (#16).
+const SUBJECT_COLORS = { Mathematics: "#4f8fd6", Maths: "#4f8fd6", French: "#d36b5e", English: "#8a7bd8", Science: "#46a874", History: "#e0a64a", "History-Geography": "#e0a64a", Sports: "#c77dd1", "Physical Education": "#c77dd1", Music: "#3fa7b5", "Physics-Chemistry": "#46a874", Technology: "#8a9a5b" };
 const day = (n, time = "") => {
   const d = new Date(NOW);
   d.setDate(d.getDate() + n);
@@ -104,10 +106,10 @@ export const states = Object.fromEntries(
     st("sensor.ent_alex_unread_messages", 0, { messages: [{ id: "m1", subject: "Library books", sender: "Mr Petit", date: `${day(-1)}T16:00:00`, unread: false }] }),
     st("sensor.pronote_noe_homework", 3, {
       homework: [
-        { subject: "English", description: "Oral presentation", date: day(5), done: false },
-        { subject: "Science", description: "Heart diagram", date: day(6), done: false },
-        { subject: "Maths", description: "Exercises 4 to 7", date: day(1), done: false },
-        { subject: "French", description: "Read chapter 3", date: day(1), done: true },
+        { subject: "English", background_color: SUBJECT_COLORS["English"], description: "Oral presentation", date: day(5), done: false },
+        { subject: "Science", background_color: SUBJECT_COLORS["Science"], description: "Heart diagram", date: day(6), done: false },
+        { subject: "Maths", background_color: SUBJECT_COLORS["Maths"], description: "Exercises 4 to 7", date: day(1), done: false },
+        { subject: "French", background_color: SUBJECT_COLORS["French"], description: "Read chapter 3", date: day(1), done: true },
       ],
     }),
     st("sensor.pronote_noe_overall_average", "15.2"),
@@ -122,12 +124,12 @@ export const states = Object.fromEntries(
     }),
     st("sensor.pronote_noe_lessons_tomorrow", 6, {
       lessons: [
-        { lesson: "Mathematics", classroom: "Room 12", start_at: day(1, "08:30"), end_at: day(1, "09:25") },
-        { lesson: "French", classroom: "Room 4", start_at: day(1, "09:30"), end_at: day(1, "10:25") },
-        { lesson: "English", classroom: "Room 21", start_at: day(1, "10:45"), end_at: day(1, "11:40") },
-        { lesson: "Science", classroom: "Lab", start_at: day(1, "11:45"), end_at: day(1, "12:40") },
-        { lesson: "History", classroom: "Room 8", start_at: day(1, "14:00"), end_at: day(1, "14:55"), canceled: true },
-        { lesson: "Sports", classroom: "Gym", start_at: day(1, "15:30"), end_at: day(1, "16:25") },
+        { lesson: "Mathematics", background_color: SUBJECT_COLORS["Mathematics"], classroom: "Room 12", start_at: day(1, "08:30"), end_at: day(1, "09:25") },
+        { lesson: "French", background_color: SUBJECT_COLORS["French"], classroom: "Room 4", start_at: day(1, "09:30"), end_at: day(1, "10:25") },
+        { lesson: "English", background_color: SUBJECT_COLORS["English"], classroom: "Room 21", start_at: day(1, "10:45"), end_at: day(1, "11:40") },
+        { lesson: "Science", background_color: SUBJECT_COLORS["Science"], classroom: "Lab", start_at: day(1, "11:45"), end_at: day(1, "12:40") },
+        { lesson: "History", background_color: SUBJECT_COLORS["History"], classroom: "Room 8", start_at: day(1, "14:00"), end_at: day(1, "14:55"), canceled: true },
+        { lesson: "Sports", background_color: SUBJECT_COLORS["Sports"], classroom: "Gym", start_at: day(1, "15:30"), end_at: day(1, "16:25") },
       ],
     }),
     st("sensor.pronote_noe_absences", 2, {
@@ -146,12 +148,12 @@ export const states = Object.fromEntries(
     }),
     st("sensor.pronote_noe_lessons_today", 6, {
       lessons: [
-        { lesson: "Mathematics", classroom: "B12", start_at: day(0, "08:30"), end_at: day(0, "09:25") },
-        { lesson: "English", classroom: "B04", start_at: day(0, "09:30"), end_at: day(0, "10:25") },
-        { lesson: "Science", classroom: "Lab", start_at: day(0, "10:45"), end_at: day(0, "11:40"), canceled: true, status: "Teacher absent" },
-        { lesson: "History", classroom: "C03", start_at: day(0, "11:45"), end_at: day(0, "12:40"), status: "Room changed" },
-        { lesson: "Sports", classroom: "Gym", start_at: day(0, "14:00"), end_at: day(0, "15:55"), test: true },
-        { lesson: "Music", classroom: "A02", start_at: day(0, "16:30"), end_at: day(0, "18:25") },
+        { lesson: "Mathematics", background_color: SUBJECT_COLORS["Mathematics"], classroom: "B12", start_at: day(0, "08:30"), end_at: day(0, "09:25") },
+        { lesson: "English", background_color: SUBJECT_COLORS["English"], classroom: "B04", start_at: day(0, "09:30"), end_at: day(0, "10:25") },
+        { lesson: "Science", background_color: SUBJECT_COLORS["Science"], classroom: "Lab", start_at: day(0, "10:45"), end_at: day(0, "11:40"), canceled: true, status: "Teacher absent" },
+        { lesson: "History", background_color: SUBJECT_COLORS["History"], classroom: "C03", start_at: day(0, "11:45"), end_at: day(0, "12:40"), status: "Room changed" },
+        { lesson: "Sports", background_color: SUBJECT_COLORS["Sports"], classroom: "Gym", start_at: day(0, "14:00"), end_at: day(0, "15:55"), test: true },
+        { lesson: "Music", background_color: SUBJECT_COLORS["Music"], classroom: "A02", start_at: day(0, "16:30"), end_at: day(0, "18:25") },
       ],
     }),
     st("sensor.pronote_noe_grades", 4, {
@@ -319,8 +321,8 @@ export const mockWS = (msg) => {
 // news on a device of its own. Every name, teacher and text is made up.
 const utc = (n, time) => new Date(day(n, time)).toISOString().replace(".000Z", "Z");
 const SK = "sensor.skolengo_lou_garnier";
-const skLesson = (n, start, end, subject, location, teacher, extra = {}) => ({ id: `${subject}${n}${start}`, subject, subject_color: "#4f8fd6", start: utc(n, start), end: utc(n, end), location, canceled: false, teachers: [teacher], ...extra });
-const skHomework = (n, subject, title, html, done, teacher) => ({ id: `${subject}${n}`, subject, subject_color: "#d36b5e", due_date: day(n), done, title, html, teacher });
+const skLesson = (n, start, end, subject, location, teacher, extra = {}) => ({ id: `${subject}${n}${start}`, subject, subject_color: SUBJECT_COLORS[subject] || "#4f8fd6", start: utc(n, start), end: utc(n, end), location, canceled: false, teachers: [teacher], ...extra });
+const skHomework = (n, subject, title, html, done, teacher) => ({ id: `${subject}${n}`, subject, subject_color: SUBJECT_COLORS[subject] || "#d36b5e", due_date: day(n), done, title, html, teacher });
 const skEval = (n, subject, title, mark, period, extra = {}) => ({ id: `${subject}${n}`, subject, title, date: `${day(n)}T08:00:00Z`, mark, scale: 20, coefficient: 1, class_average: null, skills: [], teachers: [], period_id: period, ...extra });
 const skRecord = (type, from, to, reason = null, comment = null) => ({ id: `${type}${from}`, type, start: from, end: to, status: reason ? "LOCKED" : "NEW", reason, reason_code: reason ? "MAL" : null, comment });
 const SK_PERIODS = [

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 - 2026-12-13
+
+### Features
+- **School section in the style of the Pronote and Skolengo cards** (#16): each lesson and homework carries its subject's colour (the one Pronote or Skolengo gives, else a stable colour picked from the subject's name for ENT ONE, Educartable and the others) — a colour bar on the timetable's lessons, a dot on the homework. A canceled lesson gets a red badge (*Canceled* or Pronote's reason) with its subject struck through, a changed one an orange badge with the reason, the lesson going on a green **Now** badge on a tinted row (instead of the pulsing dot). The panel's layout and navigation are unchanged.
+
 ## 1.1.4 - 2026-12-10
 
 ### Fixes
