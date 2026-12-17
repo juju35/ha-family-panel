@@ -73,6 +73,9 @@ SCHOOL_ROLES = {
 # the grades (not Pronote's skill evaluations), its `average_grade` sensor the overall average and the averages per
 # subject, and its `news` sensor sits on the school's device (attached to the pupils, see _attach_news)
 PLATFORM_ROLES = {
+    "ent_one": {
+        "news": "information",
+    },
     "skolengo": {
         "student_class": "class",
         "timetable_today": "lessons_today",
@@ -85,7 +88,7 @@ PLATFORM_ROLES = {
         "exemptions": "exemptions",
         "observations": "observations",
         "punishments": "punishments",
-    }
+    },
 }
 # School news on a device of its own: one sensor per school, not a child
 NEWS_KEYS = {"skolengo": "news"}
@@ -185,6 +188,23 @@ def _family_link_role(entry: er.RegistryEntry) -> str | None:
     return None
 
 
+def _ent_one_children(hass: HomeAssistant, group: list[er.RegistryEntry]) -> list[tuple[str, str]]:
+    """Children of an ENT ONE account from its last_update sensor: [(name, child_id)], else empty."""
+    last = next((e for e in group if e.translation_key == "last_update"), None)
+    state = hass.states.get(last.entity_id) if last else None
+    raw = state.attributes.get("children") if state else None
+    if not isinstance(raw, list):
+        return []
+    out: list[tuple[str, str]] = []
+    for ch in raw:
+        if not isinstance(ch, dict):
+            continue
+        name = f"{ch.get('first_name') or ''} {ch.get('last_name') or ''}".strip()
+        if name:
+            out.append((name, str(ch.get("id") or "")))
+    return out
+
+
 def _children(hass: HomeAssistant, entries: list[er.RegistryEntry]) -> list[dict[str, Any]]:
     """One child per name, from the devices of the school integrations and of Family Link."""
     devices = dr.async_get(hass)
@@ -202,27 +222,31 @@ def _children(hass: HomeAssistant, entries: list[er.RegistryEntry]) -> list[dict
         )
     for (platform, key), group in sorted(groups.items()):
         device = devices.async_get(key) if group[0].device_id else None
-        name = _child_name(device, platform)
-        child = children.setdefault(
-            _fold(name).split(" ")[0],
-            {"id": _fold(name).replace(" ", "_"), "name": name, "school": None, "family_link": None},
-        )
+        fallback_name = _child_name(device, platform)
         family_link = platform == FAMILY_LINK_PLATFORM
-        if not family_link and child["school"] is None:
-            # The school's name (often the full name) rather than the Family Link account's
-            child["name"] = name
-        part = child["family_link" if family_link else "school"] or {"source": platform, "entities": {}}
-        for entry in group:
-            if not family_link and (period := _period(hass, entry)):
-                part.setdefault("periods", {}).setdefault(period[0], {})[period[1]] = entry.entity_id
-                continue
-            if not family_link and entry.domain == "todo" and (book := BOOK_ID.search(entry.unique_id or "")):
-                part.setdefault("books", {})[book.group(1)] = entry.entity_id
-            role = _family_link_role(entry) if family_link else _school_role(entry)
-            if role:
-                part["entities"].setdefault(role, entry.entity_id)
-        if part["entities"]:
-            child["family_link" if family_link else "school"] = part
+        targets = (_ent_one_children(hass, group) if platform == "ent_one" else []) or [(fallback_name, "")]
+        for name, child_id in targets:
+            child = children.setdefault(
+                _fold(name).split(" ")[0],
+                {"id": _fold(name).replace(" ", "_"), "name": name, "school": None, "family_link": None},
+            )
+            if not family_link and child["school"] is None:
+                # The school's name (often the full name) rather than the Family Link account's
+                child["name"] = name
+            part = child["family_link" if family_link else "school"] or {"source": platform, "entities": {}}
+            if child_id:
+                part["child_id"] = child_id
+            for entry in group:
+                if not family_link and (period := _period(hass, entry)):
+                    part.setdefault("periods", {}).setdefault(period[0], {})[period[1]] = entry.entity_id
+                    continue
+                if not family_link and entry.domain == "todo" and (book := BOOK_ID.search(entry.unique_id or "")):
+                    part.setdefault("books", {})[book.group(1)] = entry.entity_id
+                role = _family_link_role(entry) if family_link else _school_role(entry)
+                if role:
+                    part["entities"].setdefault(role, entry.entity_id)
+            if part["entities"]:
+                child["family_link" if family_link else "school"] = part
     kids = [c for c in children.values() if c["school"] or c["family_link"]]
     _attach_news(hass, kids, news)
     # Each child's points (KidsChores, ChoreOps, an input_number…): a sensor or number named after them and "points"

@@ -132,7 +132,11 @@ export const fpChild = (hass, child, now = Date.now()) => {
   const lessonsToday = fpLessons(s("lessons_today"));
   // The next school day's timetable: tomorrow's, else the next day's (after a weekend)
   const nextDay = lessons.length ? lessons : fpLessons(s("lessons_next_day"));
-  const toSign = (count(s("to_sign")) ?? 0) + (count(s("documents_to_sign")) ?? 0);
+  const childId = child.school?.child_id ? String(child.school.child_id) : "";
+  const rawWords = fpList(s("to_sign"), "words");
+  const pendingWords = (childId ? rawWords.filter((w) => String(w.child_id ?? "") === childId) : rawWords).filter((w) => !w.signed);
+  const wordsCount = childId && Array.isArray(s("to_sign")?.attributes?.words) ? pendingWords.length : count(s("to_sign")) ?? 0;
+  const toSign = wordsCount + (count(s("documents_to_sign")) ?? 0);
   const absences = fpList(s("absences"), "absences");
   const delays = fpList(s("delays"), "delays");
   const status = f0(child, hass, "status");
@@ -172,9 +176,7 @@ export const fpChild = (hass, child, now = Date.now()) => {
     terms: terms.list.length > 1 ? terms.list : [],
     term: terms.current,
     // ENT ONE's words still to sign (the liaison book), Pronote's school information and ENT ONE's messages
-    words: fpList(s("to_sign"), "words")
-      .filter((w) => !w.signed)
-      .map((w) => ({ id: String(w.id ?? ""), child: String(w.child_id ?? ""), title: w.title || "", author: w.author || "", day: fpKeyOf(w.date) })),
+    words: pendingWords.map((w) => ({ id: String(w.id ?? ""), child: String(w.child_id ?? ""), title: w.title || "", author: w.author || "", day: fpKeyOf(w.date) })),
     infos: [
       ...info.map((i) => ({ title: i.title || "", author: i.author || "", day: fpKeyOf(i.creation_date || i.start_date), unread: i.read === false, entity: e.information })),
       ...fpList(s("messages"), "messages").map((m) => ({ title: m.subject || "", author: m.sender || "", day: fpKeyOf(m.date), unread: m.unread === true, entity: e.messages })),

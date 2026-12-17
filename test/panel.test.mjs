@@ -27,7 +27,7 @@ const open = async (tab, hass = makeHass()) => {
 
 test("the panel is defined and its version follows the integration", () => {
   assert.ok(defined.get("family-panel"));
-  assert.equal(fp.FAMILY_PANEL_VERSION, "1.3.0");
+  assert.equal(fp.FAMILY_PANEL_VERSION, "1.3.1");
 });
 
 test("Today: the header, the children, tonight and the meals", async () => {
@@ -164,6 +164,49 @@ test("without Mealie's update and delete actions, a planned meal is not offered 
     // Tonight (planned) has no Change button; Saturday (free) can be planned
     assert.doesNotMatch(html, /data-action="meal" data-day="2026-11-26"/);
     assert.match(html, /data-action="meal" data-day="2026-11-28" data-type="dinner"/);
+  } finally {
+    Date.now = realNow;
+  }
+});
+
+test("Today deduplicates shared ENT ONE messages and homework across siblings", async () => {
+  const realNow = Date.now;
+  Date.now = () => NOW;
+  try {
+    const sharedStates = {
+      ...states,
+      "sensor.ent_shared_msgs": {
+        entity_id: "sensor.ent_shared_msgs",
+        state: "1",
+        attributes: { messages: [{ id: "m1", subject: "Info", sender: "School", date: "2026-11-26T10:00:00", unread: true }] },
+      },
+      "sensor.ent_shared_words": {
+        entity_id: "sensor.ent_shared_words",
+        state: "2",
+        attributes: {
+          words: [
+            { id: "w1", child_id: "c1", title: "Word Mia", date: "2026-11-26T09:00:00", signed: false },
+            { id: "w2", child_id: "c2", title: "Word Léo", date: "2026-11-26T09:00:00", signed: false },
+          ],
+        },
+      },
+    };
+    const inv = {
+      ...inventory,
+      chores: [],
+      children: [
+        { id: "mia", name: "Mia", school: { source: "ent_one", child_id: "c1", entities: { to_sign: "sensor.ent_shared_words", messages: "sensor.ent_shared_msgs" } } },
+        { id: "leo", name: "Léo", school: { source: "ent_one", child_id: "c2", entities: { to_sign: "sensor.ent_shared_words", messages: "sensor.ent_shared_msgs" } } },
+      ],
+    };
+    const hass = makeHass({
+      states: sharedStates,
+      callWS: async (msg) => (msg.type === "family_panel/inventory" ? inv : mockWS(msg)),
+    });
+    const html = (await open("today", hass)).shadowRoot.innerHTML;
+    assert.equal((html.match(/1 unread from the school/g) || []).length, 1);
+    assert.match(html, /Word Mia/);
+    assert.match(html, /Word Léo/);
   } finally {
     Date.now = realNow;
   }

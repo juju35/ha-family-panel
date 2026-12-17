@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 - 2026-12-17
+
+### Fixes
+- **ENT ONE multi-child & news support**: expand ENT ONE accounts into each child listed in `last_update` (`children` attribute) instead of showing one member named after the school, filter liaison words per `child_id`, deduplicate shared account items in the *Today* list, and map ENT ONE's `news` sensor to `information` so school news appears alongside messages in *Canteen and news*.
+
 ## 1.3.0 - 2026-12-13
 
 ### Features

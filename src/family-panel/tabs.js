@@ -128,6 +128,8 @@ Object.assign(FamilyPanel.prototype, {
     const tomorrow = fpDayKey(fpAddDays(now, 1));
     for (const c of this._choreItems(now).filter((x) => x.overdue))
       out.push({ cls: "bad", who: c.owner, text: `${c.name} · ${this._since(c.due, now)}`, action: this._btn(fpT("done"), `data-action="todo" data-todo="${fpEsc(c.list)}" data-uid="${fpEsc(c.uid)}" data-done="1"`, "acc") });
+    const seenHw = new Set();
+    const seenMsgs = new Set();
     for (const k of kids) {
       for (const w of k.words)
         out.push({
@@ -137,14 +139,22 @@ Object.assign(FamilyPanel.prototype, {
           action: this._has("ent_one", "sign_word") && w.id ? this._btn(fpT("sign"), `data-action="sign" data-word="${fpEsc(w.id)}" data-kid="${fpEsc(w.child)}" data-name="${fpEsc(w.title)}"`, "acc") : "",
         });
       if (!k.words.length && k.toSign) out.push({ cls: "warn", who: k.name, text: fpT("to_sign_n", { n: k.toSign }), action: this._btn(fpT("open"), `data-action="more" data-entity="${fpEsc(k.entities.to_sign || k.entities.documents_to_sign || "")}"`) });
-      for (const h of k.homework.filter((x) => x.day === tomorrow))
+      for (const h of k.homework.filter((x) => x.day === tomorrow)) {
+        const hwKey = h.todo && h.id ? `${h.todo}:${h.id}` : k.entities.homework ? `${k.entities.homework}:${h.subject}:${h.text}:${h.day}` : "";
+        if (hwKey && seenHw.has(hwKey)) continue;
+        if (hwKey) seenHw.add(hwKey);
         out.push({
           cls: "warn",
           who: k.name,
           text: `${h.subject || "—"}${h.text ? ` · ${h.text}` : ""} · ${fpT("due_tomorrow")}`,
           action: h.todo && h.id ? this._btn(fpT("done"), `data-action="todo" data-todo="${fpEsc(h.todo)}" data-uid="${fpEsc(h.id)}" data-done="1"`, "acc") : "",
         });
-      if (k.messages) out.push({ cls: "", who: k.name, text: fpT("unread_n", { n: k.messages }), action: this._btn(fpT("read"), `data-action="more" data-entity="${fpEsc(k.entities.messages || k.entities.information || "")}"`) });
+      }
+      const msgEntity = k.entities.messages || k.entities.information || "";
+      if (k.messages && (!msgEntity || !seenMsgs.has(msgEntity))) {
+        if (msgEntity) seenMsgs.add(msgEntity);
+        out.push({ cls: "", who: k.name, text: fpT("unread_n", { n: k.messages }), action: this._btn(fpT("read"), `data-action="more" data-entity="${fpEsc(msgEntity)}"`) });
+      }
       if (k.screen?.reached && !k.screen.locked) out.push({ cls: "warn", who: k.name, text: fpT("limit_reached"), action: this._bonusBtn(k, 15) });
     }
     const rank = { bad: 0, warn: 1, "": 2 };
