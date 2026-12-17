@@ -110,3 +110,44 @@ test("the night picture is drawn when asked", () => {
   assert.match(fp.fpSceneSvg(true), /#3f3770/);
   assert.doesNotMatch(fp.fpSceneSvg(false), /#3f3770/);
 });
+
+test("ENT ONE multi-child: words filter by child_id and news merge into infos", () => {
+  const sharedStates = {
+    "sensor.ent_words": {
+      entity_id: "sensor.ent_words",
+      state: "2",
+      attributes: {
+        words: [
+          { id: "w1", child_id: "c1", title: "Word Mia", author: "Teacher A", date: "2026-11-25T09:00:00", signed: false },
+          { id: "w2", child_id: "c2", title: "Word Léo", author: "Teacher B", date: "2026-11-25T09:00:00", signed: false },
+        ],
+      },
+    },
+    "sensor.ent_msgs": {
+      entity_id: "sensor.ent_msgs",
+      state: "1",
+      attributes: { messages: [{ id: "m1", subject: "School A msg", sender: "Dir A", date: "2026-11-25T10:00:00", unread: true }] },
+    },
+    "sensor.ent_news": {
+      entity_id: "sensor.ent_news",
+      state: "1",
+      attributes: { news: [{ id: "n1", title: "School B news", author: "Dir B", date: "2026-11-26T08:00:00" }] },
+    },
+  };
+  const entChild = (id, name, cid) => ({
+    id,
+    name,
+    school: { source: "ent_one", child_id: cid, entities: { to_sign: "sensor.ent_words", messages: "sensor.ent_msgs", information: "sensor.ent_news" } },
+  });
+  const mia = fp.fpChild({ states: sharedStates }, entChild("mia", "Mia", "c1"), NOW);
+  const leo = fp.fpChild({ states: sharedStates }, entChild("leo", "Léo", "c2"), NOW);
+  assert.equal(mia.toSign, 1);
+  assert.deepEqual(mia.words.map((w) => w.id), ["w1"]);
+  assert.equal(leo.toSign, 1);
+  assert.deepEqual(leo.words.map((w) => w.id), ["w2"]);
+  assert.equal(mia.messages, 1);
+  assert.deepEqual(
+    mia.infos.map((i) => i.title),
+    ["School A msg", "School B news"],
+  );
+});

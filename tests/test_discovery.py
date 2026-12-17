@@ -40,7 +40,7 @@ async def test_children_merged_by_name(hass: HomeAssistant):
     _entity(hass, fl, noe_fl, "switch", "family_link", "noe_lock", "lock")
     ent, alex = _device(hass, "ent_one", "Alex")
     _entity(hass, ent, alex, "sensor", "ent_one", "alex_sign", "words_to_sign")
-    _entity(hass, ent, alex, "sensor", "ent_one", "alex_news", "news")  # not shown: no role
+    _entity(hass, ent, alex, "sensor", "ent_one", "alex_news", "news")
 
     inv = async_inventory(hass, {})
     by_name = {c["name"]: c for c in inv["children"]}
@@ -49,7 +49,7 @@ async def test_children_merged_by_name(hass: HomeAssistant):
     assert noe_child["school"]["source"] == "pronote"
     assert set(noe_child["school"]["entities"]) == {"homework", "average", "lessons_tomorrow"}
     assert noe_child["family_link"]["entities"] == {"screen_time": "sensor.noe_screen", "lock": "switch.noe_lock"}
-    assert by_name["Alex"]["school"]["entities"] == {"to_sign": "sensor.alex_sign"}
+    assert by_name["Alex"]["school"]["entities"] == {"to_sign": "sensor.alex_sign", "information": "sensor.alex_news"}
     assert by_name["Alex"]["family_link"] is None
 
 
@@ -172,7 +172,7 @@ async def test_skolengo_roles_and_school_news(hass: HomeAssistant):
 
 
 async def test_evaluations_stay_pronote_s_own(hass: HomeAssistant):
-    """Pronote's `evaluations` key keeps its role: Skolengo's keys apply to Skolengo only."""
+    """Pronote's `evaluations` key keeps its role; ENT ONE maps `news` to `information`."""
     pronote, noe = _device(hass, "pronote", "Pronote - Noé")
     _entity(hass, pronote, noe, "sensor", "pronote", "noe_eval", "evaluations")
     ent, alex = _device(hass, "ent_one", "Alex")
@@ -180,4 +180,37 @@ async def test_evaluations_stay_pronote_s_own(hass: HomeAssistant):
     _entity(hass, ent, alex, "sensor", "ent_one", "alex_sign", "words_to_sign")
     by_name = {c["name"]: c for c in async_inventory(hass, {})["children"]}
     assert by_name["Noé"]["school"]["entities"] == {"evaluations": "sensor.noe_eval"}
-    assert by_name["Alex"]["school"]["entities"] == {"to_sign": "sensor.alex_sign"}
+    assert by_name["Alex"]["school"]["entities"] == {"information": "sensor.alex_news", "to_sign": "sensor.alex_sign"}
+
+
+async def test_ent_one_children_from_last_update(hass: HomeAssistant):
+    """An ENT ONE account expands into its children (from last_update), merging with Family Link by first name."""
+    ent, dev = _device(hass, "ent_one", "ENT ONE · École A · École B")
+    _entity(hass, ent, dev, "sensor", "ent_one", "ent_words", "words_to_sign")
+    _entity(hass, ent, dev, "sensor", "ent_one", "ent_msgs", "unread_messages")
+    _entity(hass, ent, dev, "sensor", "ent_one", "ent_news", "news")
+    last = _entity(hass, ent, dev, "sensor", "ent_one", "ent_last", "last_update")
+    hass.states.async_set(
+        last.entity_id,
+        "2026-12-17T18:30:00+00:00",
+        {
+            "children": [
+                {"id": "c1", "first_name": "Mia", "last_name": "Dupont"},
+                {"id": "c2", "first_name": "Léo", "last_name": "Dupont"},
+            ]
+        },
+    )
+    fl, mia_fl = _device(hass, "family_link", "Mia")
+    _entity(hass, fl, mia_fl, "sensor", "family_link", "mia_screen", "screen_time")
+
+    by_name = {c["name"]: c for c in async_inventory(hass, {})["children"]}
+    assert set(by_name) == {"Mia Dupont", "Léo Dupont"}
+    assert by_name["Mia Dupont"]["school"]["child_id"] == "c1"
+    assert by_name["Léo Dupont"]["school"]["child_id"] == "c2"
+    assert by_name["Mia Dupont"]["school"]["entities"] == {
+        "to_sign": "sensor.ent_words",
+        "messages": "sensor.ent_msgs",
+        "information": "sensor.ent_news",
+    }
+    assert by_name["Mia Dupont"]["family_link"]["entities"] == {"screen_time": "sensor.mia_screen"}
+    assert by_name["Léo Dupont"]["family_link"] is None
