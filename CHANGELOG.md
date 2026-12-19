@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 - 2026-12-19
+
+### Features
+- **EcoleDirecte** as a school source ([hass-ecoledirecte](https://github.com/hacf-fr/hass-ecoledirecte)): each pupil is found from its device, with today's, tomorrow's and the next school day's timetable (rooms, teachers, changed and canceled lessons), homework (its text without HTML, done ones ticked, tests flagged), grades, the overall average and the averages per subject, absences, late arrivals and punishments (#20).
+
 ## 1.3.1 - 2026-12-17
 
 ### Fixes

@@ -11,7 +11,7 @@
  * English is built in; the other languages are loaded on demand from /family_panel/i18n/<lang>.json.
  */
 
-export const FAMILY_PANEL_VERSION = "1.3.1";
+export const FAMILY_PANEL_VERSION = "1.4.0";
 export const FP_TABS = ["today", "school", "agenda", "meals", "chores", "screens", "settings"];
 export const FP_ACCENT = "#7c4ddb";
 // One colour per calendar, in order, for the agenda and the timeline
@@ -99,12 +99,13 @@ export const FP_EN = {
   countdowns: "Countdowns",
   family_link: "Family Link",
   saint_of_day: "Saint of the day",
-  empty_family: "No child found yet: set up Pronote, ENT ONE, Educartable, Skolengo or Family Link.",
+  empty_family: "No child found yet: set up Pronote, ENT ONE, Educartable, Skolengo, EcoleDirecte or Family Link.",
   failed: "Could not reach Home Assistant",
   school_at: "School tomorrow at {time}",
   in_days: "in {n} days",
   waste_today: "{type} collected today",
   lesson_canceled: "{subject} canceled",
+  lesson_changed: "Changed",
   last_lesson: "until {time}",
   to_handle_title: "To handle",
   nothing_to_handle: "Nothing to handle, all is fine.",

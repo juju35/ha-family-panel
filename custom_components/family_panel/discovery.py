@@ -2,7 +2,8 @@
 
 The panel reads states in the browser; this module only says which entity is which:
 
-- the children, one per device of a school integration (Pronote, ENT ONE, Educartable, Skolengo) or of Family Link,
+- the children, one per device of a school integration (Pronote, ENT ONE, Educartable, Skolengo, EcoleDirecte) or of
+  Family Link,
   the devices of one child merged by name, each entity given a role (``homework``, ``screen_time``…) from its
   translation key (Skolengo's own keys first), else from the end of its entity id; Skolengo's school news, on the
   school's device, attached to the pupils of that school;
@@ -76,6 +77,16 @@ PLATFORM_ROLES = {
     "ent_one": {
         "news": "information",
     },
+    # EcoleDirecte (hacf-fr/hass-ecoledirecte): one key per sensor, except its homework and timetable sensors, which
+    # share theirs and differ by the end of their id (see _ecole_directe_role)
+    "ecole_directe": {
+        "child": "class",
+        "grades": "grades",
+        "moyenne_generale": "average",
+        "absences": "absences",
+        "retards": "delays",
+        "sanctions": "punishments",
+    },
     "skolengo": {
         "student_class": "class",
         "timetable_today": "lessons_today",
@@ -136,8 +147,27 @@ FAMILY_LINK_ROLES = {
     "bedtime_active",
     "bedtime_start",
 }
-# Prefixes some integrations give their device names, dropped from the child's name
-NAME_PREFIX = re.compile(r"^(?:pronote|ent\s*one|educartable|skolengo|family\s*link)\s*[-:·]?\s*", re.IGNORECASE)
+# EcoleDirecte's homework and timetable sensors: all upcoming homework (no suffix) and the timetables of today, tomorrow
+# and the next school day, by the end of their unique id (``…_devoirs``, ``…_edt_today``), else of their entity id
+# (``…_devoirs``, ``…_emploi_du_temps_demain``); the weekly ones are left out
+ED_UNIQUE = re.compile(r"_(devoirs|homeworks|edt|timetable)(_today|_tomorrow|_next_day|_[123])?$")
+ED_ROLES = {
+    ("homeworks", ""): "homework",
+    ("lessons", "_today"): "lessons_today",
+    ("lessons", "_tomorrow"): "lessons_tomorrow",
+    ("lessons", "_next_day"): "lessons_next_day",
+}
+ED_OBJECT = (
+    ("homework", re.compile(r"_devoirs$")),
+    ("lessons_today", re.compile(r"_emploi_du_temps_aujourd_hui$")),
+    ("lessons_tomorrow", re.compile(r"_emploi_du_temps_demain$")),
+    ("lessons_next_day", re.compile(r"_emploi_du_temps_jour_suivant$")),
+)
+# Prefixes some integrations give their device names, dropped from the child's name (EcoleDirecte's « ED - »)
+NAME_PREFIX = re.compile(
+    r"^(?:pronote|ent\s*one|educartable|skolengo|ecole\s*directe|ed(?=\s*[-:·])|family\s*link)\s*[-:·]?\s*",
+    re.IGNORECASE,
+)
 CHORE_WORDS = re.compile(r"chore|tache|tâche|menage|ménage|corvee|corvée|hausarbeit|klus", re.IGNORECASE)
 MAX_CALENDARS = 6
 # A whole word of the entity id: "alex_points", not "alex_access_point"
@@ -154,7 +184,18 @@ def _child_name(device: dr.DeviceEntry | None, fallback: str) -> str:
     return NAME_PREFIX.sub("", name).strip() or fallback
 
 
+def _ecole_directe_role(entry: er.RegistryEntry) -> str | None:
+    """The role of an EcoleDirecte homework or timetable sensor, from the end of its unique id, else its entity id."""
+    if m := ED_UNIQUE.search(entry.unique_id or ""):
+        kind = "homeworks" if m.group(1) in ("devoirs", "homeworks") else "lessons"
+        return ED_ROLES.get((kind, m.group(2) or ""))
+    object_id = entry.entity_id.split(".", 1)[1]
+    return next((role for role, pattern in ED_OBJECT if pattern.search(object_id)), None)
+
+
 def _school_role(entry: er.RegistryEntry) -> str | None:
+    if entry.platform == "ecole_directe" and entry.translation_key in ("homeworks", "lessons"):
+        return _ecole_directe_role(entry)
     own = PLATFORM_ROLES.get(entry.platform, {})
     if entry.translation_key and entry.translation_key in own:
         return own[entry.translation_key]

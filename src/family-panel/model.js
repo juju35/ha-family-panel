@@ -1,5 +1,5 @@
 // ── What each tab shows, from the states (pure functions, tested in test/model.test.mjs) ──
-import { fpAddDays, fpDate, fpDayKey, fpDurationMin, fpItem, fpKeyOf, fpList, fpNum, fpState, fpTime, fpValid } from "./core.js";
+import { fpAddDays, fpDate, fpDayKey, fpDurationMin, fpItem, fpKeyOf, fpList, fpNum, fpState, fpT, fpTime, fpValid } from "./core.js";
 
 const count = (s) => (fpValid(s) ? fpNum(s.state) : null);
 const sortByDay = (a, b) => a.day.localeCompare(b.day) || a.subject.localeCompare(b.subject);
@@ -7,42 +7,56 @@ const sortByDay = (a, b) => a.day.localeCompare(b.day) || a.subject.localeCompar
 const fpJoin = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && x).join(", ") : "");
 /**
  * A lesson of the timetable sensors: canceled, changed (Pronote's status), a test, an outing, a detention. Pronote's
- * `start_at` / `classroom` / `teacher_name`, Skolengo's `start` (an instant in UTC) / `location` / `teachers`.
+ * `start_at` / `classroom` / `teacher_name`, Skolengo's `start` (an instant in UTC) / `location` / `teachers`,
+ * EcoleDirecte's `start_at` (« 2026-12-19 08:00 », local) / `salle` / `prof` / `is_annule` / `is_modifie`.
  */
+// « 2026-12-19 08:00 » as « 2026-12-19T08:00 »: Safari reads no date with a space before its time
+const fpIso = (v) => String(v || "").replace(/^(\d{4}-\d{2}-\d{2}) (\d)/, "$1T$2");
 export const fpLesson = (l) => ({
-  start: l.start_at || l.start || "",
-  end: l.end_at || l.end || "",
+  start: fpIso(l.start_at || l.start),
+  end: fpIso(l.end_at || l.end),
   subject: l.lesson || l.subject || "",
-  room: l.classroom || fpJoin(l.classrooms) || l.location || "",
-  teacher: l.teacher_name || fpJoin(l.teacher_names) || fpJoin(l.teachers),
-  canceled: l.canceled === true,
-  status: l.status || "",
+  room: l.classroom || fpJoin(l.classrooms) || l.location || l.salle || "",
+  teacher: l.teacher_name || fpJoin(l.teacher_names) || fpJoin(l.teachers) || l.prof || "",
+  canceled: l.canceled === true || l.is_annule === true,
+  status: l.status || (l.is_modifie === true ? fpT("lesson_changed") : ""),
   color: l.background_color || l.subject_color || "",
   test: l.test === true,
   outing: l.outing === true || l.is_outing === true,
   detention: l.detention === true || l.is_detention === true,
 });
-const fpLessons = (s) => fpList(s, "lessons").map(fpLesson).sort((a, b) => a.start.localeCompare(b.start));
+const fpLessons = (s) => [...fpList(s, "lessons"), ...fpList(s, "Emploi du temps")].map(fpLesson).sort((a, b) => a.start.localeCompare(b.start));
 
 /**
  * A grade on its own scale, with the class average, min and max: Pronote's `grade` / `out_of`, Skolengo's evaluations
- * (`mark` / `scale`, their title as the comment).
+ * (`mark` / `scale`, their title as the comment), EcoleDirecte's `note` / `sur` / `moyenne_classe` (« 12,5 »).
  */
 export const fpGrade = (g) => ({
-  subject: g.subject || "",
-  comment: g.comment || g.title || "",
+  subject: g.subject || g.matiere || "",
+  comment: g.comment || g.title || g.commentaire || "",
   day: fpKeyOf(g.date),
-  value: fpNum(g.grade ?? g.mark),
-  raw: String(g.grade ?? g.mark ?? ""),
+  value: fpNum(g.grade ?? g.mark ?? g.note),
+  raw: String(g.grade ?? g.mark ?? g.note ?? ""),
   // A scale of 0 (a missing value read as 0) would divide by zero: out of 20 then
-  outOf: fpNum(g.out_of ?? g.scale) || 20,
-  classAvg: fpNum(g.class_average),
+  outOf: fpNum(g.out_of ?? g.scale ?? g.sur) || 20,
+  classAvg: fpNum(g.class_average ?? g.moyenne_classe),
   min: fpNum(g.min),
   max: fpNum(g.max),
   coef: fpNum(g.coefficient),
 });
-/** An average per subject, with the class's (Pronote's `class`, Skolengo's `class_average`). */
-export const fpAverage = (a) => ({ subject: a.subject || "", value: fpNum(a.average), outOf: fpNum(a.out_of) || 20, classAvg: fpNum(a.class ?? a.class_average), min: fpNum(a.min), max: fpNum(a.max) });
+/**
+ * An average per subject, with the class's (Pronote's `class`, Skolengo's `class_average`, EcoleDirecte's disciplines:
+ * `nom` in lower case, `moyenne`, `moyenneClasse`, `moyenneMin`, `moyenneMax`).
+ */
+const fpCap = (s) => String(s || "").replace(/^\p{Ll}/u, (c) => c.toLocaleUpperCase());
+export const fpAverage = (a) => ({
+  subject: a.subject || fpCap(a.nom),
+  value: fpNum(a.average ?? a.moyenne),
+  outOf: fpNum(a.out_of) || 20,
+  classAvg: fpNum(a.class ?? a.class_average ?? a.moyenneClasse),
+  min: fpNum(a.min ?? a.moyenneMin),
+  max: fpNum(a.max ?? a.moyenneMax),
+});
 // A grade worth a line: a mark, or a text Pronote gives instead ("Abs"); Skolengo's skill-only evaluations have none
 const fpMarked = (g) => g.value !== null || g.raw !== "";
 const fpGrades = (items) =>
@@ -96,9 +110,9 @@ export const fpHtmlText = (html) =>
     })
     .replace(/\s+/g, " ")
     .trim();
-/** Is an absence or a late arrival justified: Pronote says so, Skolengo gives its reason once justified. */
-const fpJustified = (a) => (a.justified === undefined ? !!(a.reason || a.reason_code) : a.justified === true);
-const fpReasons = (a) => (Array.isArray(a.reasons) ? a.reasons.join(", ") : a.reasons || a.reason || "");
+/** Is an absence or a late arrival justified: Pronote and EcoleDirecte say so, Skolengo gives its reason once justified. */
+const fpJustified = (a) => (a.justified !== undefined ? a.justified === true : a.justifie !== undefined ? a.justifie === true : !!(a.reason || a.reason_code));
+const fpReasons = (a) => (Array.isArray(a.reasons) ? a.reasons.join(", ") : a.reasons || a.reason || a.motif || "");
 /** The canteen's next lunch (Pronote's menus): its courses, the foods of each. */
 export const fpMenu = (s, now = Date.now()) => {
   const today = fpDayKey(now);
@@ -119,8 +133,19 @@ export const fpChild = (hass, child, now = Date.now()) => {
   const books = child.school?.books || {};
   // Every homework still due (done ones kept, ticked), with the to-do list that marks it done (ENT ONE's notebooks)
   // Skolengo's homework: to do in `assignments`, done in `done_assignments`, its text in HTML
-  const allHomework = [...fpList(s("homework"), "homework"), ...fpList(s("homework"), "assignments"), ...fpList(s("homework"), "done_assignments"), ...fpList(s("homework_list"), "items")]
-    .map((x) => ({ ...fpItem(x), detail: [fpHtmlText(x.html), x.teacher || ""].filter(Boolean).join(" · "), id: String(x.id ?? x.uid ?? ""), todo: books[x.book_id] || "" }))
+  // EcoleDirecte's: all in `Devoirs`, done when `effectue`, its text in HTML too
+  const ed = child.school?.source === "ecole_directe";
+  const allHomework = [...fpList(s("homework"), "homework"), ...fpList(s("homework"), "assignments"), ...fpList(s("homework"), "done_assignments"), ...fpList(s("homework"), "Devoirs"), ...fpList(s("homework_list"), "items")]
+    .map((x) => {
+      const item = fpItem(x);
+      return {
+        ...item,
+        ...(ed ? { text: fpHtmlText(item.text), done: item.done || x.effectue === true } : {}),
+        detail: [fpHtmlText(x.html), x.teacher || "", ed && x.interrogation === true ? fpT("test") : ""].filter(Boolean).join(" · "),
+        id: String(x.id ?? x.uid ?? x.devoir_id ?? ""),
+        todo: books[x.book_id] || "",
+      };
+    })
     .filter((h) => !h.day || h.day >= today)
     .sort(sortByDay);
   const homework = allHomework.filter((h) => !h.done);
@@ -137,8 +162,8 @@ export const fpChild = (hass, child, now = Date.now()) => {
   const pendingWords = (childId ? rawWords.filter((w) => String(w.child_id ?? "") === childId) : rawWords).filter((w) => !w.signed);
   const wordsCount = childId && Array.isArray(s("to_sign")?.attributes?.words) ? pendingWords.length : count(s("to_sign")) ?? 0;
   const toSign = wordsCount + (count(s("documents_to_sign")) ?? 0);
-  const absences = fpList(s("absences"), "absences");
-  const delays = fpList(s("delays"), "delays");
+  const absences = [...fpList(s("absences"), "absences"), ...fpList(s("absences"), "Absences")];
+  const delays = [...fpList(s("delays"), "delays"), ...fpList(s("delays"), "Retards")];
   const status = f0(child, hass, "status");
   const sa = status?.attributes || {};
   const fl = child.family_link?.entities || {};
@@ -158,7 +183,8 @@ export const fpChild = (hass, child, now = Date.now()) => {
     id: child.id,
     name: child.name,
     source: child.school?.source || "",
-    homeworkCount: count(s("homework")) ?? homework.length,
+    // EcoleDirecte counts every homework, done ones too: its `A faire` says how many are left
+    homeworkCount: fpNum(s("homework")?.attributes?.["A faire"]) ?? count(s("homework")) ?? homework.length,
     homework,
     toSign: e.to_sign || e.documents_to_sign ? toSign : null,
     // Skolengo's school news has no read state: no unread count
@@ -170,8 +196,8 @@ export const fpChild = (hass, child, now = Date.now()) => {
     allHomework,
     entities: e,
     periods: child.school?.periods || {},
-    averages: term ? term.averages : fpAverages([...fpList(s("averages"), "averages"), ...fpList(s("average"), "by_subject")]),
-    grades: term ? term.grades : fpGrades([...fpList(s("grades"), "grades"), ...fpList(s("grades"), "evaluations")]),
+    averages: term ? term.averages : fpAverages([...fpList(s("averages"), "averages"), ...fpList(s("average"), "by_subject"), ...fpList(s("average"), "Disciplines")]),
+    grades: term ? term.grades : fpGrades([...fpList(s("grades"), "grades"), ...fpList(s("grades"), "evaluations"), ...fpList(s("grades"), "notes")]),
     // The term chips, when there are several terms to pick from
     terms: terms.list.length > 1 ? terms.list : [],
     term: terms.current,
@@ -183,7 +209,7 @@ export const fpChild = (hass, child, now = Date.now()) => {
       ...fpList(s("information"), "news").map((n) => ({ title: n.title || "", author: n.author || "", day: fpKeyOf(n.date), unread: false, entity: e.information })),
     ].sort((a, b) => Number(b.unread) - Number(a.unread) || b.day.localeCompare(a.day)),
     absenceList: absences.map((a) => ({
-      from: a.from || a.start || "",
+      from: a.from || a.start || a.date || "",
       to: a.to || a.end || "",
       justified: fpJustified(a),
       hours: a.hours || span(a.start, a.end),
@@ -196,7 +222,7 @@ export const fpChild = (hass, child, now = Date.now()) => {
       justified: fpJustified(d),
       reason: d.justification || fpReasons(d),
     })),
-    punishments: fpList(s("punishments"), "punishments").map((p) => ({ day: fpKeyOf(p.date || p.due), nature: p.nature || p.category || "", reason: [fpReasons(p), p.issuer || "", p.assigned_work || ""].filter(Boolean).join(" · ") })),
+    punishments: [...fpList(s("punishments"), "punishments"), ...fpList(s("punishments"), "Sanctions")].map((p) => ({ day: fpKeyOf(p.date || p.due), nature: p.nature || p.category || p.libelle || "", reason: [fpReasons(p), p.issuer || "", p.assigned_work || ""].filter(Boolean).join(" · ") })),
     // Skolengo's exemptions (sport…) and observations (positive or negative)
     exemptions: fpList(s("exemptions"), "exemptions").map((x) => ({ from: x.start || "", to: x.end || "", reason: [x.reason || "", x.comment || ""].filter(Boolean).join(" · ") })),
     observations: fpList(s("observations"), "observations")
