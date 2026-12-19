@@ -42,11 +42,12 @@ const hass = {
       "A faire": 2,
     }),
     st(`${P}emploi_du_temps_aujourd_hui`, "2", { "Emploi du temps": [lesson(0, "10:00", "11:00", "FRANCAIS", { is_modifie: true }), lesson(0, "08:00", "09:00", "MATHEMATIQUES")] }),
-    st(`${P}emploi_du_temps_demain`, "1", { "Emploi du temps": [lesson(1, "09:00", "10:00", "ANGLAIS", { is_annule: true })] }),
+    st(`${P}emploi_du_temps_demain`, "1", { "Emploi du temps": [lesson(1, "09:00", "10:00", "ANGLAIS")] }),
     st(`${P}notes`, "2", {
       notes: [
         { date: day(-2), matiere: "MATHEMATIQUES", commentaire: "Contrôle", note: "15,5", sur: "20", coefficient: "2", moyenne_classe: "12,3", min: "6", max: "19" },
         { date: day(-5), matiere: "ANGLAIS", commentaire: "Oral", note: "Abs", sur: "10", moyenne_classe: "" },
+        { date: day(-6), matiere: "ANGLAIS", commentaire: "Quiz", note: "8", sur: "10", coefficient: "1", non_significatif: true },
       ],
     }),
     st(`${P}moyenne_generale`, "14,25", {
@@ -63,7 +64,7 @@ const hass = {
 };
 const lou = fp.fpChild(hass, child, NOW);
 
-test("EcoleDirecte lessons: local times read in every browser, room, teacher, changed and canceled ones", () => {
+test("EcoleDirecte lessons: local times read in every browser, room, teacher, changed ones", () => {
   assert.deepEqual(
     lou.lessonsToday.map((l) => [l.subject, l.start, l.room, l.teacher, l.status, l.canceled]),
     [
@@ -74,7 +75,7 @@ test("EcoleDirecte lessons: local times read in every browser, room, teacher, ch
   assert.ok(lou.lessonsToday.every((l) => !Number.isNaN(Date.parse(l.start))));
   assert.deepEqual(
     lou.lessons.map((l) => [l.subject, l.canceled]),
-    [["ANGLAIS", true]],
+    [["ANGLAIS", false]],
   );
 });
 
@@ -101,6 +102,7 @@ test("EcoleDirecte grades and averages: decimal commas, scale, class average, su
     [
       ["MATHEMATIQUES", "Contrôle", 15.5, "15,5", 20, 12.3, 2],
       ["ANGLAIS", "Oral", null, "Abs", 10, null, null],
+      ["ANGLAIS", "Quiz", 8, "8", 10, null, 0],
     ],
   );
   assert.deepEqual(
@@ -124,4 +126,26 @@ test("EcoleDirecte school life: absences, late arrivals and punishments", () => 
     lou.punishments.map((p) => [p.day, p.nature, p.reason]),
     [[day(-4), "Retenue", "Oubli de travail"]],
   );
+});
+
+test("EcoleDirecte homework too big for its sensor: its placeholder left out, the daily sensors read instead", () => {
+  const big = {
+    ...hass,
+    states: {
+      ...hass.states,
+      [`${P}devoirs`]: { entity_id: `${P}devoirs`, state: "40", attributes: { Devoirs: [{ stored_in_store: true, store_key: "lou_garnier_homeworks" }], "A faire": 31 } },
+      [`${P}devoirs_demain`]: { entity_id: `${P}devoirs_demain`, state: "1", attributes: { Devoirs: [{ devoir_id: 11, date: `${day(1)}T00:00:00`, matiere: "MATHEMATIQUES", short_description: "Exercices", effectue: false }] } },
+      [`${P}devoirs_jour_suivant`]: { entity_id: `${P}devoirs_jour_suivant`, state: "1", attributes: { Devoirs: [{ devoir_id: 11, date: `${day(1)}T00:00:00`, matiere: "MATHEMATIQUES", short_description: "Exercices", effectue: false }] } },
+    },
+  };
+  const entities = { ...child.school.entities, homework_tomorrow: `${P}devoirs_demain`, homework_next_day: `${P}devoirs_jour_suivant` };
+  const k = fp.fpChild(big, { ...child, school: { ...child.school, entities } }, NOW);
+  assert.equal(k.homeworkCount, 31);
+  assert.deepEqual(
+    k.allHomework.map((h) => [h.subject, h.text]),
+    [["MATHEMATIQUES", "Exercices"]],
+  );
+  // A timetable kept out of its state shows no empty lesson either
+  const tt = { ...big, states: { ...big.states, [`${P}emploi_du_temps_aujourd_hui`]: { entity_id: `${P}emploi_du_temps_aujourd_hui`, state: "9", attributes: { "Emploi du temps": [{ stored_in_store: true }] } } } };
+  assert.equal(fp.fpChild(tt, child, NOW).lessonsToday.length, 0);
 });

@@ -1,5 +1,5 @@
 // ── What each tab shows, from the states (pure functions, tested in test/model.test.mjs) ──
-import { fpAddDays, fpDate, fpDayKey, fpDurationMin, fpItem, fpKeyOf, fpList, fpNum, fpState, fpT, fpTime, fpValid } from "./core.js";
+import { fpAddDays, fpDate, fpDayKey, fpDurationMin, fpItem, fpKeyOf, fpList, fpNum, fpState, fpStored, fpT, fpTime, fpValid } from "./core.js";
 
 const count = (s) => (fpValid(s) ? fpNum(s.state) : null);
 const sortByDay = (a, b) => a.day.localeCompare(b.day) || a.subject.localeCompare(b.subject);
@@ -8,7 +8,8 @@ const fpJoin = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" 
 /**
  * A lesson of the timetable sensors: canceled, changed (Pronote's status), a test, an outing, a detention. Pronote's
  * `start_at` / `classroom` / `teacher_name`, Skolengo's `start` (an instant in UTC) / `location` / `teachers`,
- * EcoleDirecte's `start_at` (« 2026-12-19 08:00 », local) / `salle` / `prof` / `is_annule` / `is_modifie`.
+ * EcoleDirecte's `start_at` (« 2026-12-19 08:00 », local) / `salle` / `prof` / `is_modifie` (it leaves canceled
+ * lessons out of its sensors).
  */
 // « 2026-12-19 08:00 » as « 2026-12-19T08:00 »: Safari reads no date with a space before its time
 const fpIso = (v) => String(v || "").replace(/^(\d{4}-\d{2}-\d{2}) (\d)/, "$1T$2");
@@ -42,7 +43,8 @@ export const fpGrade = (g) => ({
   classAvg: fpNum(g.class_average ?? g.moyenne_classe),
   min: fpNum(g.min),
   max: fpNum(g.max),
-  coef: fpNum(g.coefficient),
+  // EcoleDirecte's non-significant grade counts for nothing: coefficient 0
+  coef: g.non_significatif === true ? 0 : fpNum(g.coefficient),
 });
 /**
  * An average per subject, with the class's (Pronote's `class`, Skolengo's `class_average`, EcoleDirecte's disciplines:
@@ -135,7 +137,10 @@ export const fpChild = (hass, child, now = Date.now()) => {
   // Skolengo's homework: to do in `assignments`, done in `done_assignments`, its text in HTML
   // EcoleDirecte's: all in `Devoirs`, done when `effectue`, its text in HTML too
   const ed = child.school?.source === "ecole_directe";
-  const allHomework = [...fpList(s("homework"), "homework"), ...fpList(s("homework"), "assignments"), ...fpList(s("homework"), "done_assignments"), ...fpList(s("homework"), "Devoirs"), ...fpList(s("homework_list"), "items")]
+  // Too many for its sensor (kept out of the state): today's, tomorrow's and the next school day's sensors instead
+  const edDays = ed && fpStored(s("homework"), "Devoirs") ? ["homework_today", "homework_tomorrow", "homework_next_day"].flatMap((r) => fpList(s(r), "Devoirs")) : [];
+  const edMore = edDays.filter((x, i) => x.devoir_id == null || edDays.findIndex((y) => y.devoir_id === x.devoir_id) === i);
+  const allHomework = [...fpList(s("homework"), "homework"), ...fpList(s("homework"), "assignments"), ...fpList(s("homework"), "done_assignments"), ...fpList(s("homework"), "Devoirs"), ...edMore, ...fpList(s("homework_list"), "items")]
     .map((x) => {
       const item = fpItem(x);
       return {

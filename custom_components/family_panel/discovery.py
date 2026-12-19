@@ -147,27 +147,35 @@ FAMILY_LINK_ROLES = {
     "bedtime_active",
     "bedtime_start",
 }
-# EcoleDirecte's homework and timetable sensors: all upcoming homework (no suffix) and the timetables of today, tomorrow
-# and the next school day, by the end of their unique id (``…_devoirs``, ``…_edt_today``), else of their entity id
-# (``…_devoirs``, ``…_emploi_du_temps_demain``); the weekly ones are left out
+# EcoleDirecte's homework and timetable sensors: all upcoming homework (no suffix), today's, tomorrow's and the next
+# school day's (read when the first is too big for its state), and the timetables of the same days, by the end of their
+# unique id (``…_devoirs``, ``…_edt_today``), else of their entity id (``…_devoirs``, ``…_emploi_du_temps_demain``);
+# the weekly ones are left out
 ED_UNIQUE = re.compile(r"_(devoirs|homeworks|edt|timetable)(_today|_tomorrow|_next_day|_[123])?$")
 ED_ROLES = {
     ("homeworks", ""): "homework",
+    ("homeworks", "_today"): "homework_today",
+    ("homeworks", "_tomorrow"): "homework_tomorrow",
+    ("homeworks", "_next_day"): "homework_next_day",
     ("lessons", "_today"): "lessons_today",
     ("lessons", "_tomorrow"): "lessons_tomorrow",
     ("lessons", "_next_day"): "lessons_next_day",
 }
 ED_OBJECT = (
     ("homework", re.compile(r"_devoirs$")),
+    ("homework_today", re.compile(r"_devoirs_aujourd_hui$")),
+    ("homework_tomorrow", re.compile(r"_devoirs_demain$")),
+    ("homework_next_day", re.compile(r"_devoirs_jour_suivant$")),
     ("lessons_today", re.compile(r"_emploi_du_temps_aujourd_hui$")),
     ("lessons_tomorrow", re.compile(r"_emploi_du_temps_demain$")),
     ("lessons_next_day", re.compile(r"_emploi_du_temps_jour_suivant$")),
 )
-# Prefixes some integrations give their device names, dropped from the child's name (EcoleDirecte's « ED - »)
+# Prefixes some integrations give their device names, dropped from the child's name
 NAME_PREFIX = re.compile(
-    r"^(?:pronote|ent\s*one|educartable|skolengo|ecole\s*directe|ed(?=\s*[-:·])|family\s*link)\s*[-:·]?\s*",
-    re.IGNORECASE,
+    r"^(?:pronote|ent\s*one|educartable|skolengo|ecole\s*directe|family\s*link)\s*[-:·]?\s*", re.IGNORECASE
 )
+# EcoleDirecte's « ED - First Last », for its devices only: a hyphenated first name (« Ed-Louis ») elsewhere stays whole
+ED_PREFIX = re.compile(r"^ed\s+-\s+", re.IGNORECASE)
 CHORE_WORDS = re.compile(r"chore|tache|tâche|menage|ménage|corvee|corvée|hausarbeit|klus", re.IGNORECASE)
 MAX_CALENDARS = 6
 # A whole word of the entity id: "alex_points", not "alex_access_point"
@@ -179,8 +187,10 @@ def _fold(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn").strip()
 
 
-def _child_name(device: dr.DeviceEntry | None, fallback: str) -> str:
+def _child_name(device: dr.DeviceEntry | None, fallback: str, platform: str = "") -> str:
     name = (device.name_by_user or device.name or "") if device else ""
+    if platform == "ecole_directe":
+        name = ED_PREFIX.sub("", name)
     return NAME_PREFIX.sub("", name).strip() or fallback
 
 
@@ -263,7 +273,7 @@ def _children(hass: HomeAssistant, entries: list[er.RegistryEntry]) -> list[dict
         )
     for (platform, key), group in sorted(groups.items()):
         device = devices.async_get(key) if group[0].device_id else None
-        fallback_name = _child_name(device, platform)
+        fallback_name = _child_name(device, platform, platform)
         family_link = platform == FAMILY_LINK_PLATFORM
         targets = (_ent_one_children(hass, group) if platform == "ent_one" else []) or [(fallback_name, "")]
         for name, child_id in targets:
