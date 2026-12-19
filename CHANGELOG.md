@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 - 2026-12-19
+
+### Fixes
+- **EcoleDirecte**: a homework or timetable list too big for its sensor's state (the integration's `stored_in_store` placeholder) no longer shows an empty line; the full homework list then comes from the today, tomorrow and next school day homework sensors. Non-significant grades read at coefficient 0. The `ED -` prefix is dropped on EcoleDirecte devices only, so a hyphenated first name such as *Ed-Louis* stays whole elsewhere (#20).
+
 ## 1.4.0 - 2026-12-19
 
 ### Features

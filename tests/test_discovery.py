@@ -228,6 +228,8 @@ async def test_ecole_directe_roles(hass: HomeAssistant):
         ("sanctions", "ed_lou_garnier_sanctions", "ed_lou_garnier_sanctions"),
         ("homeworks", "ed_lou_garnier_devoirs_1", "ed_lou_garnier_devoirs_semaine_en_cours"),
         ("homeworks", "ed_lou_garnier_devoirs_today", "ed_lou_garnier_devoirs_aujourd_hui"),
+        ("homeworks", "ed_lou_garnier_devoirs_tomorrow", "ed_lou_garnier_devoirs_demain"),
+        ("homeworks", "ed_lou_garnier_devoirs_next_day", "ed_lou_garnier_devoirs_jour_suivant"),
         ("homeworks", "ed_lou_garnier_devoirs", "ed_lou_garnier_devoirs"),
         ("lessons", "ed_lou_garnier_edt_1", "ed_lou_garnier_emploi_du_temps_semaine_en_cours"),
         ("lessons", "ed_lou_garnier_edt_today", "ed_lou_garnier_emploi_du_temps_aujourd_hui"),
@@ -248,7 +250,17 @@ async def test_ecole_directe_roles(hass: HomeAssistant):
         "delays": "sensor.ed_lou_garnier_retards",
         "punishments": "sensor.ed_lou_garnier_sanctions",
         "homework": "sensor.ed_lou_garnier_devoirs",
+        "homework_today": "sensor.ed_lou_garnier_devoirs_aujourd_hui",
+        "homework_tomorrow": "sensor.ed_lou_garnier_devoirs_demain",
+        "homework_next_day": "sensor.ed_lou_garnier_devoirs_jour_suivant",
         "lessons_today": "sensor.ed_lou_garnier_emploi_du_temps_aujourd_hui",
         "lessons_tomorrow": "sensor.ed_lou_garnier_emploi_du_temps_demain",
         "lessons_next_day": "sensor.ed_lou_garnier_emploi_du_temps_jour_suivant",
     }
+
+
+async def test_ed_prefix_only_on_ecole_directe(hass: HomeAssistant):
+    """« ED - » is EcoleDirecte's prefix: a hyphenated first name on another device stays whole."""
+    fl, kid = _device(hass, "family_link", "Ed-Louis")
+    _entity(hass, fl, kid, "sensor", "family_link", "edl_screen", "screen_time")
+    assert [c["name"] for c in async_inventory(hass, {})["children"]] == ["Ed-Louis"]

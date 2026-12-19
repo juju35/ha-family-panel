@@ -11,7 +11,7 @@
  * English is built in; the other languages are loaded on demand from /family_panel/i18n/<lang>.json.
  */
 
-export const FAMILY_PANEL_VERSION = "1.4.0";
+export const FAMILY_PANEL_VERSION = "1.4.1";
 export const FP_TABS = ["today", "school", "agenda", "meals", "chores", "screens", "settings"];
 export const FP_ACCENT = "#7c4ddb";
 // One colour per calendar, in order, for the agenda and the timeline
@@ -303,7 +303,11 @@ export const fpDurationMin = (s) => {
   return n;
 };
 /** The list attribute of a state (Pronote's `homework`, `lessons`…), objects only. */
-export const fpList = (s, attr) => (fpValid(s) && Array.isArray(s.attributes?.[attr]) ? s.attributes[attr].filter((x) => x && typeof x === "object") : []);
+// An attribute too big for the state machine is replaced by a placeholder ({ stored_in_store: true }, EcoleDirecte):
+// not an item, left out
+export const fpList = (s, attr) => (fpValid(s) && Array.isArray(s.attributes?.[attr]) ? s.attributes[attr].filter((x) => x && typeof x === "object" && !x.stored_in_store) : []);
+/** Was a list attribute too big and kept out of the state (EcoleDirecte's placeholder)? */
+export const fpStored = (s, attr) => fpValid(s) && Array.isArray(s.attributes?.[attr]) && s.attributes[attr].some((x) => x?.stored_in_store === true);
 /** A homework-like item read the same way whatever the integration (Pronote, ENT ONE, Educartable, to-do item). */
 // A subject's colour (#16): the one Pronote or Skolengo gives (`background_color`, `subject_color`), else a colour of
 // this palette picked from the subject's name, the same for the same subject everywhere (ENT ONE, Educartable…).
