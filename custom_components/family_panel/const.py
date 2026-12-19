@@ -1,7 +1,7 @@
 """Constants for the Family Panel integration."""
 
 DOMAIN = "family_panel"
-VERSION = "1.3.1"
+VERSION = "1.4.0"
 
 # Files served by the integration, and the sidebar panel (its own path, not /family_panel, so the frontend's panel
 # route never shadows the files)
@@ -13,7 +13,7 @@ PANEL_TITLE = "Family"
 PANEL_ICON = "mdi:human-male-female-child"
 
 # Integrations the panel reads, by platform of their entities
-SCHOOL_PLATFORMS = ("pronote", "ent_one", "educartable", "skolengo")
+SCHOOL_PLATFORMS = ("pronote", "ent_one", "educartable", "skolengo", "ecole_directe")
 FAMILY_LINK_PLATFORM = "family_link"
 MEAL_PLATFORMS = ("mealie", "cookidoo")
 SHOPPING_PLATFORMS = ("shopping_list", "bring", "mealie", "ourgroceries", "anylist")

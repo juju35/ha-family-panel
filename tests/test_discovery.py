@@ -214,3 +214,41 @@ async def test_ent_one_children_from_last_update(hass: HomeAssistant):
     }
     assert by_name["Mia Dupont"]["family_link"]["entities"] == {"screen_time": "sensor.mia_screen"}
     assert by_name["Léo Dupont"]["family_link"] is None
+
+
+async def test_ecole_directe_roles(hass: HomeAssistant):
+    """EcoleDirecte (#20): one key per sensor, its homework and timetables told apart by the end of their ids."""
+    ed, lou = _device(hass, "ecole_directe", "ED - Lou Garnier")
+    for key, unique_id, object_id in (
+        ("child", "ed_lou_garnier", "ed_lou_garnier_profil_lou"),
+        ("grades", "ed_lou_garnier_notes", "ed_lou_garnier_notes"),
+        ("moyenne_generale", "ed_lou_garnier_moyenne_generale", "ed_lou_garnier_moyenne_generale"),
+        ("absences", "ed_lou_garnier_absences", "ed_lou_garnier_absences"),
+        ("retards", "ed_lou_garnier_retards", "ed_lou_garnier_retards"),
+        ("sanctions", "ed_lou_garnier_sanctions", "ed_lou_garnier_sanctions"),
+        ("homeworks", "ed_lou_garnier_devoirs_1", "ed_lou_garnier_devoirs_semaine_en_cours"),
+        ("homeworks", "ed_lou_garnier_devoirs_today", "ed_lou_garnier_devoirs_aujourd_hui"),
+        ("homeworks", "ed_lou_garnier_devoirs", "ed_lou_garnier_devoirs"),
+        ("lessons", "ed_lou_garnier_edt_1", "ed_lou_garnier_emploi_du_temps_semaine_en_cours"),
+        ("lessons", "ed_lou_garnier_edt_today", "ed_lou_garnier_emploi_du_temps_aujourd_hui"),
+        ("lessons", "ed_lou_garnier_edt_tomorrow", "ed_lou_garnier_emploi_du_temps_demain"),
+        ("lessons", "ed_lou_garnier_edt_next_day", "ed_lou_garnier_emploi_du_temps_jour_suivant"),
+    ):
+        _entity(hass, ed, lou, "sensor", "ecole_directe", unique_id, key, object_id)
+    # Without the unique id's suffix (another version), the entity id's end says it
+    _entity(hass, ed, lou, "sensor", "ecole_directe", "other_tt", "lessons", "ed_lou_garnier_emploi_du_temps_demain_2")
+    children = async_inventory(hass, {})["children"]
+    assert [c["name"] for c in children] == ["Lou Garnier"]
+    assert children[0]["school"]["source"] == "ecole_directe"
+    assert children[0]["school"]["entities"] == {
+        "class": "sensor.ed_lou_garnier_profil_lou",
+        "grades": "sensor.ed_lou_garnier_notes",
+        "average": "sensor.ed_lou_garnier_moyenne_generale",
+        "absences": "sensor.ed_lou_garnier_absences",
+        "delays": "sensor.ed_lou_garnier_retards",
+        "punishments": "sensor.ed_lou_garnier_sanctions",
+        "homework": "sensor.ed_lou_garnier_devoirs",
+        "lessons_today": "sensor.ed_lou_garnier_emploi_du_temps_aujourd_hui",
+        "lessons_tomorrow": "sensor.ed_lou_garnier_emploi_du_temps_demain",
+        "lessons_next_day": "sensor.ed_lou_garnier_emploi_du_temps_jour_suivant",
+    }
