@@ -175,3 +175,9 @@ Pronote, Family Link, Mealie, Bring!, Donetick and the other names and logos abo
 If you find this project useful, you can support its development:
 
 <a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+
+## 2.0.0 · Integrated views
+
+Use the second navigation row to switch views within a tab. No Lovelace card bundle or custom card registration is needed. The panel renders the inventory, states, events and lists itself. School views follow the selected child and available data. The canteen uses the weekly lunch sensor. Select a lunch or dinner to edit it if Mealie supports that action.
+
+Family Link rules appear inside each child's screen for administrators with the daily limit service. Choose today for an exception or a weekday for a recurring change. Changes require confirmation. This form does not read back the current schedule.

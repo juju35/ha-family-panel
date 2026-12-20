@@ -27,7 +27,7 @@ const open = async (tab, hass = makeHass()) => {
 
 test("the panel is defined and its version follows the integration", () => {
   assert.ok(defined.get("family-panel"));
-  assert.equal(fp.FAMILY_PANEL_VERSION, "1.4.1");
+  assert.equal(fp.FAMILY_PANEL_VERSION, "2.0.0");
 });
 
 test("Today: the header, the children, tonight and the meals", async () => {
@@ -209,5 +209,25 @@ test("Today deduplicates shared ENT ONE messages and homework across siblings", 
     assert.match(html, /Word Léo/);
   } finally {
     Date.now = realNow;
+  }
+});
+
+test("Native subviews render inside their section without a card or dialog", async () => {
+  for (const [tab,view] of [["agenda","list"],["school","work"],["meals","menu"],["chores","lists"],["today","dates"]]) {
+    const panel = await open(tab);
+    panel._view = view;
+    panel._render();
+    const html = panel.shadowRoot.innerHTML;
+    assert.ok(html.includes(`aria-pressed="true" data-view="${view}"`), tab);
+    assert.doesNotMatch(html, /<dialog|<pronote-card|<meal-card|<todo-card|<calendar-agenda-card/);
+  }
+});
+
+test("Parental settings only appear inside the selected child's view for an administrator", async () => {
+  for (const admin of [true,false]) {
+    const panel = await open("screens",makeHass({user:{is_admin:admin},services:{family_link:{set_daily_limit:{}}}}));
+    panel._view = "kid-noe";
+    panel._render();
+    assert.equal(panel.shadowRoot.innerHTML.includes('data-person="Noé"'),admin);
   }
 });
