@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1 - 2026-12-20
+
+### Fixes
+- Improve contrast across dark themes and keep agenda navigation readable over bright wallpapers.
+
 ## 2.0.0 - 2026-12-20
 
 ### Features

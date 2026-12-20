@@ -152,6 +152,50 @@ export class FamilyPanel extends HTMLElement {
     .tab:hover { color:var(--primary-text-color); }
     .tab.active { color:var(--primary-text-color); border-bottom-color:var(--fp-accent); }
     main { max-width:1200px; margin:0 auto; padding:18px 16px 32px; container:fp-main / inline-size; }
+    /* Follow the HA theme independently of the day/night illustration. Keep controls
+       opaque even over a bright part of a wallpaper or a translucent theme surface. */
+    :host(.contrast-dark) {
+      color-scheme:dark;
+      --fp-card:#28324a;
+    }
+    @supports (color:rgb(from white r g b)) {
+      :host(.contrast-dark) {
+        --fp-card:color-mix(in srgb, rgb(from var(--card-background-color, #252733) r g b / 1) 80%, #101528);
+      }
+    }
+    :host(.contrast-dark) {
+      --fp-accent:#d4beff; --fp-muted:#ced5ea; --fp-good:#8ce7bb;
+      --fp-warn:#ffce85; --fp-bad:#ffadb5; --fp-info:#aecfff; --fp-teal:#83e5ed;
+      --fp-line:#77829e; --primary-text-color:#f5f6ff;
+      color:var(--primary-text-color);
+    }
+    :host(.contrast-dark) .fp-tools button,
+    :host(.contrast-dark) .picker button.chip {
+      background:var(--fp-card); color:var(--primary-text-color); border-color:#8792b0; font-size:14px;
+    }
+    :host(.contrast-dark) .fp-tools button[aria-pressed=true],
+    :host(.contrast-dark) .picker button.chip.sel {
+      color:var(--fp-accent); border-color:currentColor; box-shadow:inset 0 0 0 1px currentColor;
+    }
+    :host(.contrast-dark) .fp-tools button:hover, :host(.contrast-dark) .picker button.chip:hover {
+      background:color-mix(in srgb,var(--fp-card) 90%,var(--fp-accent));
+    }
+    :host(.contrast-dark) section > .h {
+      background:var(--fp-card); padding:12px 16px; border-radius:16px; flex-wrap:wrap;
+    }
+    :host(.contrast-dark) .chip:not(button), :host(.contrast-dark) .tag {
+      color:color-mix(in srgb,var(--c,var(--fp-accent)) 25%,white);
+      background:color-mix(in srgb,var(--c,var(--fp-accent)) 8%,var(--fp-card));
+      white-space:normal; overflow-wrap:anywhere; max-width:100%;
+    }
+    :host(.contrast-dark) .les.past, :host(.contrast-dark) .plate.past {opacity:1; color:var(--fp-muted)}
+    :host(.contrast-dark) span.av {background:color-mix(in srgb,var(--avatar-color) 66%,#080d20)}
+    :host(.contrast-dark) .chk:not(.on) {border-color:#b3bed8}
+    :host(.contrast-dark) .chk.on::after {border-color:#142036}
+    :host(.contrast-dark) .tg.on::after {background:#142036}
+    :host(.contrast-dark) .btn, :host(.contrast-dark) .native-rules :is(select,input) {border-color:#8792b0}
+    :host(.contrast-dark) input::placeholder {color:var(--fp-muted); opacity:1}
+    :host(.contrast-dark) main :focus-visible {outline:3px solid var(--fp-accent); outline-offset:2px}
     section[hidden] { display:none; }
     .grid2 { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:16px; align-items:start; }
     .col { display:flex; flex-direction:column; gap:14px; min-width:0; }
@@ -446,7 +490,7 @@ export class FamilyPanel extends HTMLElement {
       status: ".tt .pill",
       acts: ".hbtns > .hbtn",
       statusColor: () => (attention ? "var(--fp-warn)" : "var(--fp-good)"),
-      accent: FP_ACCENT,
+      accent: "var(--fp-accent)",
       menu: () => ({ hass: this._hass, narrow: this._narrow }),
       folded,
     });
