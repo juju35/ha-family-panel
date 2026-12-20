@@ -1,3 +1,4 @@
+import { fpViews, fpRules } from "./details.js";
 // ── The panel ──
 import {
   FAMILY_PANEL_VERSION,
@@ -89,6 +90,21 @@ export const FP_CALENDAR_PIC = `<svg width="52" height="52" viewBox="0 0 58 58" 
 
 export class FamilyPanel extends HTMLElement {
   static STYLE = `
+    .fp-tools {display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+    .fp-tools button {border:1px solid color-mix(in srgb,var(--fp-accent) 24%,transparent);background:var(--card-background-color);color:var(--fp-accent);padding:9px 15px;border-radius:20px;cursor:pointer;font-family:inherit;font-weight:600}
+    .fp-tools button:hover {background:color-mix(in srgb,var(--fp-accent) 12%,transparent)}
+    .fp-tools button[aria-pressed=true] {border-color:var(--fp-accent);box-shadow:inset 0 0 0 1px var(--fp-accent)}
+    .native-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+    .slot {display:block;width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit;padding:0}
+    .slot:hover {color:var(--fp-accent)}
+    .native-grid .card {border-top:3px solid var(--fp-accent)}
+    .native-grid .item {overflow-wrap:anywhere}
+    .native-rules form {display:grid;gap:14px}
+    .native-rules label {display:flex;align-items:center;justify-content:space-between}
+    .native-rules [hidden] {display:none}
+    .native-rules input,.native-rules select {padding:12px;border-radius:10px;border:1px solid var(--divider-color);color:inherit;background:var(--card-background-color)}
+
+
     :host { display:block; min-height:100%; background:transparent; color:var(--primary-text-color);
             --fp-accent:${FP_ACCENT}; --fp-card:var(--card-background-color, #fff); --fp-muted:var(--secondary-text-color, #5b6470);
             --fp-tile:color-mix(in srgb, var(--primary-text-color) 5%, var(--fp-card)); --fp-line:var(--divider-color, rgba(127,127,127,.2));
@@ -267,7 +283,7 @@ export class FamilyPanel extends HTMLElement {
   }
   set route(r) {
     const tab = String(r?.path || "").replace(/^\//, "").split("/")[0];
-    if (FP_TABS.includes(tab)) this._tab = tab;
+    if (FP_TABS.includes(tab) && tab !== this._tab) { this._tab = tab; this._view = null; }
   }
   set panel(p) {
     this._panel = p;
@@ -410,12 +426,14 @@ export class FamilyPanel extends HTMLElement {
         <div class="hbtns"><button class="hbtn" data-action="refresh" aria-label="${fpEsc(fpT("refresh"))}" title="${fpEsc(fpT("refresh"))}">${fpIcon("refresh", 17)}</button></div>
       </div>
       <nav class="tabs" role="tablist">${FP_TABS.map((t) => `<button class="tab${t === this._tab ? " active" : ""}" role="tab" aria-selected="${t === this._tab}" data-tab="${t}">${fpEsc(fpT(`tab_${t}`))}</button>`).join("")}</nav>
-      <main class="${night || this._hass.themes?.darkMode ? "night-ui" : ""}">${FP_TABS.map((t) => `<section data-tab="${t}"${t === this._tab ? "" : " hidden"}>${t === this._tab ? sections[t]() : ""}</section>`).join("")}</main>${this._askHtml()}`;
+      <main class="${night || this._hass.themes?.darkMode ? "night-ui" : ""}">${FP_TABS.map((t) => `<section data-tab="${t}"${t === this._tab ? "" : " hidden"}>${t === this._tab ? fpViews(this,kids,now,sections[t]) : ""}</section>`).join("")}</main>${this._askHtml()}`;
     const menu = this.shadowRoot.querySelector("ha-menu-button");
     if (menu) {
       menu.hass = this._hass;
       menu.narrow = this._narrow;
     }
+    const rules = this.shadowRoot.querySelector(".native-rules");
+    if (rules?.dataset?.person) fpRules(this,rules,rules.dataset.person);
     this._fold = fpFold(this, {
       top: ".banner",
       tabs: ".tabs",
@@ -523,8 +541,10 @@ export class FamilyPanel extends HTMLElement {
     const el = ev.composedPath().find((n) => n instanceof Element && (n.dataset?.tab || n.dataset?.action || n.dataset?.child || n.dataset?.theme || n.dataset?.stop));
     if (!el || el.dataset.stop) return;
     const d = el.dataset;
+    if (d.action === "view") { this._view = d.view; this._render(); return; }
     if (d.action && (await this._richAction(d, el))) return;
     if (d.tab && el.classList.contains("tab")) {
+      this._view = null;
       this._tab = d.tab;
       history.replaceState(null, "", `/${this._panel?.url_path || "family"}/${d.tab}`);
       this._render();

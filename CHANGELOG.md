@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0 - 2026-12-20
+
+### Features
+- Add inline subviews for dates, school, events, meal planning, shopping, chores and screen time.
+- Render weekly canteen menus from sensors and add confirmed Family Link rule changes for administrators.
+- Show lunch and dinner together.
+- Translate navigation and parental settings into all 22 supported languages.
+
 ## 1.4.1 - 2026-12-19
 
 ### Fixes

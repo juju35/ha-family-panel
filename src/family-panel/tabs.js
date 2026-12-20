@@ -136,7 +136,7 @@ Object.assign(FamilyPanel.prototype, {
           cls: "warn",
           who: k.name,
           text: fpT("word_to_sign", { title: w.title }),
-          action: this._has("ent_one", "sign_word") && w.id ? this._btn(fpT("sign"), `data-action="sign" data-word="${fpEsc(w.id)}" data-kid="${fpEsc(w.child)}" data-name="${fpEsc(w.title)}"`, "acc") : "",
+          action: k.source === "ent_one" && this._has("ent_one", "sign_word") && w.id ? this._btn(fpT("sign"), `data-action="sign" data-word="${fpEsc(w.id)}" data-kid="${fpEsc(w.child)}" data-name="${fpEsc(w.title)}"`, "acc") : "",
         });
       if (!k.words.length && k.toSign) out.push({ cls: "warn", who: k.name, text: fpT("to_sign_n", { n: k.toSign }), action: this._btn(fpT("open"), `data-action="more" data-entity="${fpEsc(k.entities.to_sign || k.entities.documents_to_sign || "")}"`) });
       for (const h of k.homework.filter((x) => x.day === tomorrow)) {
@@ -256,7 +256,7 @@ Object.assign(FamilyPanel.prototype, {
 
   // ── School ──
 
-  _school(kids) {
+  _school(kids, detail) {
     const school = kids.filter((k) => k.source);
     if (!school.length) return `<div class="card empty">${fpEsc(fpT("empty_family"))}</div>`;
     const k = school.find((x) => x.id === this._child) || school[0];
@@ -273,6 +273,7 @@ Object.assign(FamilyPanel.prototype, {
     const average = period ? fpNum(st(period.average)?.state) : term ? term.average : k.average;
     const grades = period ? (Array.isArray(st(period.grades)?.attributes?.grades) ? st(period.grades).attributes.grades : []).map(fpGrade) : term ? term.grades : k.grades;
     const averages = period ? (Array.isArray(st(period.averages)?.attributes?.averages) ? st(period.averages).attributes.averages : []).map(fpAverage).filter((a) => a.value !== null) : term ? term.averages : k.averages;
+    if (detail) return picker + detail(grades, averages);
     const weekAgo = fpDayKey(fpAddDays(now, -7));
     const tomorrow = fpDayKey(fpAddDays(now, 1));
     const unjustified = k.absenceList.filter((a) => !a.justified).length;
@@ -302,7 +303,7 @@ Object.assign(FamilyPanel.prototype, {
     return `<div class="${layout}" style="${style}">${shown.join("")}</div>`;
   },
   /** Today's timetable and the next school day's: the lesson going on, canceled and changed lessons, tests. */
-  _timetable(k, now) {
+  _timetable(k, now, expanded = false) {
     const today = k.lessonsToday.filter((l) => fpKeyOf(l.start) === fpDayKey(now));
     const lesson = (l, live) => {
       const start = Date.parse(l.start);
@@ -325,8 +326,9 @@ Object.assign(FamilyPanel.prototype, {
     const blocks = [
       today.length ? `<div class="sect">${fpEsc(fpT("today"))}</div><div class="tl">${today.map((l) => lesson(l, true)).join("")}</div>` : "",
       next.length && nextDay !== fpDayKey(now) ? `<div class="sect">${fpEsc(fpDayName(this._hass, nextDay, now))}</div><div class="tl">${next.map((l) => lesson(l, false)).join("")}</div>` : "",
-    ].join("");
-    return `<div class="card"><div class="h"><b>${fpEsc(fpT("timetable"))}</b></div>${blocks || `<div class="empty">${fpEsc(fpT("no_lessons"))}</div>`}</div>`;
+    ].filter(Boolean);
+    if (expanded && blocks.length) return this._grid("two",blocks.map(block=>`<div class="card">${block}</div>`));
+    return `<div class="card"><div class="h"><b>${fpEsc(fpT("timetable"))}</b></div>${blocks.join("") || `<div class="empty">${fpEsc(fpT("no_lessons"))}</div>`}</div>`;
   },
   /** Homework by due day, ticked through its to-do list (ENT ONE's notebooks), then the words to sign. */
   _homeworkCard(k, now) {
@@ -353,7 +355,7 @@ Object.assign(FamilyPanel.prototype, {
           .map(
             (w) =>
               `<div class="item"><span class="grow"><b>${fpEsc(w.title || "—")}</b><span class="small muted">${fpEsc([w.author, w.day ? fpDate(this._hass, `${w.day}T12:00:00`, { day: "numeric", month: "short" }) : ""].filter(Boolean).join(" · "))}</span></span>${
-                this._has("ent_one", "sign_word") && w.id ? this._btn(fpT("sign"), `data-action="sign" data-word="${fpEsc(w.id)}" data-kid="${fpEsc(w.child)}" data-name="${fpEsc(w.title)}"`, "acc") : ""
+                k.source === "ent_one" && this._has("ent_one", "sign_word") && w.id ? this._btn(fpT("sign"), `data-action="sign" data-word="${fpEsc(w.id)}" data-kid="${fpEsc(w.child)}" data-name="${fpEsc(w.title)}"`, "acc") : ""
               }</div>`,
           )
           .join("")}`
@@ -459,7 +461,7 @@ Object.assign(FamilyPanel.prototype, {
       // The slot a tap plans: the dinner, else the lunch shown; with no change possible, the empty one
       const type = canEdit(m.dinner) ? "dinner" : canEdit(m.lunch) ? "lunch" : "";
       const attrs = type ? `data-action="meal" data-day="${d}" data-type="${type}"` : 'tabindex="-1" aria-disabled="true"';
-      return `<button class="plate${d < today ? " past" : ""}${d === today ? " today" : ""}" ${attrs} title="${fpEsc([m.lunch ? `${fpT("lunch")}: ${m.lunch.name}` : "", m.dinner ? `${fpT("dinner")}: ${m.dinner.name}` : ""].filter(Boolean).join("\n"))}"><span class="dish${shown ? "" : " none"}" style="--d:${shown ? fpDishColor(shown.name) : "transparent"}"></span><b class="${d === today ? "acc" : ""}">${fpEsc(fpWeekday(this._hass, `${d}T12:00:00`, "short"))}</b><span class="nm">${fpEsc(shown?.name || fpT("to_plan"))}</span></button>`;
+      return `<button class="plate${d < today ? " past" : ""}${d === today ? " today" : ""}" ${attrs} title="${fpEsc([m.lunch ? `${fpT("lunch")}: ${m.lunch.name}` : "", m.dinner ? `${fpT("dinner")}: ${m.dinner.name}` : ""].filter(Boolean).join("\n"))}"><span class="dish${shown ? "" : " none"}" style="--d:${shown ? fpDishColor(shown.name) : "transparent"}"></span><b class="${d === today ? "acc" : ""}">${fpEsc(fpWeekday(this._hass, `${d}T12:00:00`, "short"))}</b><span class="nm">${m.lunch && m.dinner ? fpEsc(m.lunch.name)+"<br>"+fpEsc(m.dinner.name) : fpEsc(shown?.name || fpT("to_plan"))}</span></button>`;
     }).join("");
     const week = `<div class="card"><div class="h"><b>${fpEsc(fpT("this_week"))}</b>${can ? `<span class="small muted">${fpEsc(fpT("tap_to_plan"))}</span>` : ""}</div><div class="plates">${plates}</div>${this._mealEditor(plan)}</div>`;
     const lists = this._inv.shopping.map((id) => this._shoppingCard(id)).join("");

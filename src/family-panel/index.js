@@ -4,6 +4,7 @@ import "./core.js";
 import "./scene.js";
 import "./model.js";
 import "./fold.js";
+import "./details.js";
 import "./panel.js";
 import "./tabs.js";
 // The assembled module's own exports (the other `export`s only join the modules)

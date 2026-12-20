@@ -11,7 +11,7 @@
  * English is built in; the other languages are loaded on demand from /family_panel/i18n/<lang>.json.
  */
 
-export const FAMILY_PANEL_VERSION = "1.4.1";
+export const FAMILY_PANEL_VERSION = "2.0.0";
 export const FP_TABS = ["today", "school", "agenda", "meals", "chores", "screens", "settings"];
 export const FP_ACCENT = "#7c4ddb";
 // One colour per calendar, in order, for the agenda and the timeline
@@ -19,6 +19,26 @@ export const FP_PALETTE = ["#7c4ddb", "#0e9aa7", "#1e8e5a", "#c77700", "#2f6fde"
 
 export const FP_EN = {
   title: "Family",
+  overview: "Overview",
+  canteen: "Canteen",
+  dates_collections: "Dates & collections",
+  school_news: "School news",
+  detailed_list: "Detailed list",
+  lunch_dinner: "Lunch & dinner",
+  by_list: "By list",
+  rules_for: "Rules for {name}",
+  apply_rules: "Apply",
+  rule_app: "App",
+  rule_minutes: "Minutes",
+  rule_mode: "Rule",
+  rule_start: "Start",
+  rule_end: "End",
+  rule_kind: "Kind",
+  rule_days: "Days",
+  mode_limit: "Daily limit",
+  mode_block: "Block",
+  mode_always_allow: "Always allow",
+  mode_default: "Default (no app rule)",
   tab_today: "Today",
   tab_school: "School",
   tab_agenda: "Agenda",

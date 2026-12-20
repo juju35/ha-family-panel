@@ -209,9 +209,9 @@ export const fpChild = (hass, child, now = Date.now()) => {
     // ENT ONE's words still to sign (the liaison book), Pronote's school information and ENT ONE's messages
     words: pendingWords.map((w) => ({ id: String(w.id ?? ""), child: String(w.child_id ?? ""), title: w.title || "", author: w.author || "", day: fpKeyOf(w.date) })),
     infos: [
-      ...info.map((i) => ({ title: i.title || "", author: i.author || "", day: fpKeyOf(i.creation_date || i.start_date), unread: i.read === false, entity: e.information })),
-      ...fpList(s("messages"), "messages").map((m) => ({ title: m.subject || "", author: m.sender || "", day: fpKeyOf(m.date), unread: m.unread === true, entity: e.messages })),
-      ...fpList(s("information"), "news").map((n) => ({ title: n.title || "", author: n.author || "", day: fpKeyOf(n.date), unread: false, entity: e.information })),
+      ...info.map((i) => ({ body: fpHtmlText(i.content || i.body || i.text || i.description), title: i.title || "", author: i.author || "", day: fpKeyOf(i.creation_date || i.start_date), unread: i.read === false, entity: e.information })),
+      ...fpList(s("messages"), "messages").map((m) => ({ body: fpHtmlText(m.content || m.body || m.text || m.description), title: m.subject || "", author: m.sender || "", day: fpKeyOf(m.date), unread: m.unread === true, entity: e.messages })),
+      ...fpList(s("information"), "news").map((n) => ({ body: fpHtmlText(n.content || n.body || n.text || n.description), title: n.title || "", author: n.author || "", day: fpKeyOf(n.date), unread: false, entity: e.information })),
     ].sort((a, b) => Number(b.unread) - Number(a.unread) || b.day.localeCompare(a.day)),
     absenceList: absences.map((a) => ({
       from: a.from || a.start || a.date || "",
