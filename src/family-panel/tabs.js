@@ -21,7 +21,7 @@ const FP_SLOTS = ["lunch", "dinner"];
 const fpAvatar = (name, color, picture = "", size = 34) =>
   picture
     ? `<img class="av" src="${fpEsc(picture)}" alt="" style="width:${size}px;height:${size}px">`
-    : `<span class="av" style="width:${size}px;height:${size}px;background:${color}">${fpEsc(fpInitial(name))}</span>`;
+    : `<span class="av" style="width:${size}px;height:${size}px;--avatar-color:${color}">${fpEsc(fpInitial(name))}</span>`;
 /** A day of the week, short, or "today" / "tomorrow". */
 const fpDayName = (hass, day, now, lower = false) => {
   const word = (key) => (lower ? fpT(key).toLowerCase() : fpT(key));
@@ -35,7 +35,7 @@ FamilyPanel.STYLE += `
   .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start; }
   @container fp-main (max-width: 960px) { .wide { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
   @container fp-main (max-width: 640px) { .wide, .two { grid-template-columns:minmax(0,1fr); } }
-  .av { border-radius:50%; display:inline-grid; place-items:center; color:#fff; font-weight:700; font-size:13px; flex:none; object-fit:cover; }
+  .av { background:var(--avatar-color,transparent); border-radius:50%; display:inline-grid; place-items:center; color:#fff; font-weight:700; font-size:13px; flex:none; object-fit:cover; }
   .item { display:flex; align-items:center; gap:10px; background:var(--fp-tile); border-radius:10px; padding:8px 12px; min-height:42px; font-size:13px; min-width:0; }
   .item + .item { margin-top:7px; }
   .item .grow { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
