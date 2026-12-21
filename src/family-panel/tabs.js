@@ -17,6 +17,9 @@ const fpDishColor = (name) => FP_DISH[[...String(name)].reduce((n, c) => (n * 31
 // Mealie's meal types, the panel's slots
 const FP_SLOTS = ["lunch", "dinner"];
 
+const fpReturnLabel = (hass, first) =>
+  `${fpT("school_break")} · ${fpDate(hass, first.start, { weekday: "long", day: "numeric", month: "long" })} · ${fpTime(hass, first.start)}`;
+
 /** An avatar: the person's picture, else their initial on their colour. */
 const fpAvatar = (name, color, picture = "", size = 34) =>
   picture
@@ -198,7 +201,9 @@ Object.assign(FamilyPanel.prototype, {
         const first = real[0];
         const last = real[real.length - 1];
         const canceled = k.nextDay.filter((l) => l.canceled).map((l) => fpT("lesson_canceled", { subject: l.subject }));
-        const line = [first ? `${fpTime(this._hass, first.start)} ${first.subject}` : fpT("no_lessons"), last && last !== first ? fpT("last_lesson", { time: fpTime(this._hass, last.end || last.start) }) : ""].filter(Boolean).join(" · ");
+        const line = k.schoolBreak
+          ? fpReturnLabel(this._hass, first)
+          : [first ? `${fpTime(this._hass, first.start)} ${first.subject}` : fpT("no_lessons"), last && last !== first ? fpT("last_lesson", { time: fpTime(this._hass, last.end || last.start) }) : ""].filter(Boolean).join(" · ");
         return `<div class="item">${fpAvatar(k.name, this._colorOf(k.name))}<span class="grow"><b>${fpEsc(k.name)}</b><span class="small muted">${fpEsc(line)}${canceled.length ? ` · <span class="badc">${fpEsc(canceled.join(", "))}</span>` : ""}</span></span></div>`;
       })
       .join("");
@@ -323,6 +328,10 @@ Object.assign(FamilyPanel.prototype, {
     };
     const next = k.nextDay;
     const nextDay = next[0] ? fpKeyOf(next[0].start) : "";
+    if (k.schoolBreak) {
+      const label = fpReturnLabel(this._hass, next.find((l) => !l.canceled));
+      return `<div class="card"><details><summary style="cursor:pointer">${fpEsc(label)}</summary><div class="tl">${next.map((l) => lesson(l, false)).join("")}</div></details></div>`;
+    }
     const blocks = [
       today.length ? `<div class="sect">${fpEsc(fpT("today"))}</div><div class="tl">${today.map((l) => lesson(l, true)).join("")}</div>` : "",
       next.length && nextDay !== fpDayKey(now) ? `<div class="sect">${fpEsc(fpDayName(this._hass, nextDay, now))}</div><div class="tl">${next.map((l) => lesson(l, false)).join("")}</div>` : "",

@@ -162,6 +162,8 @@ export const fpChild = (hass, child, now = Date.now()) => {
   const lessonsToday = fpLessons(s("lessons_today"));
   // The next school day's timetable: tomorrow's, else the next day's (after a weekend)
   const nextDay = lessons.length ? lessons : fpLessons(s("lessons_next_day"));
+  // Infer a long gap from the timetable, not a regional holiday calendar. Keep ordinary weekends.
+  const schoolBreak = fpValid(s("lessons_today")) && !lessonsToday.length && nextDay.some((l) => !l.canceled) && fpKeyOf(nextDay[0].start) > fpDayKey(fpAddDays(now, 3));
   const childId = child.school?.child_id ? String(child.school.child_id) : "";
   const rawWords = fpList(s("to_sign"), "words");
   const pendingWords = (childId ? rawWords.filter((w) => String(w.child_id ?? "") === childId) : rawWords).filter((w) => !w.signed);
@@ -197,6 +199,7 @@ export const fpChild = (hass, child, now = Date.now()) => {
     average: term ? term.average : count(s("average")),
     lessons,
     lessonsToday,
+    schoolBreak,
     nextDay,
     allHomework,
     entities: e,
