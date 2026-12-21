@@ -308,10 +308,50 @@ export class FamilyPanel extends HTMLElement {
     });
   }
 
+  _schoolNotice() {
+    const root = this.shadowRoot || this._root;
+    const target = root?.querySelector?.("main, ha-card");
+    if (!target?.prepend) return;
+    const states = this._hass?.states || {};
+    const school = states["calendar.vacances_scolaires"];
+    const holiday = states["calendar.france"];
+    const bridge = states["calendar.ponts_scolaires"];
+    const active = school?.state === "on";
+    const title = active ? school.attributes?.message || "Vacances scolaires" : "";
+    const labels = [];
+    if (holiday?.state === "on") {
+      const name = holiday.attributes?.message;
+      labels.push(name ? "Jour férié · " + name : "Jour férié");
+    }
+    // Official metropolitan school closure, even without a separate bridge calendar.
+    const config = this._hass?.config;
+    const ascension = (school || holiday || config?.country === "FR") &&
+      new Date().toLocaleDateString("sv-SE", { timeZone: config?.time_zone || "Europe/Paris" }) === "2027-05-07";
+    if (/^pont\b/i.test(title)) labels.push(title);
+    else if (bridge?.state === "on" || ascension) {
+      labels.push(ascension ? "Pont de l’Ascension" : "Pont scolaire");
+    } else if (active) labels.push(/vacances/i.test(title) ? title : "Vacances scolaires · " + title);
+    let notice = target.querySelector("[data-school-notice]");
+    if (!labels.length) {
+      notice?.remove();
+      return;
+    }
+    if (!notice) {
+      notice = document.createElement("div");
+      notice.setAttribute("data-school-notice", "");
+      notice.setAttribute("role", "status");
+      notice.style.cssText = "grid-column:1/-1;flex:none;padding:9px 14px;text-align:center;font-weight:600;background:var(--secondary-background-color,#eef4fb);color:var(--primary-text-color,#193958)";
+      target.prepend(notice);
+    }
+    const text = labels.join(" · ");
+    if (notice.textContent !== text) notice.textContent = text;
+  }
+
   set hass(hass) {
     haPanelContrast(this, hass);
     const first = !this._hass;
     this._hass = hass;
+    this._schoolNotice();
     if (first) this._start();
     else if (this._inv && this._signature() !== this._sig) this._render();
     const menu = this.shadowRoot.querySelector("ha-menu-button");
@@ -476,6 +516,7 @@ export class FamilyPanel extends HTMLElement {
       menu.hass = this._hass;
       menu.narrow = this._narrow;
     }
+    this._schoolNotice();
     const rules = this.shadowRoot.querySelector(".native-rules");
     if (rules?.dataset?.person) fpRules(this,rules,rules.dataset.person);
     this._fold = fpFold(this, {
