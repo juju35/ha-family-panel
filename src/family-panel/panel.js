@@ -1,3 +1,4 @@
+import { schoolNotice } from "./school.js";
 import { fpViews, fpRules } from "./details.js";
 // ── The panel ──
 import {
@@ -308,10 +309,15 @@ export class FamilyPanel extends HTMLElement {
     });
   }
 
+  _schoolNotice() {
+    schoolNotice(this, true);
+  }
+
   set hass(hass) {
     haPanelContrast(this, hass);
     const first = !this._hass;
     this._hass = hass;
+    this._schoolNotice();
     if (first) this._start();
     else if (this._inv && this._signature() !== this._sig) this._render();
     const menu = this.shadowRoot.querySelector("ha-menu-button");
@@ -438,7 +444,7 @@ export class FamilyPanel extends HTMLElement {
     const kids = this._inv.children.map((c) => fpChild(this._hass, c, now));
     if (!this._child || !kids.some((k) => k.id === this._child)) this._child = kids[0]?.id || null;
     const attention = this._handle(kids, now).length;
-    const tomorrow = fpSchoolTomorrow(this._hass, kids, this._inv.workday);
+    const tomorrow = this._schoolClosedTomorrow ? { school: false, first: "" } : fpSchoolTomorrow(this._hass, kids, this._inv.workday);
     const night = this._night();
     const sections = {
       today: () => this._today(kids, tomorrow, now),
@@ -476,6 +482,7 @@ export class FamilyPanel extends HTMLElement {
       menu.hass = this._hass;
       menu.narrow = this._narrow;
     }
+    this._schoolNotice();
     const rules = this.shadowRoot.querySelector(".native-rules");
     if (rules?.dataset?.person) fpRules(this,rules,rules.dataset.person);
     this._fold = fpFold(this, {
