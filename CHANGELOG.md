@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.1 - 2026-12-21
+
+### Fixes
+- During a long school break, show **School break** with the full date and time of the first lesson back instead of a bare weekday; the timetable of that day unfolds on click.
+
 ## 2.1.0 - 2026-12-21
 
 ### Features
