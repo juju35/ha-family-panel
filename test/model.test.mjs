@@ -6,6 +6,19 @@ import { fp } from "./load.mjs";
 const hass = { states, locale: { language: "en" } };
 const kids = inventory.children.map((c) => fp.fpChild(hass, c, NOW));
 
+test("a school break needs an empty day and a confirmed return beyond a weekend", () => {
+  const child = { school: { entities: { lessons_today: "today", lessons_next_day: "next" } } };
+  const gap = (date, state = "0", canceled = false) => {
+    const today = { state, attributes: { lessons: [] } };
+    const next = { state: "1", attributes: { lessons: [{ start: `${date}T08:00:00`, end: `${date}T09:00:00`, subject: "Music", canceled }] } };
+    return fp.fpChild({ states: { today, next } }, child, Date.parse("2026-12-18T12:00:00")).schoolBreak;
+  };
+  assert.equal(gap("2027-01-04"), true);
+  assert.equal(gap("2026-12-21"), false);
+  assert.equal(gap("2027-01-04", "unavailable"), false);
+  assert.equal(gap("2027-01-04", "0", true), false);
+});
+
 test("a child's school values come from its roles, whatever the integration", () => {
   const [alex, noe] = kids;
   assert.equal(alex.homeworkCount, 2);

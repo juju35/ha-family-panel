@@ -56,6 +56,7 @@ export const FP_EN = {
   saint: "Saint {name}",
   average: "Average",
   no_lessons: "No lessons",
+  school_break: "School break",
   canceled: "Canceled",
   lesson_now: "Now",
   homework_list: "Homework",
