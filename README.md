@@ -34,6 +34,17 @@ Home Assistant integration that adds a **Family** panel to the sidebar: the chil
 - Clean empty states when a source is missing, light and dark themes, phones and desktops, 22 languages
 - No account of its own: the panel reads the entities of the other integrations and calls their services, with the permissions they have
 
+## School closures in France
+
+The banner reads `calendar.vacances_scolaires` and `calendar.france` independently. An available calendar with no event takes precedence over open data. Use dedicated all-day calendars for closures only. School bridges are read from the school calendar.
+Family Panel checks both calendars for tomorrow before trusting a timetable or workday estimate.
+
+Override the entity IDs with `school_calendar` and `holiday_calendar`. For panels, set the corresponding HA text helpers `input_text.school_calendar` and `input_text.holiday_calendar`. Card configuration takes precedence over helpers.
+
+If a source is missing or unavailable, the browser can contact [the public holiday API](https://calendrier.api.gouv.fr/jours-feries/) and [the school calendar](https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/). Set `school_academy` or `input_text.school_academy` to the official academy name (for example `Rennes`) to enable the school fallback. The holiday fallback uses `metropole` by default on French installations. Override it with `holiday_zone` or `input_text.holiday_zone`. Dates use Paris time. Official data cannot predict local closures missing from both calendars.
+
+Only the academy or holiday region and year are requested. Successful responses are cached in memory for 24 hours. Set `school_api: false` on a card or turn off `input_boolean.school_api` globally to disable external requests.
+
 ## Supported integrations
 
 | | Integration | What it is used for |
