@@ -79,6 +79,13 @@ test("a to-do list: its books not returned yet, its owner by name, the word libr
   assert.deepEqual(owners, ["Noé Martin", "Lou"]);
 });
 
+test("a compound first name is not taken for its last part", () => {
+  const list = (id, friendly_name) => fp.fpLibrary({ states: { [id]: s({ friendly_name }) }, services: {} }, { children: [{ name: "Paul" }, { name: "Jean-Paul Martin" }], persons: [], library: [id] }, {}, NOW).owners;
+  assert.deepEqual(list("todo.bibliotheque_jean_paul", "Bibliothèque Jean-Paul"), ["Jean-Paul Martin"]);
+  assert.deepEqual(list("todo.bibliotheque_paul", "Bibliothèque Paul"), ["Paul"]);
+  assert.deepEqual(list("todo.library_pauline", "Library Pauline"), ["Pauline"]);
+});
+
 test("the tab with an integration: shelf, what goes back first, reservations, renewal", () =>
   at(async () => {
     const { el, calls, html } = await open(inventory);

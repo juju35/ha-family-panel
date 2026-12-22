@@ -36,9 +36,13 @@ export const fpLibrary = (hass, inv, todos = {}, now = Date.now()) => {
   /** The child (else the family member) a sensor or a list is named after. */
   const ownerOf = (id, s, own) => {
     const label = s.attributes?.friendly_name || id.split(".")[1];
-    const words = fpFoldName([own, label, id.split(".")[1]].join(" ")).split(/[^\p{L}\p{N}]+/u);
+    const words = (v) => ` ${fpFoldName(v).split(/[^\p{L}\p{N}]+/u).filter(Boolean).join(" ")} `;
+    const text = words([own, label, id.split(".")[1]].join(" "));
     const people = [...kids, ...(inv.persons || []).map((p) => hass.states[p]?.attributes?.friendly_name).filter(Boolean)];
-    return people.find((n) => words.includes(fpFoldName(n).split(" ")[0])) || own || label.replace(FP_LIBRARY_WORDS, "").replace(/^[\s\-–·:]+|[\s\-–·:]+$/g, "") || label;
+    // A first name in one or several words, the longest first: "Jean-Paul" before "Paul"
+    const named = people.map((n) => [n, words(String(n).trim().split(/\s+/)[0])]).filter(([, first]) => first.trim() && text.includes(first));
+    named.sort((x, y) => y[1].length - x[1].length);
+    return named[0]?.[0] || own || label.replace(FP_LIBRARY_WORDS, "").replace(/^[\s\-–·:]+|[\s\-–·:]+$/g, "") || label;
   };
   const loan = (x) => {
     const days = x.due ? Math.round((Date.parse(x.due) - Date.parse(today)) / 864e5) : null;
