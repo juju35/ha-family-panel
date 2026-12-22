@@ -71,6 +71,7 @@ This builds on other Home Assistant integrations, so keep the `## Supported inte
 
 ## Source layout
 - The panel is ES modules in `src/family-panel/` (entry `src/family-panel/index.js`), assembled by `scripts/build-frontend.mjs` (`scripts/bundle.mjs`, `npm run build`) into `custom_components/family_panel/frontend/family-panel.js`, the module the integration serves: modules concatenated in the order of the entry file, their imports of one another removed. The assembled file is **not committed** (gitignored); `npm test`, `npm run screenshots`, CI and the release build it.
+- The top bar, one per tab: `src/family-panel/header.js` (what each tab says and draws, `HD_HEADS`), `header-scenes.js` (one scene per tab, day and night), `header-kit.js` (drawing bricks) and `header-icons.js`; `scene.js` and `seasons.js` keep the season's picture of a school closure.
 - Modules share one scope, so top-level names stay unique across modules; a new module must be listed in `index.js`. `export` is kept only on the names `index.js` re-exports.
 - `custom_components/family_panel/discovery.py` finds the sources by integration platform (school, Family Link, meals, shopping, chores, waste, saint, workday); the integration's options override each list.
 - Tests evaluate the bundle (`test/load.mjs`), not a source file; mock data for the tests and the screenshots lives in `scripts/mock-states.mjs` (neutral names only).

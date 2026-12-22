@@ -27,7 +27,7 @@ const open = async (tab, hass = makeHass()) => {
 
 test("the panel is defined and its version follows the integration", () => {
   assert.ok(defined.get("family-panel"));
-  assert.equal(fp.FAMILY_PANEL_VERSION, "2.4.0");
+  assert.equal(fp.FAMILY_PANEL_VERSION, "2.5.0");
 });
 
 test("Today: the header, the children, tonight and the meals", async () => {
@@ -260,4 +260,34 @@ test("phones: the header is drawn up to the screen's edges, taller when chosen",
   } finally {
     globalThis.getComputedStyle = before;
   }
+});
+
+test("each tab has its own top bar: its name, its result and its picture", async () => {
+  const names = { today: "Family", school: "School", library: "Library", agenda: "Agenda", meals: "Meals", chores: "Chores", screens: "Screens", settings: "Settings" };
+  const realNow = Date.now;
+  Date.now = () => NOW;
+  try {
+    for (const [tab, name] of Object.entries(names)) {
+      const bar = async (hass) => (await open(tab, hass)).shadowRoot.innerHTML.split('<nav class="tabs"')[0].split("</style>")[1];
+      const html = await bar();
+      assert.match(html, new RegExp(`class="banner at-${tab}"`));
+      assert.match(html, new RegExp(`<span class="n">${name}</span>\\s*<span class="pill (ok|warn|bad|idle)"`));
+      assert.match(html, new RegExp(`class="hd-scene ${tab}"`));
+      assert.equal(html, await bar(), "the same picture for the same data");
+      assert.match(await bar(makeHass({ themes: { darkMode: true } })), /class="banner at-\w+ night"/);
+      // Nothing set up, or nothing readable: no missing value drawn
+      const bare = makeHass({ callApi: async () => [], states: Object.fromEntries(Object.entries(states).map(([id, s]) => [id, { ...s, state: "unavailable", attributes: {} }])) });
+      for (const out of [html, await bar(bare)]) assert.doesNotMatch(out, /undefined|NaN|\[object|\bnull\b/, tab);
+    }
+  } finally {
+    Date.now = realNow;
+  }
+});
+
+test("the texts of the top bar's pictures are escaped", async () => {
+  const evil = '<img src=x onerror="1">';
+  const swap = (v, key) => (typeof v === "string" ? (/name|summary|title|subject|description|message/.test(key) ? evil : v) : Array.isArray(v) ? v.map((x) => swap(x, key)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x, k)])) : v);
+  const hass = makeHass({ states: swap(states, ""), callApi: async (...a) => swap(await makeHass().callApi(...a), "") });
+  for (const tab of ["today", "school", "library", "agenda", "meals", "chores", "screens", "settings"])
+    assert.doesNotMatch((await open(tab, hass)).shadowRoot.innerHTML.split('<nav class="tabs"')[0], /<img/, tab);
 });

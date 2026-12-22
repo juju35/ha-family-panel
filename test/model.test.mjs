@@ -119,11 +119,6 @@ test("values are escaped and numbers read in any format", () => {
   assert.equal(fp.fpMinutes(45), "45 min");
 });
 
-test("the night picture is drawn when asked", () => {
-  assert.match(fp.fpSceneSvg(true), /#3f3770/);
-  assert.doesNotMatch(fp.fpSceneSvg(false), /#3f3770/);
-});
-
 test("ENT ONE multi-child: words filter by child_id and news merge into infos", () => {
   const sharedStates = {
     "sensor.ent_words": {

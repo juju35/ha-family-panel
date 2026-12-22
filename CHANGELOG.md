@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.0 - 2026-12-22
+
+### Features
+- Each tab has its own illustrated top bar, drawn from your data by day and by night: the house, the family, the bins with their next collection and the time of the first lesson; the school's front with the homework left; the library bus with the pile of books on loan and the next one to return; the week's planner; the kitchen and tonight's dish; the laundry and its star chart, a row per person; the children's living room and the hourglass of the time left; the hall with a key per member.
+- The title of every tab but Today is the tab's name, with its own result beside it (to sign, overdue, left to do, time left…) and what comes next under it; Today keeps what is to handle, the date and school tomorrow.
+- On a phone, the most telling part of the picture stays beside the text, and the tall header shows all of it.
+- During the school holidays, the suitcase and the picture of the season stay on Today, the parents in hats and scarves in the cold.
+
 ## 2.4.0 - 2026-12-22
 
 ### Features

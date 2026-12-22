@@ -107,14 +107,6 @@ export const fpLibrary = (hass, inv, todos = {}, now = Date.now()) => {
 
 // ── Drawings ──
 
-/** The town library beside the houses of the top bar, on the day and night grounds. */
-export const fpLibrarySvg = (night) => `<svg class="fp-library" viewBox="0 0 130 90" aria-hidden="true"><g${night ? ' style="filter:brightness(.72) saturate(.9)"' : ""}>
-  <path d="M4 80h112v-4H4zM9 76h102v-4H9z" fill="#c9bfae"/><rect x="15" y="38" width="90" height="34" fill="#efe4cf"/><path d="M10 38h100L60 14z" fill="#f7efe0" stroke="#cdbf9f"/><path d="M22 36h76L60 18z" fill="#b8643c"/>
-  <path d="M50 25q5-2 10 1q5-3 10-1v8q-5-2-10 1q-5-3-10-1z" fill="#fff"/><path d="M60 26v8" stroke="#b8643c"/><rect x="50" y="48" width="20" height="24" rx="1" fill="#6b4226"/><path d="M60 48v24" stroke="#4a2c18"/>
-  <g fill="#fffaf0" stroke="#d3c5a6"><rect x="18" y="41" width="6" height="31"/><rect x="43" y="41" width="6" height="31"/><rect x="71" y="41" width="6" height="31"/><rect x="96" y="41" width="6" height="31"/></g><path d="M14 38h92v3H14z" fill="#d8c9a8"/>
-  <g transform="translate(114 66)"><rect y="10" width="13" height="4" rx="1" fill="#1971c2"/><rect x="1" y="6" width="12" height="4" rx="1" fill="#e8590c"/><rect x="-1" y="2" width="12" height="4" rx="1" fill="#2b8a3e"/></g></g>
-  <g fill="${night ? "#ffe08a" : "#ffd97a"}" stroke="#a98d5a"><rect x="27" y="47" width="13" height="15"/><rect x="80" y="47" width="13" height="15"/></g><path d="M33.5 47v15M27 54h13M86.500 47v15M80 54h13" stroke="#a98d5a"/><g fill="#ffd166"><circle cx="57.500" cy="61" r="1"/><circle cx="62.500" cy="61" r="1"/></g></svg>`;
-
 /** A book seen from the front, in its colour. */
 const fpCover = (title) => {
   const c = fpBookColor(title);
@@ -169,8 +161,6 @@ export const fpShelf = (hass, name, color, books, index = 0, width = 554) => {
 };
 
 FamilyPanel.STYLE += `
-  .fp-library { position:absolute; right:604px; bottom:0; height:90px; width:130px; }
-  @container fp-bar (max-width: 1180px) { .fp-library { display:none; } }
   .shelf { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); border-radius:10px; overflow:hidden; background:#8a5f38; }
   .shelf.one { grid-template-columns:minmax(0,1fr); }
   .shelf svg { display:block; width:100%; height:auto; font-family:inherit; }
