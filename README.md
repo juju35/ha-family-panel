@@ -36,7 +36,7 @@ Home Assistant integration that adds a **Family** panel to the sidebar: the chil
 
 ## School closures in France
 
-While school is closed, the top bar names the break, public holiday or bridge day beside the date, and its garden follows the season: a suitcase with a fir tree, a snowman, a tree in blossom, a parasol or autumn leaves, bunting on a public holiday.
+While school is closed, the top bar names the break, public holiday or bridge day beside the date, and its garden follows the season: a suitcase with a decorated fir tree and its presents, a snowman, a cherry tree in blossom, a beach parasol or an autumn tree and pumpkins, bunting on a public holiday. The family wears hats and scarves in the cold.
 
 It reads `calendar.vacances_scolaires` and `calendar.france` independently. An available calendar with no event takes precedence over open data. Use dedicated all-day calendars for closures only. School bridges are read from the school calendar.
 Family Panel checks both calendars for tomorrow before trusting a timetable or workday estimate.

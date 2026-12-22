@@ -239,8 +239,8 @@ test("a school closure is named in the top bar, with its season's picture, and l
   const el = await open("today", hass("Vacances de <Noël>"));
   const bar = () => el.shadowRoot.innerHTML.split('<nav class="tabs"')[0];
   assert.match(bar(), /class="s closed"[\s\S]*Vacances de &lt;Noël&gt;<\/span>/);
-  assert.match(bar(), /#2e8b57/);
+  assert.match(bar(), /id="fp-s-under"/); // the fir and its presents
   el.hass = hass("");
   await new Promise((r) => setTimeout(r, 20));
-  assert.doesNotMatch(bar(), /class="s closed"|#2e8b57/);
+  assert.doesNotMatch(bar(), /class="s closed"|id="fp-s-under"/);
 });
