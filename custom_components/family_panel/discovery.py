@@ -7,6 +7,7 @@ The panel reads states in the browser; this module only says which entity is whi
   the devices of one child merged by name, each entity given a role (``homework``, ``screen_time``…) from its
   translation key (Skolengo's own keys first), else from the end of its entity id; Skolengo's school news, on the
   school's device, attached to the pupils of that school;
+- the library loans: the sensors of the library integrations and the to-do lists named after the library;
 - the calendars, shopping lists, chores, meal plans, waste collections and countdowns: those picked in the options,
   else the ones of the integrations made for them;
 - the saint of the day and the workday sensor, when those integrations are set up.
@@ -27,11 +28,13 @@ from .const import (
     CONF_CALENDARS,
     CONF_CHORES,
     CONF_COUNTDOWNS,
+    CONF_LIBRARY,
     CONF_MEALS,
     CONF_PERSONS,
     CONF_SHOPPING,
     CONF_WASTE,
     FAMILY_LINK_PLATFORM,
+    LIBRARY_PLATFORMS,
     MEAL_PLATFORMS,
     SAINT_PLATFORM,
     SCHOOL_PLATFORMS,
@@ -177,6 +180,10 @@ NAME_PREFIX = re.compile(
 # EcoleDirecte's « ED - First Last », for its devices only: a hyphenated first name (« Ed-Louis ») elsewhere stays whole
 ED_PREFIX = re.compile(r"^ed\s+-\s+", re.IGNORECASE)
 CHORE_WORDS = re.compile(r"chore|tache|tâche|menage|ménage|corvee|corvée|hausarbeit|klus", re.IGNORECASE)
+# A to-do list of library books: "Library Alex", "Bibliothèque Noé", "Bücherei"…
+LIBRARY_WORDS = re.compile(
+    r"library|bibliot|mediatheque|bucherei|buecherei|knihovn|kniznic|konyvtar|knjiznic", re.IGNORECASE
+)
 MAX_CALENDARS = 6
 # A whole word of the entity id: "alex_points", not "alex_access_point"
 POINTS_WORDS = re.compile(r"(?:^|[._])(?:points|punkte|puntos|punti)(?:_|$)", re.IGNORECASE)
@@ -341,6 +348,12 @@ def _of(entries: list[er.RegistryEntry], domains: tuple[str, ...], platforms: tu
     return [e.entity_id for e in entries if not e.disabled_by and e.domain in domains and e.platform in platforms]
 
 
+def _is_library_list(hass: HomeAssistant, entry: er.RegistryEntry) -> bool:
+    state = hass.states.get(entry.entity_id)
+    name = str(state.attributes.get("friendly_name") or "") if state else ""
+    return bool(LIBRARY_WORDS.search(_fold(f"{entry.entity_id} {name}")))
+
+
 @callback
 def async_inventory(hass: HomeAssistant, options: dict[str, Any]) -> dict[str, Any]:
     """Children and sources, as the panel reads them (picked in the options, else found by integration)."""
@@ -360,7 +373,11 @@ def async_inventory(hass: HomeAssistant, options: dict[str, Any]) -> dict[str, A
     chores = _of(entries, ("todo", "sensor"), CHORE_PLATFORMS) + [
         e.entity_id for e in todo_lists if e.platform not in CHORE_PLATFORMS and CHORE_WORDS.search(e.entity_id)
     ]
-    shopping = [e for e in _of(entries, ("todo",), SHOPPING_PLATFORMS) if e not in chores]
+    library = _of(entries, ("sensor",), LIBRARY_PLATFORMS) + [
+        e.entity_id for e in todo_lists if e.entity_id not in chores and _is_library_list(hass, e)
+    ]
+    library = picked(CONF_LIBRARY, library)
+    shopping = [e for e in _of(entries, ("todo",), SHOPPING_PLATFORMS) if e not in (*chores, *library)]
     first = lambda platform, domain: next(  # noqa: E731 - a one-line lookup
         (e.entity_id for e in entries if e.platform == platform and e.domain == domain and not e.disabled_by), None
     )
@@ -370,6 +387,11 @@ def async_inventory(hass: HomeAssistant, options: dict[str, Any]) -> dict[str, A
         "shopping": picked(CONF_SHOPPING, shopping),
         "chores": picked(CONF_CHORES, chores),
         "meals": picked(CONF_MEALS, _of(entries, ("calendar",), MEAL_PLATFORMS)),
+        "library": library,
+        # The account of each library sensor, which OMNIS asks for to renew a loan
+        "library_entries": {
+            e.entity_id: e.config_entry_id for e in entries if e.platform == "omnis" and e.entity_id in library
+        },
         "waste": picked(CONF_WASTE, _of(entries, ("sensor", "calendar"), WASTE_PLATFORMS)),
         "countdowns": picked(CONF_COUNTDOWNS, []),
         "persons": picked(CONF_PERSONS, sorted(hass.states.async_entity_ids("person"))),

@@ -1,6 +1,7 @@
 """Sidebar panel and its WebSocket commands.
 
-The panel (``frontend/family-panel.js``) has seven tabs: Today, School, Agenda, Meals, Chores, Screens and Settings.
+The panel (``frontend/family-panel.js``) has eight tabs: Today, School, Library, Agenda, Meals, Chores, Screens and
+Settings. It shows the Library one only when a library is found.
 It reads the states of the entities of other integrations and acts through their services, so it only needs:
 
 - ``family_panel/inventory``: the children and the sources (which entity is which), with the settings;

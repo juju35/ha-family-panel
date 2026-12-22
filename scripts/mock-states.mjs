@@ -11,6 +11,18 @@ const day = (n, time = "") => {
 };
 const st = (entity_id, state, attributes = {}) => ({ entity_id, state: String(state), attributes, last_updated: "2026-11-26T16:00:00Z", last_changed: "2026-11-26T16:00:00Z" });
 
+// Library books (made-up titles): the same ones read from an integration's sensors or from one to-do list per child
+const BOOKS = [
+  ["Atlas of the Oceans", "alex", 1, "M. Reed"],
+  ["Lighthouse Wolves", "alex", 14, "S. Quinn"],
+  ["Nino's Long Voyage", "alex", 14, "A. Costa"],
+  ["Winter Tales", "alex", 21, "I. Berg"],
+  ["The Squeezed Giraffe", "noe", -3, "T. Moss"],
+  ["Good Night, Bear", "noe", 14, "E. Lind"],
+  ["My Book of Woods", "noe", 21, "R. Vale"],
+];
+const loanOf = ([title, , n, author], i) => ({ title, author, due_date: day(n), is_renewable: n >= 0, loan_id: 1000 + i });
+
 export const inventory = {
   children: [
     {
@@ -78,6 +90,7 @@ export const inventory = {
   calendars: ["calendar.activities", "calendar.family", "calendar.school_events"],
   shopping: ["todo.shopping_list"],
   chores: ["todo.chores_alex", "todo.chores_noe", "todo.chores_adults"],
+  library: ["sensor.alex_library_loans", "sensor.alex_library_reservations", "sensor.noe_library_loans", "sensor.noe_library_reservations"],
   meals: ["calendar.mealie_lunch", "calendar.mealie_dinner"],
   waste: ["sensor.waste_recycling", "sensor.waste_general"],
   countdowns: ["sensor.christmas_holidays"],
@@ -215,6 +228,12 @@ export const states = Object.fromEntries(
     st("calendar.school_events", "off", { friendly_name: "School" }),
     st("calendar.mealie_lunch", "off", { friendly_name: "Mealie Lunch" }),
     st("calendar.mealie_dinner", "off", { friendly_name: "Mealie Dinner" }),
+    st("sensor.alex_library_loans", 4, { friendly_name: "Alex library loans", type: "library_loan", data: BOOKS.filter((b) => b[1] === "alex").map(loanOf) }),
+    st("sensor.noe_library_loans", 3, { friendly_name: "Noé library loans", type: "library_loan", data: BOOKS.filter((b) => b[1] === "noe").map(loanOf) }),
+    st("sensor.alex_library_reservations", 1, { friendly_name: "Alex library reservations", type: "library_reservation", data: [{ title: "Volcanoes and Dinosaurs", author: "L. Marsh", pickup_deadline: day(9), number_in_queue: null }] }),
+    st("sensor.noe_library_reservations", 0, { friendly_name: "Noé library reservations", type: "library_reservation", data: [{ title: "The Garden Dragon", author: "P. Holm", pickup_deadline: null, number_in_queue: 2 }] }),
+    st("todo.library_alex", 4, { friendly_name: "Library Alex", supported_features: 127 }),
+    st("todo.library_noe", 3, { friendly_name: "Library Noé", supported_features: 127 }),
     st("todo.shopping_list", 4, { friendly_name: "Shopping list" }),
     st("todo.chores_alex", 1, { friendly_name: "Alex" }),
     st("todo.chores_noe", 2, { friendly_name: "Noé" }),
@@ -268,7 +287,12 @@ export const events = {
 };
 
 const item = (uid, summary, done = false, due = "") => ({ uid, summary, status: done ? "completed" : "needs_action", ...(due ? { due } : {}) });
+const booksOf = (kid) => BOOKS.filter((b) => b[1] === kid).map(([title, , n], i) => item(`${kid}-book${i}`, title, false, day(n)));
+/** The panel's sources with the to-do lists in place of a library integration. */
+export const libraryLists = ["todo.library_alex", "todo.library_noe"];
 export const todos = {
+  "todo.library_alex": booksOf("alex"),
+  "todo.library_noe": booksOf("noe"),
   // Shopping items carry their aisle in their description, as Mealie's labels or Bring's sections do
   "todo.shopping_list": [
     { ...item("s1", "Buckwheat flour"), description: "Grocery" },
@@ -304,6 +328,7 @@ export const services = {
   mealie: { get_mealplan: {}, get_recipes: {}, set_mealplan: {}, set_random_mealplan: {}, update_mealplan: {}, delete_mealplan: {} },
   family_link: { add_bonus: {}, revoke_bonus: {}, lock: {}, unlock: {}, ring: {}, refresh_location: {}, school_mode: {} },
   ent_one: { sign_word: {} },
+  danish_libraries: { renew_loan: {} },
 };
 /** The websocket answers of the mock Home Assistant. */
 export const mockWS = (msg) => {
