@@ -27,7 +27,7 @@ const open = async (tab, hass = makeHass()) => {
 
 test("the panel is defined and its version follows the integration", () => {
   assert.ok(defined.get("family-panel"));
-  assert.equal(fp.FAMILY_PANEL_VERSION, "2.2.0");
+  assert.equal(fp.FAMILY_PANEL_VERSION, "2.2.1");
 });
 
 test("Today: the header, the children, tonight and the meals", async () => {
@@ -230,4 +230,17 @@ test("Parental settings only appear inside the selected child's view for an admi
     panel._render();
     assert.equal(panel.shadowRoot.innerHTML.includes('data-person="Noé"'),admin);
   }
+});
+
+test("a school closure is named in the top bar, with its season's picture, and leaves with it", async () => {
+  const closed = (message) => ({ ...states, "calendar.france": { entity_id: "calendar.france", state: "off", attributes: {} },
+    "calendar.vacances_scolaires": { entity_id: "calendar.vacances_scolaires", state: message ? "on" : "off", attributes: { message, end_time: "2099-01-04 00:00:00" } } });
+  const hass = (message) => makeHass({ states: closed(message), language: "fr", callApi: async () => [] });
+  const el = await open("today", hass("Vacances de <Noël>"));
+  const bar = () => el.shadowRoot.innerHTML.split('<nav class="tabs"')[0];
+  assert.match(bar(), /class="s closed"[\s\S]*Vacances de &lt;Noël&gt;<\/span>/);
+  assert.match(bar(), /id="fp-s-under"/); // the fir and its presents
+  el.hass = hass("");
+  await new Promise((r) => setTimeout(r, 20));
+  assert.doesNotMatch(bar(), /class="s closed"|id="fp-s-under"/);
 });

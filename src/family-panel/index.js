@@ -2,6 +2,8 @@ import "./school.js";
 // Entry point: the modules in their order. scripts/build-frontend.mjs (scripts/bundle.mjs) concatenates them in this
 // order into the single module the integration serves.
 import "./core.js";
+import "./people.js";
+import "./seasons.js";
 import "./scene.js";
 import "./model.js";
 import "./fold.js";

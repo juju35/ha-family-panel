@@ -126,6 +126,8 @@ export class FamilyPanel extends HTMLElement {
     .trow { display:flex; align-items:center; gap:8px; min-width:0; }
     .tt .n { font-size:20px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#1f2328; }
     .tt .s { font-size:13px; color:#4f4866; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    /* School closed: the closure's name stays whole, the date is cut first */
+    .tt .s.closed { display:flex; } .s.closed > span { min-width:0; overflow:hidden; text-overflow:ellipsis; } .s.closed > .when { flex:0 9999 auto; margin-right:.3em; }
     .night .tt .n { color:#fff; } .night .tt .s { color:rgba(255,255,255,.78); }
     .pill { flex:none; display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; border-radius:999px; padding:4px 10px;
             background:#fff; color:#9a5b00; box-shadow:0 1px 4px rgba(31,35,40,.12); white-space:nowrap; }
@@ -142,8 +144,9 @@ export class FamilyPanel extends HTMLElement {
     .hbtn.spin .i { animation:fp-spin 1s linear infinite; }
     @keyframes fp-spin { to { transform:rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .hbtn.spin .i { animation:none; } }
+    @container fp-bar (max-width: 960px) { .s.closed > .when { display:none; } }
     @container fp-bar (max-width: 720px) { .fp-scene { display:none; } .htext { right:60px; } }
-    @container fp-bar (max-width: 420px) { .tt .s { display:none; } .pill { font-size:0; gap:0; padding:0; width:16px; height:16px; justify-content:center; } }
+    @container fp-bar (max-width: 420px) { .tt .s:not(.closed) { display:none; } .pill { font-size:0; gap:0; padding:0; width:16px; height:16px; justify-content:center; } }
     /* Text tabs under the top bar, the active one underlined (ha-* panels); icon pills once the bar folds (fold.js) */
     .tabs { display:flex; gap:4px; padding:0 12px; overflow-x:auto; scrollbar-width:none; background:var(--primary-background-color);
             border-bottom:1px solid var(--fp-line); position:sticky; top:0; z-index:2; }
@@ -317,9 +320,10 @@ export class FamilyPanel extends HTMLElement {
     haPanelContrast(this, hass);
     const first = !this._hass;
     this._hass = hass;
+    const closure = this._closure;
     this._schoolNotice();
     if (first) this._start();
-    else if (this._inv && this._signature() !== this._sig) this._render();
+    else if (this._inv && (closure !== this._closure || this._signature() !== this._sig)) this._render();
     const menu = this.shadowRoot.querySelector("ha-menu-button");
     if (menu) menu.hass = hass;
   }
@@ -459,19 +463,25 @@ export class FamilyPanel extends HTMLElement {
     // Drawn again while folded: the new top bar starts folded
     const folded = !!this.hasAttribute?.("pf-folded");
     this._fold?.detach();
-    const subtitle = `${fpDate(this._hass, now, { weekday: "long", day: "numeric", month: "long" })}${tomorrow ? ` · ${fpT(tomorrow.school ? "tomorrow_school" : "tomorrow_no_school").toLowerCase()}` : ""}`;
+    // While school is closed: the closure's name instead of "no school tomorrow", with the season's picture
+    const closure = this._closure;
+    const date = fpDate(this._hass, now, { weekday: "long", day: "numeric", month: "long" });
+    const next = `${tomorrow && (tomorrow.school || !closure) ? ` · ${fpT(tomorrow.school ? "tomorrow_school" : "tomorrow_no_school").toLowerCase()}` : ""}`;
+    const subtitle = closure
+      ? `<span class="s closed" title="${fpEsc(`${date} · ${closure.full}${next}`)}"><span class="when">${fpEsc(date)} ·</span><span> ${fpEsc(closure.text + next)}</span></span>`
+      : `<span class="s">${fpEsc(date + next)}</span>`;
     this.shadowRoot.innerHTML = `<style>${FamilyPanel.STYLE}</style>
       <div class="banner${night ? " night" : ""}">
         <svg class="hills" viewBox="0 0 1216 90" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 66 Q180 46 380 62 T780 56 T1216 52 V90 H0Z" fill="var(--fp-hill)"/><path d="M0 76 Q260 64 520 74 T1216 70 V90 H0Z" fill="var(--fp-hill2)"/>
           <rect y="80" width="1216" height="10" fill="var(--fp-ground)"/></svg>
-        ${fpSceneSvg(night)}
+        ${fpSceneSvg(night, closure?.scene)}
         <div class="htext">
           <ha-menu-button></ha-menu-button>
           <span class="hicon">${fpIcon("family", 22)}</span>
           <div class="tt"><div class="trow"><span class="n">${fpEsc(fpT("title"))}</span>
             <span class="pill${attention ? "" : " ok"}" title="${fpEsc(attention ? fpT("to_handle", { n: attention }) : fpT("all_good"))}">${fpEsc(attention ? fpT("to_handle", { n: attention }) : fpT("all_good"))}</span></div>
-            <span class="s">${fpEsc(subtitle)}</span></div>
+            ${subtitle}</div>
         </div>
         <div class="hbtns"><button class="hbtn" data-action="refresh" aria-label="${fpEsc(fpT("refresh"))}" title="${fpEsc(fpT("refresh"))}">${fpIcon("refresh", 17)}</button></div>
       </div>
@@ -482,7 +492,6 @@ export class FamilyPanel extends HTMLElement {
       menu.hass = this._hass;
       menu.narrow = this._narrow;
     }
-    this._schoolNotice();
     const rules = this.shadowRoot.querySelector(".native-rules");
     if (rules?.dataset?.person) fpRules(this,rules,rules.dataset.person);
     this._fold = fpFold(this, {

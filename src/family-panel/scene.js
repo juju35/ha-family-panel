@@ -2,17 +2,31 @@
 // The top bar's picture (a house, the family and the garden, at night when the theme is dark or the setting says so)
 // and the devices drawn as in the cards: the Family Link card's shelf (tablet, phone, timer) and the Waste card's bins.
 // The device drawings are the cards' own SVGs, inlined (this repository stays independent of the cards).
-import { FP_ACCENT } from "./core.js";
+import { fpPeopleSvg } from "./people.js";
+import { FP_SEASONS } from "./seasons.js";
 
-/** The picture of the top bar, right-aligned (viewBox 690–1216 of the cards' 1216 × 90 banner), day or night. */
-export const fpSceneSvg = (night) => {
+/** Snow in the sky, behind everything, at christmas and in winter. */
+const fpSnowSvg = (night) =>
+  `<g fill="${night ? "#fff" : "#a9b4dd"}">${[[752, 14], [806, 40], [872, 8], [932, 30], [986, 14], [1030, 38], [1066, 12], [1092, 34], [1122, 10], [1136, 28], [1168, 14], [1188, 34], [1206, 12], [1202, 52], [1080, 46], [1026, 20]]
+    .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 1.1 : 1.7}"/>`).join("")}</g>`;
+
+/** What the garden holds while school is closed, instead of its tree: a suitcase and the season's picture (seasons.js), or bunting on a public holiday and a bridge day (flags). */
+const fpClosureSvg = (scene) => {
+  const bunting = `<path d="M1124 80V36M1206 80V36" stroke="#a9855a" stroke-width="2"/><path d="M1124 38Q1165 58 1206 38" fill="none" stroke="#9aa3ae"/>${[[1134, 42, "#2f80ed"], [1149, 46.5, "#f5b400"], [1165, 48, "#e5484d"], [1181, 46.5, "#43a047"], [1196, 42, "#2f80ed"]]
+    .map(([x, y, c]) => `<path d="M${x - 5} ${y}h10l-5 9z" fill="${c}"/>`).join("")}`;
+  return `<g transform="translate(1093 80.5) scale(.6)"><path d="M-6 -27v-6h12v6" fill="none" stroke="#7a4a24" stroke-width="2.4"/><rect x="-18" y="-27" width="36" height="25" rx="4" fill="#d98a3d"/><path d="M-10 -27v25M10 -27v25" stroke="#a8622a" stroke-width="3"/><rect x="-4" y="-18" width="9" height="7" rx="1" fill="#2f80ed"/><circle cx="-13" cy="-1.5" r="1.8" fill="#5b3a1e"/><circle cx="13" cy="-1.5" r="1.8" fill="#5b3a1e"/></g>${FP_SEASONS[scene] || bunting}`;
+};
+
+/** The picture of the top bar, right-aligned (viewBox 690–1216 of the cards' 1216 × 90 banner), day or night; `closure`: the school closure's scene. */
+export const fpSceneSvg = (night, closure) => {
+  const cold = ["christmas", "winter"].includes(closure);
   const c = night
     ? { cloud: "#3b3566", sun: "#f4e7c4", line: "#6f5fb8", tree: "#508477", tree2: "#75ae91" }
     : { cloud: "#ffffff", sun: "#ffd772", line: "#b9a3ee", tree: "#a8ddb9", tree2: "#8fd0a6" };
   const sky = night
     ? `<g fill="#fff"><circle cx="774" cy="12" r="1"/><circle cx="822" cy="24" r=".8"/><circle cx="942" cy="16" r="1.1"/><circle cx="1067" cy="20" r="1.2"/><circle cx="1132" cy="30" r=".9"/><circle cx="720" cy="14" r="1.2"/><circle cx="790" cy="30" r="1"/><circle cx="905" cy="12" r="1.3"/><circle cx="1000" cy="24" r="1"/><circle cx="1180" cy="16" r="1.2"/></g><circle cx="712" cy="26" r="20" fill="#c6ccff" opacity=".08"/><circle cx="712" cy="26" r="13" fill="${c.sun}"/><circle cx="719" cy="21" r="11" fill="var(--fp-sky)"/>`
     : `<g fill="${c.cloud}" opacity=".9"><path transform="translate(762 30) scale(0.72)" d="M-34 5Q-28 4 -23 2Q-19 -2 -13 -1Q-9 -6 -4 -5C1 -14 14 -13 18 -5Q24 -6 28 0L41 5Q7 8 -34 5Z"/><path transform="translate(1150 18) scale(0.63)" d="M-34 5Q-28 4 -23 2Q-19 -2 -13 -1Q-9 -6 -4 -5C1 -14 14 -13 18 -5Q24 -6 28 0L41 5Q7 8 -34 5Z"/></g><circle cx="714" cy="26" r="22.36" fill="#ffce40" opacity=".17"/><circle cx="714" cy="26" r="13" fill="#ffbe14"/><g transform="translate(714 26) scale(1.3)"><path d="M0 -12v-4M0 12v4M-12 0h-4M12 0h4M-8.5 -8.5l-2.8 -2.8M8.5 -8.5l2.8 -2.8M-8.5 8.5l-2.8 2.8M8.5 8.5l2.8 2.8" fill="none" stroke="#ffb512" stroke-width="2.2" stroke-linecap="round"/><path d="M-7 -3Q-5 -8 1 -8" fill="none" stroke="#fff5bf" stroke-linecap="round" stroke-width="1.5"/></g>`;
-  return `<svg class="fp-scene" viewBox="690 0 526 90" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${sky}
+  return `<svg class="fp-scene" viewBox="690 0 526 90" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${sky}${cold ? fpSnowSvg(night) : ""}
     <defs>
       ${Object.entries({
         facade: night ? ["#64749b", "#374966"] : ["#234364", "#456784"],
@@ -44,9 +58,8 @@ export const fpSceneSvg = (night) => {
       ${night ? `<path d="M28 52H46L54 80H20Z" fill="#ffdd93" opacity=".14"/><rect x="32" y="52" width="10" height="2" rx="1" fill="#ffe5a0"/>` : ""}
       <path d="M7 80H67" stroke="#aab8ca" stroke-width="2"/>
     </g>
-    <g fill="${night ? "#c2aaff" : FP_ACCENT}"><circle cx="1040" cy="58" r="5.5"/><path d="M1034 80v-12a6 6 0 0 1 12 0v12Z"/><circle cx="1058" cy="64" r="4"/>
-      <path d="M1053.5 80v-8a4.5 4.5 0 0 1 9 0v8Z" opacity=".75"/><circle cx="1072" cy="66" r="3.5" fill="${night ? "#54daca" : "#0e9aa7"}"/><path d="M1068 80v-7a4 4 0 0 1 8 0v7Z" fill="${night ? "#54daca" : "#0e9aa7"}"/></g>
-    <circle cx="1100" cy="50" r="12" fill="${c.tree}"/><circle cx="1108" cy="56" r="8" fill="${c.tree2}"/><path d="M1100 80V48m0 9 -6 -6m6 11 8 -7" fill="none" stroke="${night ? "#b89484" : "#806047"}" stroke-width="2.5" stroke-linecap="round"/><path d="M1084 80q1 -9 8 -6 6 -10 14 0 10 -5 12 6Z" fill="${c.tree2}"/><path d="M955 66h44m-44 6h44" stroke="${c.line}" opacity=".65"/>
+    ${fpPeopleSvg(cold)}
+    ${closure ? fpClosureSvg(closure) : `<circle cx="1100" cy="50" r="12" fill="${c.tree}"/><circle cx="1108" cy="56" r="8" fill="${c.tree2}"/><path d="M1100 80V48m0 9 -6 -6m6 11 8 -7" fill="none" stroke="${night ? "#b89484" : "#806047"}" stroke-width="2.5" stroke-linecap="round"/><path d="M1084 80q1 -9 8 -6 6 -10 14 0 10 -5 12 6Z" fill="${c.tree2}"/>`}<path d="M955 66h44m-44 6h44" stroke="${c.line}" opacity=".65"/>
     ${fpDevice(FP_BINS_SVG, "hdr", { x: 748, y: 28, w: 56, h: 52 })}
   </svg>`;
 };
