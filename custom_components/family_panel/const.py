@@ -1,7 +1,7 @@
 """Constants for the Family Panel integration."""
 
 DOMAIN = "family_panel"
-VERSION = "2.3.0"
+VERSION = "2.4.0"
 
 # Files served by the integration, and the sidebar panel (its own path, not /family_panel, so the frontend's panel
 # route never shadows the files)
@@ -18,6 +18,7 @@ FAMILY_LINK_PLATFORM = "family_link"
 MEAL_PLATFORMS = ("mealie", "cookidoo")
 SHOPPING_PLATFORMS = ("shopping_list", "bring", "mealie", "ourgroceries", "anylist")
 CHORE_PLATFORMS = ("donetick", "grocy")
+LIBRARY_PLATFORMS = ("danish_libraries", "bibliotheek_be", "omnis")
 WASTE_PLATFORMS = ("waste_collection_schedule",)
 SAINT_PLATFORM = "saint_of_the_day"
 WORKDAY_PLATFORM = "workday"
@@ -27,6 +28,7 @@ CONF_CALENDARS = "calendars"
 CONF_SHOPPING = "shopping"
 CONF_CHORES = "chores"
 CONF_MEALS = "meals"
+CONF_LIBRARY = "library"
 CONF_WASTE = "waste"
 CONF_COUNTDOWNS = "countdowns"
 CONF_PERSONS = "persons"

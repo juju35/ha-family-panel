@@ -13,6 +13,7 @@ from .const import (
     CONF_CALENDARS,
     CONF_CHORES,
     CONF_COUNTDOWNS,
+    CONF_LIBRARY,
     CONF_MEALS,
     CONF_PERSONS,
     CONF_SHOPPING,
@@ -28,6 +29,7 @@ SOURCE_DOMAINS = {
     CONF_MEALS: ["calendar", "todo", "sensor"],
     CONF_SHOPPING: ["todo"],
     CONF_CHORES: ["todo", "sensor"],
+    CONF_LIBRARY: ["sensor", "todo"],
     CONF_WASTE: ["sensor", "calendar"],
     CONF_COUNTDOWNS: ["sensor", "calendar", "input_datetime"],
 }

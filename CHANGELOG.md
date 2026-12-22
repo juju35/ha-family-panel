@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0 - 2026-12-22
+
+### Features
+- Add a **Library** tab with the books on loan: a bookcase with one compartment per child, each spine with its return date and a red (overdue) or yellow (due within three days) bookmark, then what goes back first, the later returns by date and the reservations.
+- Read the loans from Danske Biblioteker, Bibliotheek.be and OMNIS, with **Renew** where the library allows it, or from one to-do list per child for any other library: add a book with its return date, tick **Returned** when it is back.
+- List the books overdue or due within three days in **To handle**, and draw a library in the top bar.
+
 ## 2.3.0 - 2026-12-22
 
 ### Features

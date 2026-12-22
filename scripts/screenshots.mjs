@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { eventsBetween, inventory, mealplan, NOW, services, states, todos } from "./mock-states.mjs";
+import { eventsBetween, inventory, libraryLists, mealplan, NOW, services, states, todos } from "./mock-states.mjs";
 import { writeIfChanged } from "./screenshot-write.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -30,11 +30,14 @@ const THEMES = {
   },
 };
 
-// Every capture, light and dark: each tab the README shows, at a desktop width
-export const shots = ["panel-today", "panel-school", "panel-agenda", "panel-meals", "panel-chores", "panel-screens"].flatMap((file) => [
+// Every capture (panel-library.png, panel-library-dark.png, panel-library-todo.png, panel-library-todo-dark.png…), light and dark: each tab the README shows, at a desktop width
+export const shots = ["panel-today", "panel-school", "panel-library", "panel-agenda", "panel-meals", "panel-chores", "panel-screens"].flatMap((file) => [
   { file, tab: file.slice(6), theme: "light", width: 1280 },
   { file: `${file}-dark`, tab: file.slice(6), theme: "dark", width: 1280 },
-]).concat(["phone", "phone-tall"].flatMap((file) => ["light", "dark"].map((theme) => ({ file: `${file}${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 390, height: 520, phone: file === "phone-tall" ? "tall" : "normal" })))).concat(
+]).concat(
+  // The Library tab fed by one to-do list per child, no library integration
+  ["light", "dark"].map((theme) => ({ file: `panel-library-todo${theme === "dark" ? "-dark" : ""}`, tab: "library", theme, width: 1280, library: libraryLists })),
+).concat(["phone", "phone-tall"].flatMap((file) => ["light", "dark"].map((theme) => ({ file: `${file}${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 390, height: 520, phone: file === "phone-tall" ? "tall" : "normal" })))).concat(
   // The top bar alone during each school closure
   Object.entries({ "header-autumn": "Autumn holidays", "header-christmas": "Christmas holidays", "header-winter": "Winter holidays", "header-spring": "Spring holidays", "header-summer": "Summer holidays", "header-public-holiday": "Armistice Day" }).flatMap(([name, closure]) =>
     ["light", "dark"].map((theme) => ({ file: `${name}${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 1280, height: 90, closure, public: name === "header-public-holiday" })),
@@ -62,7 +65,7 @@ const pageHtml = (theme, width) => `<!doctype html><html><head><meta charset="ut
 const browser = await chromium.launch({ args: ["--disable-partial-raster"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 
 async function open(s) {
-  const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: s.width, height: 900 } });
+  const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: s.width, height: s.tab === "library" ? 1040 : 900 } });
   await page.clock.setFixedTime(NOW);
   page.on("pageerror", (err) => console.error(`${s.file}: ${err.message}`));
   await page.route(`${ORIGIN}/**`, (route) => {
@@ -76,6 +79,7 @@ async function open(s) {
   await page.addScriptTag({ url: "/family_panel/family-panel.js", type: "module" });
   await page.evaluate(
     async ({ s, states, inventory, todos, events, mealplan, services }) => {
+      if (s.library) inventory.library = s.library;
       if (s.phone) inventory.settings.phone_header = s.phone;
       const hass = {
         states,

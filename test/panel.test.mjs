@@ -27,7 +27,7 @@ const open = async (tab, hass = makeHass()) => {
 
 test("the panel is defined and its version follows the integration", () => {
   assert.ok(defined.get("family-panel"));
-  assert.equal(fp.FAMILY_PANEL_VERSION, "2.3.0");
+  assert.equal(fp.FAMILY_PANEL_VERSION, "2.4.0");
 });
 
 test("Today: the header, the children, tonight and the meals", async () => {
@@ -35,7 +35,7 @@ test("Today: the header, the children, tonight and the meals", async () => {
   Date.now = () => NOW;
   try {
     const html = (await open("today")).shadowRoot.innerHTML;
-    assert.match(html, /5 to handle/);
+    assert.match(html, /7 to handle/);
     assert.match(html, /School tomorrow at 08:30/);
     assert.match(html, /Recycling collected today/);
     // Who is home: a zone, a distance and the way
@@ -51,7 +51,7 @@ test("Today: the header, the children, tonight and the meals", async () => {
     assert.match(html, /Judo · Alex/);
     assert.match(html, /23 days/);
     // Every tab, the active one marked
-    assert.equal((html.match(/class="tab( active)?"/g) || []).length, 7);
+    assert.equal((html.match(/class="tab( active)?"/g) || []).length, 8);
     assert.match(html, /class="tab active"[^>]*data-tab="today"/);
   } finally {
     Date.now = realNow;

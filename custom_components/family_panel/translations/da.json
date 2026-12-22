@@ -21,6 +21,7 @@
           "meals": "Madplaner",
           "shopping": "Indkøbslister",
           "chores": "Pligter",
+          "library": "Lån fra biblioteket",
           "waste": "Affaldsindsamling",
           "countdowns": "Nedtællinger"
         }

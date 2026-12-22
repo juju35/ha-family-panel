@@ -11,8 +11,8 @@
  * English is built in; the other languages are loaded on demand from /family_panel/i18n/<lang>.json.
  */
 
-export const FAMILY_PANEL_VERSION = "2.3.0";
-export const FP_TABS = ["today", "school", "agenda", "meals", "chores", "screens", "settings"];
+export const FAMILY_PANEL_VERSION = "2.4.0";
+export const FP_TABS = ["today", "school", "library", "agenda", "meals", "chores", "screens", "settings"];
 export const FP_ACCENT = "#7c4ddb";
 // One colour per calendar, in order, for the agenda and the timeline
 export const FP_PALETTE = ["#7c4ddb", "#0e9aa7", "#1e8e5a", "#c77700", "#2f6fde", "#d93838"];
@@ -41,6 +41,7 @@ export const FP_EN = {
   mode_default: "Default (no app rule)",
   tab_today: "Today",
   tab_school: "School",
+  tab_library: "Library",
   tab_agenda: "Agenda",
   tab_meals: "Meals",
   tab_chores: "Chores",
@@ -123,6 +124,30 @@ export const FP_EN = {
   countdowns: "Countdowns",
   family_link: "Family Link",
   saint_of_day: "Saint of the day",
+  library_loans: "Library loans",
+  the_shelf: "The shelf",
+  shelf_legend: "red bookmark: overdue · yellow: due soon",
+  books_n: "Books: {n}",
+  return_soon: "To return soon",
+  nothing_to_return: "Nothing to return in the next days.",
+  later: "Later",
+  no_due_date: "No date",
+  no_books: "No other book on loan.",
+  return_book: "Return “{title}”",
+  renew: "Renew",
+  returned: "Returned",
+  add_book: "Add a book",
+  book_title: "Title of the book",
+  return_date: "Return date",
+  reservations: "Reservations",
+  ready: "Ready",
+  ready_n: "ready: {n}",
+  waiting: "Waiting",
+  pick_up_by: "to pick up by {day}",
+  queue_n: "place in the queue: {n}",
+  per_child: "Per child",
+  overdue_n: "overdue: {n}",
+  soon_n: "due soon: {n}",
   empty_family: "No child found yet: set up Pronote, ENT ONE, Educartable, Skolengo, EcoleDirecte or Family Link.",
   failed: "Could not reach Home Assistant",
   school_at: "School tomorrow at {time}",

@@ -264,3 +264,22 @@ async def test_ed_prefix_only_on_ecole_directe(hass: HomeAssistant):
     fl, kid = _device(hass, "family_link", "Ed-Louis")
     _entity(hass, fl, kid, "sensor", "family_link", "edl_screen", "screen_time")
     assert [c["name"] for c in async_inventory(hass, {})["children"]] == ["Ed-Louis"]
+
+
+async def test_library_sensors_and_lists(hass: HomeAssistant):
+    omnis, omnis_dev = _device(hass, "omnis", "OMNIS Alex")
+    _entity(hass, omnis, omnis_dev, "sensor", "omnis", "total_loans")
+    local, local_dev = _device(hass, "local_todo", "Lists")
+    _entity(hass, local, local_dev, "todo", "local_todo", "library_alex")
+    _entity(hass, local, local_dev, "todo", "local_todo", "livres_noe")
+    _entity(hass, local, local_dev, "todo", "local_todo", "packing")
+    hass.states.async_set("todo.livres_noe", "0", {"friendly_name": "Médiathèque Noé"})
+
+    inv = async_inventory(hass, {})
+    assert inv["library"] == ["sensor.total_loans", "todo.library_alex", "todo.livres_noe"]
+    assert inv["library_entries"] == {"sensor.total_loans": omnis.entry_id}
+
+    # Picked in the options: only those
+    inv = async_inventory(hass, {"library": ["todo.packing"]})
+    assert inv["library"] == ["todo.packing"]
+    assert inv["library_entries"] == {}

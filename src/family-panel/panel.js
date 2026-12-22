@@ -22,6 +22,7 @@ import {
   fpWeekday,
 } from "./core.js";
 import { fpChild, fpCountdowns, fpEvent, fpMealWeek, fpProgress, fpSchoolTomorrow, fpWaste } from "./model.js";
+import { fpLibrarySvg } from "./library.js";
 import { fpFold } from "./fold.js";
 import { FP_PHONE_CSS, fpPhoneWatch } from "./phone.js";
 import { FP_BINS_SVG, FP_FAMILY_LINK_SVG, fpDevice, fpSceneSvg } from "./scene.js";
@@ -74,10 +75,11 @@ export const fpRing = (pct, color, size, inner, stroke = 4) => {
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="color-mix(in srgb, ${color} 18%, transparent)" stroke-width="${stroke}"/>
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${((p / 100) * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg><span class="rin">${inner}</span></span>`;
 };
-// The tabs' icons in the folded bar (Material Design Icons, filled): home, school, calendar, food, check, cellphone, cog
+// The tabs' icons in the folded bar (Material Design Icons, filled): home, school, bookshelf, calendar, food, check, cellphone, cog
 const FP_TAB_ICONS = {
   today: "M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z",
   school: "M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z",
+  library: "M9 3V18H12V3H9M12 5L16 18L19 17L15 4L12 5M5 5V18H8V5H5M3 19V21H21V19H3Z",
   agenda: "M15,13H16.5V15.82L18.94,17.23L18.19,18.53L15,16.69V13M19,8H5V19H9.67C9.24,18.09 9,17.07 9,16A7,7 0 0,1 16,9C17.07,9 18.09,9.24 19,9.67V8M5,21C3.89,21 3,20.1 3,19V5C3,3.89 3.89,3 5,3H6V1H8V3H16V1H18V3H19A2,2 0 0,1 21,5V11.1C22.24,12.36 23,14.09 23,16A7,7 0 0,1 16,23C14.09,23 12.36,22.24 11.1,21H5M16,11.15A4.85,4.85 0 0,0 11.15,16C11.15,18.68 13.32,20.85 16,20.85A4.85,4.85 0 0,0 20.85,16C20.85,13.32 18.68,11.15 16,11.15Z",
   meals: "M11,9H9V2H7V9H5V2H3V9C3,11.12 4.66,12.84 6.75,12.97V22H9.25V12.97C11.34,12.84 13,11.12 13,9V2H11V9M16,6V14H18.5V22H21V2C18.24,2 16,4.24 16,6Z",
   chores: "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z",
@@ -303,6 +305,7 @@ export class FamilyPanel extends HTMLElement {
     this._sig = "";
     this.shadowRoot.addEventListener("click", (ev) => this._onClick(ev));
     this.shadowRoot.addEventListener("change", (ev) => this._onChange(ev));
+    this.shadowRoot.addEventListener("input", (ev) => ev.target.dataset?.draft && ev.target.dataset.draft !== "list" && this._onChange(ev));
     this.shadowRoot.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" && ev.target.matches?.("input[data-add]")) this._addItem(ev.target);
       if (ev.key === "Enter" && ev.target.matches?.("input[data-mealq]")) this._searchRecipes();
@@ -384,7 +387,7 @@ export class FamilyPanel extends HTMLElement {
     if (!this._inv || !this._hass) return;
     const start = fpAddDays(fpStartOfDay(Date.now()), -1 + Math.min(0, this._week * 7));
     const end = fpAddDays(fpStartOfDay(Date.now()), 9 + Math.max(0, this._week * 7));
-    const lists = [...new Set([...this._inv.shopping, ...this._inv.chores.filter((id) => id.startsWith("todo.")), ...this._homeworkLists()])];
+    const lists = [...new Set([...this._inv.shopping, ...[...this._inv.chores, ...(this._inv.library || [])].filter((id) => id.startsWith("todo.")), ...this._homeworkLists()])];
     const [, events, meals] = await Promise.all([
       // Mealie's plan (times, servings, entries to change) when it is set up; its calendars otherwise
       this._fetchMealie().then(() => []),
@@ -418,7 +421,7 @@ export class FamilyPanel extends HTMLElement {
   /** The states the panel shows, so that it is drawn again only when one of them changes. */
   _watched() {
     const inv = this._inv;
-    const ids = [...inv.waste, ...inv.countdowns, ...inv.shopping, ...inv.chores, ...inv.persons, inv.saint, inv.workday];
+    const ids = [...inv.waste, ...inv.countdowns, ...inv.shopping, ...inv.chores, ...(inv.library || []), ...inv.persons, inv.saint, inv.workday];
     for (const c of inv.children) ids.push(...Object.values(c.school?.entities || {}), ...Object.values(c.family_link?.entities || {}), c.points);
     // Who is home: the Proximity sensors of each person (distance, direction), which change without the person;
     // looked up once per inventory, not at every state change
@@ -452,9 +455,13 @@ export class FamilyPanel extends HTMLElement {
     const attention = this._handle(kids, now).length;
     const tomorrow = this._schoolClosedTomorrow ? { school: false, first: "" } : fpSchoolTomorrow(this._hass, kids, this._inv.workday);
     const night = this._night();
+    // The Library tab only where a library is found
+    const tabs = FP_TABS.filter((t) => t !== "library" || this._inv.library?.length);
+    if (!tabs.includes(this._tab)) this._tab = "today";
     const sections = {
       today: () => this._today(kids, tomorrow, now),
       school: () => this._school(kids),
+      library: () => this._libraryTab(now),
       agenda: () => this._agenda(now),
       meals: () => this._mealsTab(now),
       chores: () => this._choresTab(),
@@ -477,7 +484,7 @@ export class FamilyPanel extends HTMLElement {
         <svg class="hills" viewBox="0 0 1216 90" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 66 Q180 46 380 62 T780 56 T1216 52 V90 H0Z" fill="var(--fp-hill)"/><path d="M0 76 Q260 64 520 74 T1216 70 V90 H0Z" fill="var(--fp-hill2)"/>
           <rect y="80" width="1216" height="10" fill="var(--fp-ground)"/></svg>
-        ${fpSceneSvg(night, closure?.scene)}
+        ${tabs.includes("library") ? fpLibrarySvg(night) : ""}${fpSceneSvg(night, closure?.scene)}
         <div class="htext">
           <ha-menu-button></ha-menu-button>
           <span class="hicon">${fpIcon("family", 22)}</span>
@@ -487,8 +494,8 @@ export class FamilyPanel extends HTMLElement {
         </div>
         <div class="hbtns"><button class="hbtn" data-action="refresh" aria-label="${fpEsc(fpT("refresh"))}" title="${fpEsc(fpT("refresh"))}">${fpIcon("refresh", 17)}</button></div>
       </div>
-      <nav class="tabs" role="tablist">${FP_TABS.map((t) => `<button class="tab${t === this._tab ? " active" : ""}" role="tab" aria-selected="${t === this._tab}" data-tab="${t}">${fpEsc(fpT(`tab_${t}`))}</button>`).join("")}</nav>
-      <main class="${night || this._hass.themes?.darkMode ? "night-ui" : ""}">${FP_TABS.map((t) => `<section data-tab="${t}"${t === this._tab ? "" : " hidden"}>${t === this._tab ? fpViews(this,kids,now,sections[t]) : ""}</section>`).join("")}</main>${this._askHtml()}`;
+      <nav class="tabs" role="tablist">${tabs.map((t) => `<button class="tab${t === this._tab ? " active" : ""}" role="tab" aria-selected="${t === this._tab}" data-tab="${t}">${fpEsc(fpT(`tab_${t}`))}</button>`).join("")}</nav>
+      <main class="${night || this._hass.themes?.darkMode ? "night-ui" : ""}">${tabs.map((t) => `<section data-tab="${t}"${t === this._tab ? "" : " hidden"}>${t === this._tab ? fpViews(this,kids,now,sections[t]) : ""}</section>`).join("")}</main>${this._askHtml()}`;
     const menu = this.shadowRoot.querySelector("ha-menu-button");
     if (menu) {
       menu.hass = this._hass;
@@ -581,6 +588,7 @@ export class FamilyPanel extends HTMLElement {
       [fpT("meal_plans"), inv.meals.length],
       [fpT("shopping_lists"), inv.shopping.length],
       [fpT("chore_lists"), inv.chores.length],
+      [fpT("library_loans"), (inv.library || []).length],
       [fpT("waste"), inv.waste.length],
       [fpT("countdowns"), inv.countdowns.length],
       [fpT("saint_of_day"), inv.saint ? 1 : 0],
@@ -637,6 +645,12 @@ export class FamilyPanel extends HTMLElement {
   }
   async _onChange(ev) {
     const t = ev.target;
+    // A book being added: kept while it is typed, so drawing the panel again never empties the form
+    if (t.dataset?.draft && this._bookDraft) {
+      this._bookDraft = { ...this._bookDraft, [t.dataset.draft]: t.value };
+      if (t.dataset.draft === "list") this._render();
+      return;
+    }
     if (t.dataset?.setting) {
       await this._saveSetting({ [t.dataset.setting]: t.checked });
     }

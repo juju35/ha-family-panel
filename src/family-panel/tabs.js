@@ -21,7 +21,7 @@ const fpReturnLabel = (hass, first) =>
   `${fpT("school_break")} · ${fpDate(hass, first.start, { weekday: "long", day: "numeric", month: "long" })} · ${fpTime(hass, first.start)}`;
 
 /** An avatar: the person's picture, else their initial on their colour. */
-const fpAvatar = (name, color, picture = "", size = 34) =>
+export const fpAvatar = (name, color, picture = "", size = 34) =>
   picture
     ? `<img class="av" src="${fpEsc(picture)}" alt="" style="width:${size}px;height:${size}px">`
     : `<span class="av" style="width:${size}px;height:${size}px;--avatar-color:${color}">${fpEsc(fpInitial(name))}</span>`;
@@ -131,6 +131,11 @@ Object.assign(FamilyPanel.prototype, {
     const tomorrow = fpDayKey(fpAddDays(now, 1));
     for (const c of this._choreItems(now).filter((x) => x.overdue))
       out.push({ cls: "bad", who: c.owner, text: `${c.name} · ${this._since(c.due, now)}`, action: this._btn(fpT("done"), `data-action="todo" data-todo="${fpEsc(c.list)}" data-uid="${fpEsc(c.uid)}" data-done="1"`, "acc") });
+    // Library books overdue or due within three days
+    const library = this._library(now);
+    library.loans.forEach((b, i) => {
+      if (b.late || b.soon) out.push({ cls: b.late ? "bad" : "warn", who: b.owner, text: `${fpT("return_book", { title: b.title })} · ${this._bookWhen(b, now).toLowerCase()}`, action: this._bookAction(b, i) });
+    });
     const seenHw = new Set();
     const seenMsgs = new Set();
     for (const k of kids) {
@@ -711,6 +716,7 @@ Object.assign(FamilyPanel.prototype, {
   /** The actions of the new tabs; true when the click was one of them. */
   async _richAction(d, el) {
     const a = d.action;
+    if (await this._libraryAction(d)) return true;
     if (a === "todo") {
       await this._hass.callService("todo", "update_item", { item: d.uid, status: d.done === "1" ? "completed" : "needs_action" }, { entity_id: d.todo });
       await this._fetch();
