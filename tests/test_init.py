@@ -61,6 +61,10 @@ async def test_update_settings_checks_values(hass: HomeAssistant, hass_ws_client
     await client.send_json_auto_id({"type": f"{DOMAIN}/update_settings", "illustration_theme": "sunset"})
     res = await client.receive_json()
     assert not res["success"]
+    await client.send_json_auto_id({"type": f"{DOMAIN}/update_settings", "phone_header": "huge"})
+    assert not (await client.receive_json())["success"]
+    await client.send_json_auto_id({"type": f"{DOMAIN}/update_settings", "phone_header": "tall"})
+    assert (await client.receive_json())["result"]["settings"]["phone_header"] == "tall"
 
 
 async def test_inventory_command(hass: HomeAssistant, hass_ws_client):

@@ -27,7 +27,7 @@ const open = async (tab, hass = makeHass()) => {
 
 test("the panel is defined and its version follows the integration", () => {
   assert.ok(defined.get("family-panel"));
-  assert.equal(fp.FAMILY_PANEL_VERSION, "2.2.1");
+  assert.equal(fp.FAMILY_PANEL_VERSION, "2.3.0");
 });
 
 test("Today: the header, the children, tonight and the meals", async () => {
@@ -243,4 +243,21 @@ test("a school closure is named in the top bar, with its season's picture, and l
   el.hass = hass("");
   await new Promise((r) => setTimeout(r, 20));
   assert.doesNotMatch(bar(), /class="s closed"|id="fp-s-under"/);
+});
+
+test("phones: the header is drawn up to the screen's edges, taller when chosen", () => {
+  const set = {};
+  const host = (width) => ({ clientWidth: width, parentElement: {}, style: { setProperty: (k, v) => { set[k] = v; } }, toggleAttribute: (k, v) => { set[k] = v; } });
+  const before = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = () => ({ paddingTop: "47px", paddingRight: "84px", paddingLeft: "0px" });
+  try {
+    fp.fpPhone(host(382), "tall");
+    assert.deepEqual(set, { "--ph-t": "47px", "--ph-r": "84px", "--ph-l": "0px", "ph-tall": true });
+    fp.fpPhone(host(382), "normal");
+    assert.equal(set["ph-tall"], false);
+    fp.fpPhone(host(1200), "tall");
+    assert.equal(set["ph-tall"], false);
+  } finally {
+    globalThis.getComputedStyle = before;
+  }
 });

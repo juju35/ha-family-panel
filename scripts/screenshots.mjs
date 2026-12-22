@@ -34,7 +34,7 @@ const THEMES = {
 export const shots = ["panel-today", "panel-school", "panel-agenda", "panel-meals", "panel-chores", "panel-screens"].flatMap((file) => [
   { file, tab: file.slice(6), theme: "light", width: 1280 },
   { file: `${file}-dark`, tab: file.slice(6), theme: "dark", width: 1280 },
-]).concat(
+]).concat(["phone", "phone-tall"].flatMap((file) => ["light", "dark"].map((theme) => ({ file: `${file}${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 390, height: 520, phone: file === "phone-tall" ? "tall" : "normal" })))).concat(
   // The top bar alone during each school closure
   Object.entries({ "header-autumn": "Autumn holidays", "header-christmas": "Christmas holidays", "header-winter": "Winter holidays", "header-spring": "Spring holidays", "header-summer": "Summer holidays", "header-public-holiday": "Armistice Day" }).flatMap(([name, closure]) =>
     ["light", "dark"].map((theme) => ({ file: `${name}${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 1280, height: 90, closure, public: name === "header-public-holiday" })),
@@ -76,6 +76,7 @@ async function open(s) {
   await page.addScriptTag({ url: "/family_panel/family-panel.js", type: "module" });
   await page.evaluate(
     async ({ s, states, inventory, todos, events, mealplan, services }) => {
+      if (s.phone) inventory.settings.phone_header = s.phone;
       const hass = {
         states,
         language: "en",
