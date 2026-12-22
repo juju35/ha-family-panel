@@ -11,7 +11,7 @@
  * English is built in; the other languages are loaded on demand from /family_panel/i18n/<lang>.json.
  */
 
-export const FAMILY_PANEL_VERSION = "2.2.1";
+export const FAMILY_PANEL_VERSION = "2.3.0";
 export const FP_TABS = ["today", "school", "agenda", "meals", "chores", "screens", "settings"];
 export const FP_ACCENT = "#7c4ddb";
 // One colour per calendar, in order, for the agenda and the timeline
@@ -108,6 +108,9 @@ export const FP_EN = {
   theme_auto: "Follows the theme",
   theme_day: "Always day",
   theme_night: "Always night",
+  phone_header: "Header on phones",
+  phone_normal: "Normal",
+  phone_tall: "Tall",
   admin_only: "Administrators only",
   admin_only_hint: "Hide the panel from the other users",
   options_hint: "Calendars, meal plans, lists and countdowns are found by integration; pick them yourself in Settings → Devices & services → Family Panel → Configure.",

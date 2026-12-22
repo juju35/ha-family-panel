@@ -23,6 +23,7 @@ import {
 } from "./core.js";
 import { fpChild, fpCountdowns, fpEvent, fpMealWeek, fpProgress, fpSchoolTomorrow, fpWaste } from "./model.js";
 import { fpFold } from "./fold.js";
+import { FP_PHONE_CSS, fpPhoneWatch } from "./phone.js";
 import { FP_BINS_SVG, FP_FAMILY_LINK_SVG, fpDevice, fpSceneSvg } from "./scene.js";
 
 // Contrast (ha-* charter: soft-shadowed cards): the cards stand out from the page and their rows from the cards, in a
@@ -357,7 +358,7 @@ export class FamilyPanel extends HTMLElement {
       this._inv = await this._hass.callWS({ type: "family_panel/inventory" });
     } catch (_e) {
       this._inv = null;
-      this.shadowRoot.innerHTML = `<style>${FamilyPanel.STYLE}</style><main><div class="card note">${fpEsc(fpT("failed"))}</div></main>`;
+      this.shadowRoot.innerHTML = `<style>${FamilyPanel.STYLE}${FP_PHONE_CSS}</style><main><div class="card note">${fpEsc(fpT("failed"))}</div></main>`;
       return;
     }
     this._render();
@@ -443,6 +444,7 @@ export class FamilyPanel extends HTMLElement {
   }
   _render() {
     if (!this._inv) return;
+    this._phone?.();
     this._sig = this._signature();
     const now = Date.now();
     const kids = this._inv.children.map((c) => fpChild(this._hass, c, now));
@@ -470,7 +472,7 @@ export class FamilyPanel extends HTMLElement {
     const subtitle = closure
       ? `<span class="s closed" title="${fpEsc(`${date} · ${closure.full}${next}`)}"><span class="when">${fpEsc(date)} ·</span><span> ${fpEsc(closure.text + next)}</span></span>`
       : `<span class="s">${fpEsc(date + next)}</span>`;
-    this.shadowRoot.innerHTML = `<style>${FamilyPanel.STYLE}</style>
+    this.shadowRoot.innerHTML = `<style>${FamilyPanel.STYLE}${FP_PHONE_CSS}</style>
       <div class="banner${night ? " night" : ""}">
         <svg class="hills" viewBox="0 0 1216 90" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 66 Q180 46 380 62 T780 56 T1216 52 V90 H0Z" fill="var(--fp-hill)"/><path d="M0 76 Q260 64 520 74 T1216 70 V90 H0Z" fill="var(--fp-hill2)"/>
@@ -591,6 +593,8 @@ export class FamilyPanel extends HTMLElement {
       <div class="card"><div class="h"><b>${fpEsc(fpT("appearance"))}</b></div>
         <div class="small muted" style="margin-bottom:8px">${fpEsc(fpT("illustration_theme"))}</div>
         <div class="seg">${themes.map((t) => `<button class="chip${st.illustration_theme === t ? " sel" : ""}" data-theme="${t}"${admin ? "" : " disabled"}>${fpEsc(fpT(`theme_${t}`))}</button>`).join("")}</div>
+        <div class="small muted" style="margin:14px 0 8px">${fpEsc(fpT("phone_header"))}</div>
+        <div class="seg">${["normal", "tall"].map((k) => `<button class="chip${(st.phone_header || "normal") === k ? " sel" : ""}" data-phone="${k}"${admin ? "" : " disabled"}>${fpEsc(fpT(`phone_${k}`))}</button>`).join("")}</div>
         <label class="switch" style="margin-top:16px"><span><b>${fpEsc(fpT("admin_only"))}</b><br><span class="small muted">${fpEsc(fpT("admin_only_hint"))}</span></span>
           <input type="checkbox" data-setting="admin_only"${st.admin_only ? " checked" : ""}${admin ? "" : " disabled"}></label></div></div>`;
   }
@@ -598,7 +602,7 @@ export class FamilyPanel extends HTMLElement {
   // ── Actions ──
   async _onClick(ev) {
     // data-stop: a click inside the confirmation dialog does not reach the backdrop (which cancels it)
-    const el = ev.composedPath().find((n) => n instanceof Element && (n.dataset?.tab || n.dataset?.action || n.dataset?.child || n.dataset?.theme || n.dataset?.stop));
+    const el = ev.composedPath().find((n) => n instanceof Element && (n.dataset?.tab || n.dataset?.action || n.dataset?.child || n.dataset?.theme || n.dataset?.phone || n.dataset?.stop));
     if (!el || el.dataset.stop) return;
     const d = el.dataset;
     if (d.action === "view") { this._view = d.view; this._render(); return; }
@@ -613,6 +617,8 @@ export class FamilyPanel extends HTMLElement {
       this._render();
     } else if (d.theme && !el.disabled) {
       await this._saveSetting({ illustration_theme: d.theme });
+    } else if (d.phone && !el.disabled) {
+      await this._saveSetting({ phone_header: d.phone });
     } else if (d.action === "refresh") {
       el.classList.add("spin");
       this._inv = { ...(await this._hass.callWS({ type: "family_panel/inventory" })) };
@@ -658,5 +664,6 @@ export class FamilyPanel extends HTMLElement {
     return connected?.apply(this, args);
   };
 }
+fpPhoneWatch(FamilyPanel, (panel) => panel._inv?.settings?.phone_header);
 if (!customElements.get("family-panel")) customElements.define("family-panel", FamilyPanel);
 console.info(`%c FAMILY-PANEL %c v${FAMILY_PANEL_VERSION} `, `color:#fff;background:${FP_ACCENT};font-weight:700`, "color:#7c4ddb");

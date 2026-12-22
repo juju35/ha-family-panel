@@ -23,12 +23,14 @@ from homeassistant.helpers import entity_registry as er
 from .const import (
     CONF_ADMIN_ONLY,
     CONF_ILLUSTRATION_THEME,
+    CONF_PHONE_HEADER,
     DEFAULTS,
     DOMAIN,
     PANEL_ICON,
     PANEL_PATH,
     PANEL_TITLE,
     PANEL_URL,
+    PHONE_HEADERS,
     THEMES,
     VERSION,
 )
@@ -102,6 +104,7 @@ def _ws_inventory(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         vol.Required("type"): f"{DOMAIN}/update_settings",
         vol.Optional(CONF_ADMIN_ONLY): bool,
         vol.Optional(CONF_ILLUSTRATION_THEME): vol.In(THEMES),
+        vol.Optional(CONF_PHONE_HEADER): vol.In(PHONE_HEADERS),
     }
 )
 @websocket_api.require_admin

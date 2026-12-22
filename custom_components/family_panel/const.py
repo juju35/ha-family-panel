@@ -1,7 +1,7 @@
 """Constants for the Family Panel integration."""
 
 DOMAIN = "family_panel"
-VERSION = "2.2.1"
+VERSION = "2.3.0"
 
 # Files served by the integration, and the sidebar panel (its own path, not /family_panel, so the frontend's panel
 # route never shadows the files)
@@ -35,7 +35,11 @@ CONF_PERSONS = "persons"
 CONF_ADMIN_ONLY = "admin_only"
 CONF_ILLUSTRATION_THEME = "illustration_theme"
 THEMES = ("auto", "day", "night")
+# The header on phones: "normal" (90 px) or "tall" (118 px, the scene under the title)
+CONF_PHONE_HEADER = "phone_header"
+PHONE_HEADERS = ("normal", "tall")
 DEFAULTS = {
     CONF_ADMIN_ONLY: False,
     CONF_ILLUSTRATION_THEME: "auto",
+    CONF_PHONE_HEADER: "normal",
 }

@@ -29,7 +29,7 @@ Home Assistant integration that adds a **Family** panel to the sidebar: the chil
 - **Meals**: tonight's dinner in big with its time and servings (Mealie), the week as plates — tap a day to plan or change it in Mealie: a recipe searched, a note, a random recipe or nothing; a planned meal is changed in place, never doubled (with an older Mealie integration without its update and delete actions, only free days can be planned) —, and the shopping list by aisle, to tick off or add to
 - **Chores**: a filter per person, the overdue chores first, each chore with its person's avatar and its points (`Make bed +5`), ticked off from the panel, and each child's points (their points sensor, else the points of the chores they did)
 - **Screens**, per child (Family Link): status, time used against the limit and time left, the running bonus, the week as bars, the top apps with their rule, each device with its place and battery (**Locate**), bedtime and school time windows with the next restriction, **school mode**, **+15 min / +30 min / +1 h**, **Revoke bonus**, **Lock / Unlock** (asked first in the panel) and **Ring**
-- **Settings**: the sources the panel found, the header picture (follows the theme, always day, always night) and **Administrators only**
+- **Settings**: the sources the panel found, the header picture (follows the theme, always day, always night), the header on phones (normal, or tall with the scene under the title) and **Administrators only**
 - Children are merged by first name across the school integrations and Family Link: one card per child
 - Clean empty states when a source is missing, light and dark themes, phones and desktops, 22 languages
 - No account of its own: the panel reads the entities of the other integrations and calls their services, with the permissions they have
@@ -113,7 +113,7 @@ The sources are found by integration: the children from the school integrations 
 | Waste collections | `sensor`, `calendar` | Waste Collection Schedule |
 | Countdowns | `sensor`, `calendar`, `input_datetime` | None |
 
-The panel's own settings (header picture, administrators only) are in its **Settings** tab, for administrators.
+The panel's own settings (header picture, header on phones, administrators only) are in its **Settings** tab, for administrators.
 
 ## Panel
 
@@ -127,6 +127,8 @@ The **Family** entry of the sidebar, at `/family`. Every user sees it, unless **
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-meals.png" alt="Meals tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-meals-dark.png" alt="Meals tab dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-chores.png" alt="Chores tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-chores-dark.png" alt="Chores tab dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-screens.png" alt="Screens tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-screens-dark.png" alt="Screens tab dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/phone.png" alt="On a phone" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/phone-dark.png" alt="On a phone, dark" width="260"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/phone-tall.png" alt="On a phone, tall header" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/phone-tall-dark.png" alt="On a phone, tall header, dark" width="260"> |
 
 The top bar while school is closed:
 
