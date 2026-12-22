@@ -39,12 +39,15 @@ export const FP_PHONE_CSS = `
     border-left-width:var(--ph-l,0px); border-right-width:var(--ph-r,0px); }
   .pf-fold { padding-top:var(--ph-t,0px); }
   .banner { height:calc(90px + var(--ph-t,0px)); }
-  .hills { inset:auto 0 0; height:90px; }
-  .fp-scene { right:calc(64px + var(--ph-r,0px)); }
   .htext { top:var(--ph-t,0px); left:calc(12px + var(--ph-l,0px)); }
   .hbtns { top:var(--ph-t,0px); right:calc(12px + var(--ph-r,0px)); }
-  @container fp-bar (max-width: 720px) { .htext { right:calc(60px + var(--ph-r,0px)); } }
   :host([ph-tall]) .banner { height:calc(118px + var(--ph-t,0px)); }
-  :host([ph-tall]) .htext, :host([ph-tall]) .hbtns { bottom:48px; }
-  :host([ph-tall]) .fp-scene { display:block; height:58px; width:339px; right:calc(8px + var(--ph-r,0px)); }
+  :host([ph-tall]) .banner .htext { bottom:60px; right:calc(56px + var(--ph-r,0px)); }
+  :host([ph-tall]) .hbtns { bottom:60px; }
+  /* The whole scene under the title and the button. */
+  :host([ph-tall]) .hd-win { display:block; right:calc(8px + var(--ph-r,0px)); left:calc(8px + var(--ph-l,0px)); width:auto; height:54px; overflow:visible; -webkit-mask-image:none; mask-image:none; }
+  :host([ph-tall]) .hd-scene { left:0; width:100%; height:100%; }
+  :host([ph-tall]) .banner .trow { flex-direction:row; align-items:center; gap:8px; }
+  :host([ph-tall]) .banner .tt .s { display:block; }
+  :host([ph-tall]) .banner .tt .s.closed { display:flex; }
 `;

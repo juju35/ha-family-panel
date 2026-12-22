@@ -22,10 +22,10 @@ import {
   fpWeekday,
 } from "./core.js";
 import { fpChild, fpCountdowns, fpEvent, fpMealWeek, fpProgress, fpSchoolTomorrow, fpWaste } from "./model.js";
-import { fpLibrarySvg } from "./library.js";
 import { fpFold } from "./fold.js";
+import { HD_STYLE, hdHeader } from "./header.js";
 import { FP_PHONE_CSS, fpPhoneWatch } from "./phone.js";
-import { FP_BINS_SVG, FP_FAMILY_LINK_SVG, fpDevice, fpSceneSvg } from "./scene.js";
+import { FP_FAMILY_LINK_SVG, fpDevice } from "./scene.js";
 
 // Contrast (ha-* charter: soft-shadowed cards): the cards stand out from the page and their rows from the cards, in a
 // light theme (deeper soft shadow, rows tinted from the text colour) as in a dark one (cards raised a step with a thin
@@ -55,7 +55,6 @@ function haPanelContrast(el, hass) {
 }
 
 const ICONS = {
-  family: "M8 7a3 3 0 1 0 0-.01M17 9a2.5 2.5 0 1 0 0-.01M2 20a6 6 0 0 1 12 0M14 20a4 4 0 0 1 8 0",
   refresh: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7",
   plus: "M12 5v14M5 12h14",
   left: "m15 6-6 6 6 6",
@@ -115,11 +114,9 @@ export class FamilyPanel extends HTMLElement {
             --fp-good:#1e8e5a; --fp-warn:#c77700; --fp-bad:#d93838; --fp-info:#2f6fde; --fp-teal:#0e9aa7;
             font-family:var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif); }
     * { box-sizing:border-box; }
-    /* Top bar: the cards' illustrated header across the page, a ground strip at its foot */
-    .banner { --fp-sky:#ede6fb; --fp-hill:#dccff6; --fp-hill2:#cdbdf1; --fp-ground:#b9a3ee; position:relative; height:90px; overflow:hidden; background:var(--fp-sky); container:fp-bar / inline-size; }
-    .banner.night { --fp-sky:#1b1734; --fp-hill:#26204a; --fp-hill2:#2e2757; --fp-ground:#3a3168; color:#fff; }
-    .hills { position:absolute; inset:0; width:100%; height:100%; display:block; }
-    .fp-scene { position:absolute; right:64px; bottom:0; height:90px; width:526px; }
+    /* Top bar: the picture of the tab across the page (header.js), under its name, its pill and the refresh button */
+    .banner { position:relative; height:90px; overflow:hidden; container:fp-bar / inline-size; }
+    .banner.night { color:#fff; }
     .htext { position:absolute; left:12px; top:0; bottom:10px; right:200px; display:flex; align-items:center; gap:12px; min-width:0; }
     .htext ha-menu-button { flex:none; color:inherit; }
     .hicon { flex:none; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; color:var(--fp-accent);
@@ -148,8 +145,6 @@ export class FamilyPanel extends HTMLElement {
     @keyframes fp-spin { to { transform:rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .hbtn.spin .i { animation:none; } }
     @container fp-bar (max-width: 960px) { .s.closed > .when { display:none; } }
-    @container fp-bar (max-width: 720px) { .fp-scene { display:none; } .htext { right:60px; } }
-    @container fp-bar (max-width: 420px) { .tt .s:not(.closed) { display:none; } .pill { font-size:0; gap:0; padding:0; width:16px; height:16px; justify-content:center; } }
     /* Text tabs under the top bar, the active one underlined (ha-* panels); icon pills once the bar folds (fold.js) */
     .tabs { display:flex; gap:4px; padding:0 12px; overflow-x:auto; scrollbar-width:none; background:var(--primary-background-color);
             border-bottom:1px solid var(--fp-line); position:sticky; top:0; z-index:2; }
@@ -361,7 +356,7 @@ export class FamilyPanel extends HTMLElement {
       this._inv = await this._hass.callWS({ type: "family_panel/inventory" });
     } catch (_e) {
       this._inv = null;
-      this.shadowRoot.innerHTML = `<style>${FamilyPanel.STYLE}${FP_PHONE_CSS}</style><main><div class="card note">${fpEsc(fpT("failed"))}</div></main>`;
+      this.shadowRoot.innerHTML = `<style>${FamilyPanel.STYLE}${HD_STYLE}${FP_PHONE_CSS}</style><main><div class="card note">${fpEsc(fpT("failed"))}</div></main>`;
       return;
     }
     this._render();
@@ -479,18 +474,19 @@ export class FamilyPanel extends HTMLElement {
     const subtitle = closure
       ? `<span class="s closed" title="${fpEsc(`${date} · ${closure.full}${next}`)}"><span class="when">${fpEsc(date)} ·</span><span> ${fpEsc(closure.text + next)}</span></span>`
       : `<span class="s">${fpEsc(date + next)}</span>`;
-    this.shadowRoot.innerHTML = `<style>${FamilyPanel.STYLE}${FP_PHONE_CSS}</style>
-      <div class="banner${night ? " night" : ""}">
-        <svg class="hills" viewBox="0 0 1216 90" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 66 Q180 46 380 62 T780 56 T1216 52 V90 H0Z" fill="var(--fp-hill)"/><path d="M0 76 Q260 64 520 74 T1216 70 V90 H0Z" fill="var(--fp-hill2)"/>
-          <rect y="80" width="1216" height="10" fill="var(--fp-ground)"/></svg>
-        ${tabs.includes("library") ? fpLibrarySvg(night) : ""}${fpSceneSvg(night, closure?.scene)}
+    // Today keeps the panel's name, what is to handle and the date; the other tabs say their own
+    const own = this._tab !== "today";
+    const head = hdHeader(this, this._tab, night, { kids, tomorrow, now, closure });
+    const [tone, status] = own ? head.pill : attention ? ["warn", fpT("to_handle", { n: attention })] : ["ok", fpT("all_good")];
+    const line = own ? `<span class="s" title="${fpEsc(head.line)}">${fpEsc(head.line)}</span>` : subtitle;
+    this.shadowRoot.innerHTML = `<style>${FamilyPanel.STYLE}${HD_STYLE}${FP_PHONE_CSS}</style>
+      <div class="banner at-${this._tab}${night ? " night" : ""}" style="${head.style}">${head.picture}
         <div class="htext">
           <ha-menu-button></ha-menu-button>
-          <span class="hicon">${fpIcon("family", 22)}</span>
-          <div class="tt"><div class="trow"><span class="n">${fpEsc(fpT("title"))}</span>
-            <span class="pill${attention ? "" : " ok"}" title="${fpEsc(attention ? fpT("to_handle", { n: attention }) : fpT("all_good"))}">${fpEsc(attention ? fpT("to_handle", { n: attention }) : fpT("all_good"))}</span></div>
-            ${subtitle}</div>
+          <span class="hicon">${head.icon}</span>
+          <div class="tt"><div class="trow"><span class="n">${fpEsc(fpT(own ? `tab_${this._tab}` : "title"))}</span>
+            <span class="pill ${tone}" title="${fpEsc(status)}"><span>${fpEsc(status)}</span></span></div>
+            ${line}</div>
         </div>
         <div class="hbtns"><button class="hbtn" data-action="refresh" aria-label="${fpEsc(fpT("refresh"))}" title="${fpEsc(fpT("refresh"))}">${fpIcon("refresh", 17)}</button></div>
       </div>
@@ -514,7 +510,7 @@ export class FamilyPanel extends HTMLElement {
       icon: ".hicon",
       status: ".tt .pill",
       acts: ".hbtns > .hbtn",
-      statusColor: () => (attention ? "var(--fp-warn)" : "var(--fp-good)"),
+      statusColor: () => `var(--fp-${{ ok: "good", warn: "warn", bad: "bad" }[tone] || "muted"})`,
       accent: "var(--fp-accent)",
       menu: () => ({ hass: this._hass, narrow: this._narrow }),
       folded,

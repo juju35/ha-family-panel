@@ -31,7 +31,7 @@ const THEMES = {
 };
 
 // Every capture (panel-library.png, panel-library-dark.png, panel-library-todo.png, panel-library-todo-dark.png…), light and dark: each tab the README shows, at a desktop width
-export const shots = ["panel-today", "panel-school", "panel-library", "panel-agenda", "panel-meals", "panel-chores", "panel-screens"].flatMap((file) => [
+export const shots = ["panel-today", "panel-school", "panel-library", "panel-agenda", "panel-meals", "panel-chores", "panel-screens", "panel-settings"].flatMap((file) => [
   { file, tab: file.slice(6), theme: "light", width: 1280 },
   { file: `${file}-dark`, tab: file.slice(6), theme: "dark", width: 1280 },
 ]).concat(

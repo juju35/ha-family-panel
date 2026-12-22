@@ -6,12 +6,12 @@
  * Skolengo), calendars, meal plans (Mealie…), shopping lists and chores (to-do lists), screen time (Family Link),
  * waste collections and the saint of the day. It reads their states in the browser and acts through their services;
  * the integration's own command (family_panel/inventory) only says which entity is which.
- * The cards' illustrated header as its top bar (a house, the family, the garden), pill tabs under it:
+ * An illustrated header as its top bar, one picture per tab (header.js), pill tabs under it:
  * Today, School, Agenda, Meals, Chores, Screens, Settings.
  * English is built in; the other languages are loaded on demand from /family_panel/i18n/<lang>.json.
  */
 
-export const FAMILY_PANEL_VERSION = "2.4.0";
+export const FAMILY_PANEL_VERSION = "2.5.0";
 export const FP_TABS = ["today", "school", "library", "agenda", "meals", "chores", "screens", "settings"];
 export const FP_ACCENT = "#7c4ddb";
 // One colour per calendar, in order, for the agenda and the timeline
