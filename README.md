@@ -36,7 +36,9 @@ Home Assistant integration that adds a **Family** panel to the sidebar: the chil
 
 ## School closures in France
 
-The banner reads `calendar.vacances_scolaires` and `calendar.france` independently. An available calendar with no event takes precedence over open data. Use dedicated all-day calendars for closures only. School bridges are read from the school calendar.
+While school is closed, the top bar names the break, public holiday or bridge day beside the date, and its garden follows the season: a suitcase with a fir tree, a snowman, a tree in blossom, a parasol or autumn leaves, bunting on a public holiday.
+
+It reads `calendar.vacances_scolaires` and `calendar.france` independently. An available calendar with no event takes precedence over open data. Use dedicated all-day calendars for closures only. School bridges are read from the school calendar.
 Family Panel checks both calendars for tomorrow before trusting a timetable or workday estimate.
 
 Override the entity IDs with `school_calendar` and `holiday_calendar`. For panels, set the corresponding HA text helpers `input_text.school_calendar` and `input_text.holiday_calendar`. Card configuration takes precedence over helpers.
@@ -125,6 +127,17 @@ The **Family** entry of the sidebar, at `/family`. Every user sees it, unless **
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-meals.png" alt="Meals tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-meals-dark.png" alt="Meals tab dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-chores.png" alt="Chores tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-chores-dark.png" alt="Chores tab dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-screens.png" alt="Screens tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-screens-dark.png" alt="Screens tab dark" width="400"> |
+
+The top bar while school is closed:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/header-autumn.png" alt="Autumn break" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/header-autumn-dark.png" alt="Autumn break dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/header-christmas.png" alt="Christmas break" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/header-christmas-dark.png" alt="Christmas break dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/header-winter.png" alt="Winter break" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/header-winter-dark.png" alt="Winter break dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/header-spring.png" alt="Spring break" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/header-spring-dark.png" alt="Spring break dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/header-summer.png" alt="Summer break" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/header-summer-dark.png" alt="Summer break dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/header-public-holiday.png" alt="Public holiday" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/header-public-holiday-dark.png" alt="Public holiday dark" width="400"> |
 
 ## How it works
 

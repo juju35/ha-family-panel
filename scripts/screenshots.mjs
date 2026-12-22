@@ -34,7 +34,19 @@ const THEMES = {
 export const shots = ["panel-today", "panel-school", "panel-agenda", "panel-meals", "panel-chores", "panel-screens"].flatMap((file) => [
   { file, tab: file.slice(6), theme: "light", width: 1280 },
   { file: `${file}-dark`, tab: file.slice(6), theme: "dark", width: 1280 },
-]);
+]).concat(
+  // The top bar alone during each school closure
+  Object.entries({ "header-autumn": "Autumn holidays", "header-christmas": "Christmas holidays", "header-winter": "Winter holidays", "header-spring": "Spring holidays", "header-summer": "Summer holidays", "header-public-holiday": "Armistice Day" }).flatMap(([name, closure]) =>
+    ["light", "dark"].map((theme) => ({ file: `${name}${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 1280, height: 90, closure, public: name === "header-public-holiday" })),
+  ),
+);
+
+// The two calendars the top bar reads, both known so that no capture asks open data
+const closureStates = (s) =>
+  Object.fromEntries(["calendar.vacances_scolaires", "calendar.france"].map((id) => {
+    const on = !!s.closure && (id === "calendar.france") === s.public;
+    return [id, { entity_id: id, state: on ? "on" : "off", attributes: on ? { message: s.closure, end_time: "2099-01-01 00:00:00" } : {} }];
+  }));
 
 const pageHtml = (theme, width) => `<!doctype html><html><head><meta charset="utf-8">
 <style>
@@ -82,7 +94,7 @@ async function open(s) {
         callApi: async (_m, path) => {
           const [, id, query] = /^calendars\/([^?]+)\?(.*)$/.exec(path);
           const q = new URLSearchParams(query);
-          return events[id].filter((e) => (e.start.dateTime || e.start.date) < q.get("end") && (e.end.dateTime || e.end.date) > q.get("start").slice(0, 10));
+          return (events[id] || []).filter((e) => (e.start.dateTime || e.start.date) < q.get("end") && (e.end.dateTime || e.end.date) > q.get("start").slice(0, 10));
         },
         callService: async () => {},
       };
@@ -95,7 +107,7 @@ async function open(s) {
       el.hass = hass;
       document.getElementById("root").appendChild(el);
     },
-    { s, states, inventory, todos, mealplan, services, events: Object.fromEntries([...new Set(inventory.calendars.concat(inventory.meals))].map((id) => [id, eventsBetween(id, "0000", "9999")])) },
+    { s, states: { ...states, ...closureStates(s) }, inventory, todos, mealplan, services, events: Object.fromEntries([...new Set(inventory.calendars.concat(inventory.meals))].map((id) => [id, eventsBetween(id, "0000", "9999")])) },
   );
   await page.waitForTimeout(800);
   return page;
@@ -104,7 +116,7 @@ async function open(s) {
 for (const s of shots) {
   const page = await open(s);
   const box = await page.locator("#root").boundingBox();
-  const png = await page.screenshot({ clip: { x: 0, y: 0, width: s.width, height: Math.ceil(box.height) }, animations: "disabled" });
+  const png = await page.screenshot({ clip: { x: 0, y: 0, width: s.width, height: s.height || Math.ceil(box.height) }, animations: "disabled" });
   // Rewritten only when the pixels change: an identical picture never shows up as a modified file.
   const written = writeIfChanged(`${root}screenshots/${s.file}.png`, png);
   console.log(`screenshots/${s.file}.png${written ? "" : " (unchanged)"}`);

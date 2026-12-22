@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.1 - 2026-12-22
+
+### Fixes
+- School breaks, public holidays and bridge days show in the illustrated top bar, as in the ENT panels: their name beside the date and a picture of the season, instead of a grey band over the tabs' content.
+
 ## 2.2.0 - 2026-12-22
 
 ### Features
