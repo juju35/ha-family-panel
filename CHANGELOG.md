@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0 - 2026-12-22
+
+### Features
+- Redraw the house and garage with solar panels, illuminated windows and a dedicated night palette.
+
 ## 2.1.1 - 2026-12-21
 
 ### Fixes

@@ -7,21 +7,46 @@ import { FP_ACCENT } from "./core.js";
 /** The picture of the top bar, right-aligned (viewBox 690–1216 of the cards' 1216 × 90 banner), day or night. */
 export const fpSceneSvg = (night) => {
   const c = night
-    ? { cloud: "#3b3566", sun: "#f4e7c4", house: "#3f3770", line: "#6f5fb8", win: "#ffcf6b", door: "#6f5fb8", tree: "#2f5a47", tree2: "#3b6b55" }
-    : { cloud: "#ffffff", sun: "#ffd772", house: "#ffffff", line: "#b9a3ee", win: "#ffd772", door: "#b9a3ee", tree: "#a8ddb9", tree2: "#8fd0a6" };
+    ? { cloud: "#3b3566", sun: "#f4e7c4", line: "#6f5fb8", tree: "#508477", tree2: "#75ae91" }
+    : { cloud: "#ffffff", sun: "#ffd772", line: "#b9a3ee", tree: "#a8ddb9", tree2: "#8fd0a6" };
   const sky = night
-    ? `<g fill="#fff"><circle cx="720" cy="14" r="1.2"/><circle cx="790" cy="30" r="1"/><circle cx="905" cy="12" r="1.3"/><circle cx="1000" cy="24" r="1"/><circle cx="1180" cy="16" r="1.2"/></g><circle cx="712" cy="26" r="13" fill="${c.sun}"/><circle cx="719" cy="21" r="11" fill="var(--fp-sky)"/>`
-    : `<g fill="${c.cloud}" opacity=".9"><ellipse cx="760" cy="34" rx="26" ry="7"/><ellipse cx="1150" cy="18" rx="20" ry="6"/></g><circle cx="712" cy="26" r="15" fill="${c.sun}"/><circle cx="712" cy="26" r="22" fill="${c.sun}" opacity=".25"/>`;
+    ? `<g fill="#fff"><circle cx="774" cy="12" r="1"/><circle cx="822" cy="24" r=".8"/><circle cx="942" cy="16" r="1.1"/><circle cx="1067" cy="20" r="1.2"/><circle cx="1132" cy="30" r=".9"/><circle cx="720" cy="14" r="1.2"/><circle cx="790" cy="30" r="1"/><circle cx="905" cy="12" r="1.3"/><circle cx="1000" cy="24" r="1"/><circle cx="1180" cy="16" r="1.2"/></g><circle cx="712" cy="26" r="20" fill="#c6ccff" opacity=".08"/><circle cx="712" cy="26" r="13" fill="${c.sun}"/><circle cx="719" cy="21" r="11" fill="var(--fp-sky)"/>`
+    : `<g fill="${c.cloud}" opacity=".9"><path transform="translate(762 30) scale(0.72)" d="M-34 5Q-28 4 -23 2Q-19 -2 -13 -1Q-9 -6 -4 -5C1 -14 14 -13 18 -5Q24 -6 28 0L41 5Q7 8 -34 5Z"/><path transform="translate(1150 18) scale(0.63)" d="M-34 5Q-28 4 -23 2Q-19 -2 -13 -1Q-9 -6 -4 -5C1 -14 14 -13 18 -5Q24 -6 28 0L41 5Q7 8 -34 5Z"/></g><circle cx="714" cy="26" r="22.36" fill="#ffce40" opacity=".17"/><circle cx="714" cy="26" r="13" fill="#ffbe14"/><g transform="translate(714 26) scale(1.3)"><path d="M0 -12v-4M0 12v4M-12 0h-4M12 0h4M-8.5 -8.5l-2.8 -2.8M8.5 -8.5l2.8 -2.8M-8.5 8.5l-2.8 2.8M8.5 8.5l2.8 2.8" fill="none" stroke="#ffb512" stroke-width="2.2" stroke-linecap="round"/><path d="M-7 -3Q-5 -8 1 -8" fill="none" stroke="#fff5bf" stroke-linecap="round" stroke-width="1.5"/></g>`;
   return `<svg class="fp-scene" viewBox="690 0 526 90" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${sky}
-    <g transform="translate(830 0)"><path d="M0 80V44l44-28 44 28v36Z" fill="${c.house}" stroke="${c.line}" stroke-width="2"/>
-      <path d="M-6 46 44 12l50 34" fill="none" stroke="${FP_ACCENT}" stroke-width="3" stroke-linecap="round"/>
-      <rect x="14" y="48" width="14" height="13" rx="2" fill="${c.win}"/><rect x="60" y="48" width="14" height="13" rx="2" fill="${c.win}"/>
-      <rect x="37" y="58" width="14" height="22" rx="2" fill="${c.door}"/><rect x="64" y="20" width="8" height="14" fill="${c.line}"/></g>
-    <g transform="translate(940 0)"><rect x="0" y="52" width="74" height="28" rx="3" fill="${c.house}" stroke="${c.line}" stroke-width="2"/>
-      <path d="M-4 54 37 34l41 20" fill="none" stroke="${c.line}" stroke-width="2.5" stroke-linecap="round"/><rect x="10" y="60" width="54" height="20" rx="2" fill="var(--fp-sky)"/></g>
-    <g fill="${FP_ACCENT}"><circle cx="1040" cy="58" r="5.5"/><path d="M1034 80v-12a6 6 0 0 1 12 0v12Z"/><circle cx="1058" cy="64" r="4"/>
-      <path d="M1053.5 80v-8a4.5 4.5 0 0 1 9 0v8Z" opacity=".75"/><circle cx="1072" cy="66" r="3.5" fill="#0e9aa7"/><path d="M1068 80v-7a4 4 0 0 1 8 0v7Z" fill="#0e9aa7"/></g>
-    <path d="M1100 80V58" stroke="${c.line}" stroke-width="3"/><circle cx="1100" cy="50" r="12" fill="${c.tree}"/><circle cx="1108" cy="56" r="8" fill="${c.tree2}"/>
+    <defs>
+      ${Object.entries({
+        facade: night ? ["#64749b", "#374966"] : ["#234364", "#456784"],
+        tiles: night ? ["#c27067", "#793952"] : ["#ff741c", "#e63807"], teal: night ? ["#23536c", "#398d93"] : ["#01898d", "#04d8b0"], lit: ["#ffc32c", "#fff290"],
+      }).map(([id, [top, bottom]]) => `<linearGradient id="fp-home-${id}" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>`).join("")}
+      <radialGradient id="fp-home-halo"><stop stop-color="#ffce39" stop-opacity="${night ? 0.55 : 0.85}"/><stop offset="1" stop-color="#ffb31c" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g transform="translate(825 3)">
+      <path fill="url(#fp-home-facade)" d="M1 77V37L24 17L46 36H98V77Z"/><path fill="#091e3c" opacity=".27" d="M44 37H98V77H44Z"/><path d="M1 38L24 19 46 38H98" fill="none" stroke="#041938" stroke-width="4" opacity=".45"/>
+      <path d="M-2 37L24 15H75L102 37V39H46L24 19 -2 39Z" fill="#aa2d0b"/><path d="M-2 37L24 15H75L102 37H46L24 18Z" fill="url(#fp-home-tiles)" stroke="${night ? "#ffc190" : "#ff9d39"}" stroke-width=".6"/>
+      <path fill="#a0a5ae" d="M28 4H39V19H34L28 14Z"/><path fill="#727982" d="M28 5H34V19L28 14Z"/><rect x="26" y="2" width="15" height="4" rx="1" fill="#c1c3c6"/>
+      <g transform="translate(39 19) skewX(48)">${[0, 23].map((j) => `<g transform="translate(${j} 0)"><rect y="1" width="19" height="12" fill="#692c23"/><path d="M0 0H19V12H0Z M9.5 0V12 M0 6H19" stroke="#acdafa" stroke-width=".7" fill="#10479d"/></g>`).join('')}</g>
+      <circle cx="23" cy="30" r="3.3" fill="#0c223d" stroke="#54718a" stroke-width=".6"/>
+      ${[11, 72].map((left) => `<g transform="translate(${left} 45)">
+        <ellipse cx="11" cy="7" rx="${night ? 18 : 23}" ry="${night ? 15 : 21}" fill="url(#fp-home-halo)"/>
+        <path d="M0 0H22V15H0Z M11 0V15 M0 7.5H22" fill="url(#fp-home-lit)" stroke="#875119" stroke-width="1.3"/>
+        <path d="M2 12L9 4M13 11L20 3" stroke="#fff" opacity=".65"/></g>`).join("")}
+      <rect x="51" y="45" width="14" height="30" stroke="#0e3046" stroke-width="1.5" fill="url(#fp-home-teal)"/><path fill="#ffe957" d="M55 50H61V56H55Z"/><circle cx="54" cy="63" r="1" fill="#eac370"/><rect x="48" y="75" width="20" height="2" rx="1" fill="#c6ced1"/>
+    </g>
+    <g transform="translate(940 0)">
+      <path d="M0 80V50L20 33H54L74 50V80Z" fill="url(#fp-home-facade)"/>
+      <path d="M0 52H74" stroke="#041938" stroke-width="5" opacity=".45"/>
+      <path d="M-4 50L17 32H57L78 50V53H-4Z" fill="#aa2d0b"/>
+      <path d="M-4 50L17 32H57L78 50Z" fill="url(#fp-home-tiles)" stroke="${night ? "#ffc190" : "#ff9d39"}" stroke-width=".6"/>
+      <rect x="9" y="56" width="56" height="24" rx="1" fill="url(#fp-home-teal)" stroke="#0e3046" stroke-width="1.5"/>
+      <path d="M10 64H64M10 69H64M10 74H64" stroke="#0e3046" opacity=".55"/>
+      ${[13, 26, 39, 52].map((x) => `<rect x="${x}" y="58" width="9" height="4" rx="1" fill="${night ? "#3f3770" : "url(#fp-home-lit)"}" stroke="#16505a"/>`).join("")}
+      <path d="M34 76h6" stroke="#17334b" stroke-width="1.5" stroke-linecap="round"/>
+      ${night ? `<path d="M28 52H46L54 80H20Z" fill="#ffdd93" opacity=".14"/><rect x="32" y="52" width="10" height="2" rx="1" fill="#ffe5a0"/>` : ""}
+      <path d="M7 80H67" stroke="#aab8ca" stroke-width="2"/>
+    </g>
+    <g fill="${night ? "#c2aaff" : FP_ACCENT}"><circle cx="1040" cy="58" r="5.5"/><path d="M1034 80v-12a6 6 0 0 1 12 0v12Z"/><circle cx="1058" cy="64" r="4"/>
+      <path d="M1053.5 80v-8a4.5 4.5 0 0 1 9 0v8Z" opacity=".75"/><circle cx="1072" cy="66" r="3.5" fill="${night ? "#54daca" : "#0e9aa7"}"/><path d="M1068 80v-7a4 4 0 0 1 8 0v7Z" fill="${night ? "#54daca" : "#0e9aa7"}"/></g>
+    <circle cx="1100" cy="50" r="12" fill="${c.tree}"/><circle cx="1108" cy="56" r="8" fill="${c.tree2}"/><path d="M1100 80V48m0 9 -6 -6m6 11 8 -7" fill="none" stroke="${night ? "#b89484" : "#806047"}" stroke-width="2.5" stroke-linecap="round"/><path d="M1084 80q1 -9 8 -6 6 -10 14 0 10 -5 12 6Z" fill="${c.tree2}"/><path d="M955 66h44m-44 6h44" stroke="${c.line}" opacity=".65"/>
     ${fpDevice(FP_BINS_SVG, "hdr", { x: 748, y: 28, w: 56, h: 52 })}
   </svg>`;
 };
