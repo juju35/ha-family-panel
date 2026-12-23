@@ -12,12 +12,15 @@ Every user may open the panel unless the "administrators only" setting is on.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 import voluptuous as vol
+from homeassistant.auth.permissions.const import POLICY_READ
 from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.core import Event, HomeAssistant, callback, valid_entity_id
+from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
@@ -94,10 +97,46 @@ def async_register_commands(hass: HomeAssistant) -> None:
     hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, _drop)
 
 
+# What names a child or a source, never an entity
+NAMES = ("id", "name", "source", "child_id")
+
+
+def visible(value: Any, may_read: Callable[[str], bool]) -> Any:
+    """The inventory without the entities a user may not read (None in their place, left out of the lists)."""
+    if isinstance(value, str):
+        return value if not valid_entity_id(value) or may_read(value) else None
+    if isinstance(value, list):
+        return [kept for item in value if (kept := visible(item, may_read)) is not None]
+    if isinstance(value, dict):
+        return {
+            key: item if key in NAMES else visible(item, may_read)
+            for key, item in value.items()
+            if not valid_entity_id(key) or may_read(key)
+        }
+    return value
+
+
+def _seen_by(connection: websocket_api.ActiveConnection, inventory: dict[str, Any]) -> dict[str, Any]:
+    permissions = connection.user.permissions
+    if permissions.access_all_entities(POLICY_READ):
+        return inventory
+    out = visible(inventory, lambda entity_id: permissions.check_entity(entity_id, POLICY_READ))
+    for child in out["children"]:
+        for part in ("school", "family_link"):
+            if child[part]:
+                child[part]["entities"] = {role: e for role, e in child[part]["entities"].items() if e}
+                child[part] = child[part] if child[part]["entities"] else None
+    out["children"] = [child for child in out["children"] if child["school"] or child["family_link"]]
+    return out
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/inventory"})
 @callback
 def _ws_inventory(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
-    connection.send_result(msg["id"], {**cached_inventory(hass), "settings": settings(_entry(hass))})
+    current = settings(_entry(hass))
+    if current[CONF_ADMIN_ONLY] and not connection.user.is_admin:
+        raise Unauthorized
+    connection.send_result(msg["id"], {**_seen_by(connection, cached_inventory(hass)), "settings": current})
 
 
 @websocket_api.websocket_command(

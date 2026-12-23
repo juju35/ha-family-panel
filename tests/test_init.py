@@ -6,6 +6,7 @@ from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.family_panel.const import DEFAULTS, DOMAIN, PANEL_ICON, PANEL_PATH
+from custom_components.family_panel.panel import visible
 
 
 async def _setup(hass: HomeAssistant, options=None) -> MockConfigEntry:
@@ -77,3 +78,30 @@ async def test_inventory_command(hass: HomeAssistant, hass_ws_client):
     assert res["result"]["children"] == []
     assert res["result"]["persons"] == ["person.parent"]
     assert res["result"]["settings"] == DEFAULTS
+
+
+async def test_inventory_follows_the_users_rights(hass: HomeAssistant, hass_ws_client, hass_admin_user):
+    entry = await _setup(hass)
+    hass.states.async_set("person.parent", "home")
+    hass.states.async_set("person.other", "home")
+    client = await hass_ws_client(hass)
+    hass_admin_user.groups = []
+    hass_admin_user.mock_policy({"entities": {"entity_ids": {"person.parent": True}}})
+    await client.send_json_auto_id({"type": f"{DOMAIN}/inventory"})
+    assert (await client.receive_json())["result"]["persons"] == ["person.parent"]
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "admin_only": True})
+    await client.send_json_auto_id({"type": f"{DOMAIN}/inventory"})
+    assert (await client.receive_json())["error"]["code"] == "unauthorized"
+
+
+def test_visible_keeps_the_names():
+    child = {
+        "id": "a.b",
+        "name": "a.b",
+        "school": {"source": "pronote", "entities": {"grades": "sensor.a", "homework": "sensor.b"}},
+        "points": "sensor.b",
+    }
+    seen = visible({"children": [child], "library_entries": {"sensor.a": "1", "sensor.b": "2"}}, "sensor.a".__eq__)
+    assert seen["children"][0]["name"] == "a.b" and seen["children"][0]["points"] is None
+    assert seen["children"][0]["school"]["entities"] == {"grades": "sensor.a", "homework": None}
+    assert seen["library_entries"] == {"sensor.a": "1"}
