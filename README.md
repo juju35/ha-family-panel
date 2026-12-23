@@ -165,7 +165,7 @@ pip install -r requirements_test.txt && pytest
 
 ### Releasing
 
-A release follows every `feat` or `fix` merge on `main` whose version has no tag yet; the workflow builds `family_panel.zip` with the assembled panel.
+A release is started by hand only (`gh workflow run release.yml`) and publishes the version of `main` when it has no tag yet; the workflow builds `family_panel.zip` with the assembled panel.
 
 ## Translations
 
