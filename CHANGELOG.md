@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.5.1 - 2026-12-24
 
 ### Fixes
 - The panel's data follow its settings and the user's rights: refused to the other users with **Administrators only**, and without the entities a user may not read.
