@@ -101,6 +101,10 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
     },
     { inventory, outings, services, states, votes },
   );
+  // The same on a wide page, where the panel lays things out in columns
+  await page.setViewportSize({ width: 1000, height: 700 });
+  const wide = await page.evaluate(() => Math.round(document.querySelector("family-panel").shadowRoot.querySelector('[data-action="outing-vote"]').getBoundingClientRect().width));
+  assert.ok(wide > 60 && wide < 150, `${wide} px`);
   for (const step of out.out) {
     assert.ok(step.redrawn && step.before > 0, `${step.name}: drawn again, on a scrolled page`);
     assert.equal(step.after, step.before, step.name);
