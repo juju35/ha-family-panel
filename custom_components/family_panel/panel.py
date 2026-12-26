@@ -5,7 +5,8 @@ Settings. It shows the Library one only when a library is found.
 It reads the states of the entities of other integrations and acts through their services, so it only needs:
 
 - ``family_panel/inventory``: the children and the sources (which entity is which), with the settings;
-- ``family_panel/update_settings``: the settings of the Settings tab (administrators only).
+- ``family_panel/update_settings``: the settings of the Settings tab (administrators only);
+- ``family_panel/vote/…``: the family's vote (``vote.py``).
 
 Every user may open the panel unless the "administrators only" setting is on.
 """
@@ -39,6 +40,7 @@ from .const import (
     VERSION,
 )
 from .discovery import async_inventory
+from .vote import async_register_vote_commands
 
 
 def settings(entry: ConfigEntry | None) -> dict[str, Any]:
@@ -88,6 +90,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     """The panel's WebSocket commands, and the inventory dropped when the registries change."""
     for command in (_ws_inventory, _ws_update_settings):
         websocket_api.async_register_command(hass, command)
+    async_register_vote_commands(hass, _check_open, lambda hass: cached_inventory(hass)["persons"])
 
     @callback
     def _drop(_: Event) -> None:
@@ -130,12 +133,18 @@ def _seen_by(connection: websocket_api.ActiveConnection, inventory: dict[str, An
     return out
 
 
+@callback
+def _check_open(hass: HomeAssistant, connection: websocket_api.ActiveConnection) -> None:
+    """Refuse the users the panel is closed to ("administrators only")."""
+    if settings(_entry(hass))[CONF_ADMIN_ONLY] and not connection.user.is_admin:
+        raise Unauthorized
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/inventory"})
 @callback
 def _ws_inventory(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    _check_open(hass, connection)
     current = settings(_entry(hass))
-    if current[CONF_ADMIN_ONLY] and not connection.user.is_admin:
-        raise Unauthorized
     connection.send_result(msg["id"], {**_seen_by(connection, cached_inventory(hass)), "settings": current})
 
 

@@ -26,6 +26,7 @@ import { fpFold } from "./fold.js";
 import { HD_STYLE, hdHeader } from "./header.js";
 import { FP_PHONE_CSS, fpPhoneWatch } from "./phone.js";
 import { FP_FAMILY_LINK_SVG, fpDevice } from "./scene.js";
+import { fpVote } from "./vote.js";
 
 // Contrast (ha-* charter: soft-shadowed cards): the cards stand out from the page and their rows from the cards, in a
 // light theme (deeper soft shadow, rows tinted from the text colour) as in a dark one (cards raised a step with a thin
@@ -133,8 +134,10 @@ export class FamilyPanel extends HTMLElement {
             background:#fff; color:#9a5b00; box-shadow:0 1px 4px rgba(31,35,40,.12); white-space:nowrap; }
     .pill::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
     .pill.ok { color:#167048; }
+    .pill.vote { color:#5b32b0; }
     .night .pill { background:rgba(255,255,255,.14); color:#ffc46b; box-shadow:inset 0 0 0 1px rgba(255,255,255,.22); }
     .night .pill.ok { color:#8fe0b4; }
+    .night .pill.vote { color:#d4beff; }
     .hbtns { position:absolute; right:12px; top:0; bottom:10px; display:flex; align-items:center; gap:6px; }
     .hbtn { all:unset; box-sizing:border-box; cursor:pointer; width:38px; height:38px; border-radius:50%; display:grid; place-items:center;
             color:#33506b; background:#fff; box-shadow:0 1px 4px rgba(31,35,40,.14); }
@@ -300,7 +303,9 @@ export class FamilyPanel extends HTMLElement {
     this._sig = "";
     this.shadowRoot.addEventListener("click", (ev) => this._onClick(ev));
     this.shadowRoot.addEventListener("change", (ev) => this._onChange(ev));
-    this.shadowRoot.addEventListener("input", (ev) => ev.target.dataset?.draft && ev.target.dataset.draft !== "list" && this._onChange(ev));
+    this.shadowRoot.addEventListener("input", (ev) => this._voteInput(ev.target) || ev.target.dataset?.draft && ev.target.dataset.draft !== "list" && this._onChange(ev));
+    // What came while a question was being typed is drawn once its field is left (after the click that left it)
+    this.shadowRoot.addEventListener("focusout", () => setTimeout(() => this._late && this._refresh(), 300));
     this.shadowRoot.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" && ev.target.matches?.("input[data-add]")) this._addItem(ev.target);
       if (ev.key === "Enter" && ev.target.matches?.("input[data-mealq]")) this._searchRecipes();
@@ -322,7 +327,7 @@ export class FamilyPanel extends HTMLElement {
     const closure = this._closure;
     this._schoolNotice();
     if (first) this._start();
-    else if (this._inv && (closure !== this._closure || this._signature() !== this._sig)) this._render();
+    else if (this._inv && (closure !== this._closure || this._signature() !== this._sig)) this._refresh();
     const menu = this.shadowRoot.querySelector("ha-menu-button");
     if (menu) menu.hass = hass;
   }
@@ -344,9 +349,11 @@ export class FamilyPanel extends HTMLElement {
 
   connectedCallback() {
     this._timer = setInterval(() => this._fetch(), 5 * 60 * 1000);
+    this._watchVote?.();
   }
   disconnectedCallback() {
     clearInterval(this._timer);
+    this._unwatchVote();
     this._fold?.detach();
   }
 
@@ -360,6 +367,7 @@ export class FamilyPanel extends HTMLElement {
       return;
     }
     this._render();
+    this._watchVote?.();
     await this._fetch();
   }
 
@@ -407,7 +415,7 @@ export class FamilyPanel extends HTMLElement {
     this._events = events;
     this._meals = meals;
     this._todos = todos;
-    this._render();
+    this._refresh();
   }
   _homeworkLists() {
     return (this._inv?.children || []).map((c) => c.school?.entities?.homework_list).filter((id) => id?.startsWith("todo."));
@@ -436,6 +444,11 @@ export class FamilyPanel extends HTMLElement {
   }
 
   // ── Drawing ──
+  /** Draws what came from Home Assistant, but never under someone typing a question (focus, keyboard, position). */
+  _refresh() {
+    this._late = this.shadowRoot.activeElement?.dataset?.vote !== undefined;
+    if (!this._late) this._render();
+  }
   _night() {
     const t = this._inv?.settings?.illustration_theme;
     return t === "night" || (t !== "day" && !!this._hass?.themes?.darkMode);
@@ -477,7 +490,9 @@ export class FamilyPanel extends HTMLElement {
     // Today keeps the panel's name, what is to handle and the date; the other tabs say their own
     const own = this._tab !== "today";
     const head = hdHeader(this, this._tab, night, { kids, tomorrow, now, closure });
-    const [tone, status] = own ? head.pill : attention ? ["warn", fpT("to_handle", { n: attention })] : ["ok", fpT("all_good")];
+    // A question waiting for this user comes first: it has an end
+    const vote = !own && this._voteData && fpVote(this._voteData, now)?.waits;
+    const [tone, status] = own ? head.pill : vote ? ["vote", fpT("vote_running")] : attention ? ["warn", fpT("to_handle", { n: attention })] : ["ok", fpT("all_good")];
     const line = own ? `<span class="s" title="${fpEsc(head.line)}">${fpEsc(head.line)}</span>` : subtitle;
     this.shadowRoot.innerHTML = `<style>${FamilyPanel.STYLE}${HD_STYLE}${FP_PHONE_CSS}</style>
       <div class="banner at-${this._tab}${night ? " night" : ""}" style="${head.style}">${head.picture}
@@ -510,13 +525,13 @@ export class FamilyPanel extends HTMLElement {
       icon: ".hicon",
       status: ".tt .pill",
       acts: ".hbtns > .hbtn",
-      statusColor: () => `var(--fp-${{ ok: "good", warn: "warn", bad: "bad" }[tone] || "muted"})`,
+      statusColor: () => `var(--fp-${{ ok: "good", warn: "warn", bad: "bad", vote: "accent" }[tone] || "muted"})`,
       accent: "var(--fp-accent)",
       menu: () => ({ hass: this._hass, narrow: this._narrow }),
       folded,
     });
     if (scroll && this.shadowRoot.host.parentElement) this.shadowRoot.host.parentElement.scrollTop = scroll;
-    if (this._ask) this.shadowRoot.querySelector('.ask [data-action="ask-ok"]')?.focus?.();
+    if (this._ask) this.shadowRoot.querySelector('.ask [data-action="ask-ok"]')?.focus?.({ preventScroll: true });
   }
 
   _timeline(now) {

@@ -1,0 +1,93 @@
+// The page does not move when the panel is drawn again (needs `npm run build`; skipped without Chromium): scrolled down
+// on Today, it stays there when a vote comes in or a state changes, and a question being typed keeps its field. Without
+// the browser's scroll anchoring, which hides a jump in Chromium.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { after, test } from "node:test";
+import { inventory, NOW, services, states, votes } from "../scripts/mock-states.mjs";
+
+let browser = null;
+try {
+  const { chromium } = await import("playwright");
+  browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+} catch {}
+after(() => browser?.close());
+
+test("a redraw keeps the scroll position and the field being typed", { skip: !browser && "no Chromium" }, async () => {
+  const page = await browser.newPage({ viewport: { width: 420, height: 500 } });
+  await page.clock.setFixedTime(NOW);
+  const js = readFileSync(new URL("../custom_components/family_panel/frontend/family-panel.js", import.meta.url), "utf8");
+  await page.route("http://ha.test/**", (r) =>
+    r.request().url().endsWith(".js") ? r.fulfill({ contentType: "text/javascript", body: js }) : r.fulfill({ contentType: "text/html", body: "<!doctype html><body style='margin:0;overflow-anchor:none'></body>" }),
+  );
+  await page.goto("http://ha.test/");
+  await page.addScriptTag({ url: "/family-panel.js", type: "module" });
+  const out = await page.evaluate(
+    async ({ inventory, services, states, votes }) => {
+      const frames = async (n) => {
+        while (n--) await new Promise(requestAnimationFrame);
+      };
+      let push;
+      const hass = {
+        states,
+        services,
+        locale: { language: "en" },
+        user: {},
+        themes: {},
+        callWS: async (m) => (m.type === "family_panel/inventory" ? inventory : { items: [] }),
+        callApi: async () => [],
+        callService: async () => {},
+        connection: {
+          subscribeMessage: async (cb) => {
+            push = cb;
+            cb(votes.tablet);
+            return () => {};
+          },
+        },
+      };
+      const el = document.createElement("family-panel");
+      el.route = { path: "/today" };
+      document.body.appendChild(el);
+      el.hass = hass;
+      await frames(20);
+      const inside = (s) => el.shadowRoot.querySelector(s);
+      const out = [];
+      const at = async (name, change) => {
+        await frames(3);
+        const before = window.scrollY;
+        const main = inside("main");
+        await change();
+        await frames(4);
+        out.push({ name, redrawn: inside("main") !== main, before, after: window.scrollY });
+      };
+      window.scrollTo(0, 420);
+      // The same heights before and after: another count, another state
+      await at("a vote", () => push({ ...votes.tablet, vote: { ...votes.tablet.vote, counts: [1, 2, 0], votes: { "person.alex": 1, "person.noe": 1, "person.parent_1": 0 } } }));
+      await at("a state", () => (el.hass = { ...hass, states: { ...states, "person.alex": { ...states["person.alex"], last_updated: "2026-11-26T16:01:00Z" } } }));
+      await at("a face", () => inside('[data-person="person.noe"]').click());
+      window.scrollTo(0, 1e6);
+      await at("the end of the page", () => push(votes.tablet));
+      push(votes.none);
+      await frames(4);
+      inside('[data-action="vote-new"]').scrollIntoView({ block: "center" });
+      await frames(4);
+      await at("the form", () => inside('[data-action="vote-new"]').click());
+      const field = inside('[data-vote="question"]');
+      field.value = "Film";
+      field.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+      el.hass = { ...hass, states: { ...states, "person.alex": { ...states["person.alex"], last_updated: "2026-11-26T16:02:00Z" } } };
+      const typing = { focused: el.shadowRoot.activeElement === field, same: inside('[data-vote="question"]') === field };
+      field.blur();
+      await new Promise((r) => setTimeout(r, 400));
+      return { out, typing, kept: inside('[data-vote="question"]').value, redrawn: inside('[data-vote="question"]') !== field };
+    },
+    { inventory, services, states, votes },
+  );
+  for (const step of out.out) {
+    assert.ok(step.redrawn && step.before > 0, `${step.name}: drawn again, on a scrolled page`);
+    assert.equal(step.after, step.before, step.name);
+  }
+  assert.deepEqual(out.typing, { focused: true, same: true });
+  assert.equal(out.kept, "Film");
+  assert.ok(out.redrawn, "what came while typing is drawn once the field is left");
+});

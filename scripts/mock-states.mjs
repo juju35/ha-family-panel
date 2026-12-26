@@ -459,3 +459,39 @@ export const skolengoStates = Object.fromEntries(
     }),
   ].map((s) => [s.entity_id, s]),
 );
+
+// ── The family's vote (vote.py's answers): nothing asked, on one's own phone, on the shared tablet, its result ──
+const voteOf = (extra = {}) => ({
+  id: "v1",
+  question: "Which film tonight?",
+  choices: ["The Fox and the Moon", "Pirates of the Attic", "A Night at the Lighthouse"],
+  end: "2026-11-26T20:00:00",
+  ended: null,
+  by: "person.alex",
+  counts: [2, 1, 0],
+  total: 4,
+  voters: inventory.persons,
+  votes: { "person.alex": 0, "person.noe": 1, "person.parent_1": 0 },
+  can_end: true,
+  ...extra,
+});
+export const votes = {
+  none: { me: "person.alex", shared: false, vote: null },
+  own: { me: "person.alex", shared: false, vote: voteOf() },
+  tablet: { me: null, shared: true, vote: voteOf() },
+  result: { me: "person.alex", shared: false, vote: voteOf({ ended: "2026-11-26T17:35:00" }) },
+};
+/** Home Assistant's connection, as far as the vote needs it: `push` sends another answer to the panel. */
+export const voteConnection = (seen) => {
+  const connection = {
+    subscriptions: 0,
+    push: () => {},
+    subscribeMessage: async (callback) => {
+      connection.subscriptions++;
+      connection.push = callback;
+      callback(seen);
+      return () => connection.subscriptions--;
+    },
+  };
+  return connection;
+};
