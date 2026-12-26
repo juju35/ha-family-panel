@@ -255,5 +255,18 @@
   "vote_choice": "Auswahl {n}",
   "vote_ends": "Ende",
   "vote_send": "Frage stellen",
-  "vote_refused": "Die Frage konnte nicht gestellt werden: Prüfe das Ende oder ob schon eine andere läuft."
+  "vote_refused": "Die Frage konnte nicht gestellt werden: Prüfe das Ende oder ob schon eine andere läuft.",
+  "outings_title": "Ausflüge am Wochenende",
+  "outings_vote": "Abstimmen lassen",
+  "outings_in_vote": "In der Abstimmung",
+  "outings_calendar": "Kalender",
+  "outings_question": "Was machen wir am Wochenende?",
+  "outings_added": "Im Kalender",
+  "outings_add": "Zum Kalender hinzufügen",
+  "outings_more": "{n} weitere",
+  "outings_everyone": "Für alle",
+  "outings_adults": "Erwachsene",
+  "outings_from": "Ab {a} Jahren",
+  "outings_ages": "{a} bis {b} Jahre",
+  "outings_failed": "Home Assistant hat abgelehnt: {msg}"
 }

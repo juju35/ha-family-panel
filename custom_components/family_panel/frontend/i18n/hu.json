@@ -255,5 +255,18 @@
   "vote_choice": "{n}. lehetőség",
   "vote_ends": "Vége",
   "vote_send": "Kérdés feltevése",
-  "vote_refused": "A kérdést nem sikerült feltenni: ellenőrizd a végét, vagy hogy fut-e már másik."
+  "vote_refused": "A kérdést nem sikerült feltenni: ellenőrizd a végét, vagy hogy fut-e már másik.",
+  "outings_title": "Hétvégi programok",
+  "outings_vote": "Szavazásra",
+  "outings_in_vote": "A szavazásban",
+  "outings_calendar": "Naptár",
+  "outings_question": "Mit csináljunk a hétvégén?",
+  "outings_added": "A naptárban",
+  "outings_add": "Hozzáadás a naptárhoz",
+  "outings_more": "még {n}",
+  "outings_everyone": "Mindenkinek",
+  "outings_adults": "Felnőtteknek",
+  "outings_from": "{a} éves kortól",
+  "outings_ages": "{a}–{b} éveseknek",
+  "outings_failed": "A Home Assistant elutasította: {msg}"
 }

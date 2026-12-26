@@ -255,5 +255,18 @@
   "vote_choice": "Wybór {n}",
   "vote_ends": "Koniec",
   "vote_send": "Zadaj pytanie",
-  "vote_refused": "Nie udało się zadać pytania: sprawdź jego koniec lub czy nie trwa już inne."
+  "vote_refused": "Nie udało się zadać pytania: sprawdź jego koniec lub czy nie trwa już inne.",
+  "outings_title": "Wyjścia na weekend",
+  "outings_vote": "Poddaj głosowaniu",
+  "outings_in_vote": "W głosowaniu",
+  "outings_calendar": "Kalendarz",
+  "outings_question": "Co robimy w ten weekend?",
+  "outings_added": "W kalendarzu",
+  "outings_add": "Dodaj do kalendarza",
+  "outings_more": "jeszcze {n}",
+  "outings_everyone": "Dla wszystkich",
+  "outings_adults": "Dorośli",
+  "outings_from": "Od {a} lat",
+  "outings_ages": "Od {a} do {b} lat",
+  "outings_failed": "Home Assistant odmówił: {msg}"
 }

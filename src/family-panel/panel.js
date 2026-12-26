@@ -328,6 +328,7 @@ export class FamilyPanel extends HTMLElement {
     this._schoolNotice();
     if (first) this._start();
     else if (this._inv && (closure !== this._closure || this._signature() !== this._sig)) this._refresh();
+    if (!this._outOff && this.isConnected) this._watchOutings();
     const menu = this.shadowRoot.querySelector("ha-menu-button");
     if (menu) menu.hass = hass;
   }
@@ -350,10 +351,12 @@ export class FamilyPanel extends HTMLElement {
   connectedCallback() {
     this._timer = setInterval(() => this._fetch(), 5 * 60 * 1000);
     this._watchVote?.();
+    this._watchOutings?.();
   }
   disconnectedCallback() {
     clearInterval(this._timer);
     this._unwatchVote();
+    this._unwatchOutings();
     this._fold?.detach();
   }
 
@@ -368,6 +371,7 @@ export class FamilyPanel extends HTMLElement {
     }
     this._render();
     this._watchVote?.();
+    this._watchOutings?.();
     await this._fetch();
   }
 

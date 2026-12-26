@@ -255,5 +255,18 @@
   "vote_choice": "Izbira {n}",
   "vote_ends": "Konec",
   "vote_send": "Postavi vprašanje",
-  "vote_refused": "Vprašanja ni bilo mogoče postaviti: preverite konec ali ali že poteka drugo."
+  "vote_refused": "Vprašanja ni bilo mogoče postaviti: preverite konec ali ali že poteka drugo.",
+  "outings_title": "Izleti za konec tedna",
+  "outings_vote": "Daj na glasovanje",
+  "outings_in_vote": "V glasovanju",
+  "outings_calendar": "Koledar",
+  "outings_question": "Kaj bomo počeli ta konec tedna?",
+  "outings_added": "V koledarju",
+  "outings_add": "Dodaj v koledar",
+  "outings_more": "še {n}",
+  "outings_everyone": "Za vse",
+  "outings_adults": "Odrasli",
+  "outings_from": "Od {a}. leta",
+  "outings_ages": "Od {a} do {b} let",
+  "outings_failed": "Home Assistant je zavrnil: {msg}"
 }

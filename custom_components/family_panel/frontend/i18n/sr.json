@@ -255,5 +255,18 @@
   "vote_choice": "Избор {n}",
   "vote_ends": "Крај",
   "vote_send": "Постави питање",
-  "vote_refused": "Питање није постављено: провери крај или да ли је друго већ у току."
+  "vote_refused": "Питање није постављено: провери крај или да ли је друго већ у току.",
+  "outings_title": "Излети за викенд",
+  "outings_vote": "Стави на гласање",
+  "outings_in_vote": "На гласању",
+  "outings_calendar": "Календар",
+  "outings_question": "Шта радимо овог викенда?",
+  "outings_added": "У календару",
+  "outings_add": "Додај у календар",
+  "outings_more": "још {n}",
+  "outings_everyone": "За све",
+  "outings_adults": "Одрасли",
+  "outings_from": "Од {a} год.",
+  "outings_ages": "Од {a} до {b} год.",
+  "outings_failed": "Home Assistant је одбио: {msg}"
 }

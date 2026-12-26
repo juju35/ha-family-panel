@@ -255,5 +255,18 @@
   "vote_choice": "Варіант {n}",
   "vote_ends": "Кінець",
   "vote_send": "Поставити запитання",
-  "vote_refused": "Не вдалося поставити запитання: перевірте час завершення або чи не триває вже інше."
+  "vote_refused": "Не вдалося поставити запитання: перевірте час завершення або чи не триває вже інше.",
+  "outings_title": "Куди піти на вихідних",
+  "outings_vote": "На голосування",
+  "outings_in_vote": "У голосуванні",
+  "outings_calendar": "Календар",
+  "outings_question": "Що робимо цими вихідними?",
+  "outings_added": "У календарі",
+  "outings_add": "Додати до календаря",
+  "outings_more": "ще {n}",
+  "outings_everyone": "Для всіх",
+  "outings_adults": "Дорослі",
+  "outings_from": "Від {a} років",
+  "outings_ages": "Від {a} до {b} років",
+  "outings_failed": "Home Assistant відмовив: {msg}"
 }

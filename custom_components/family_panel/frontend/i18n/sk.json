@@ -255,5 +255,18 @@
   "vote_choice": "Možnosť {n}",
   "vote_ends": "Koniec",
   "vote_send": "Položiť otázku",
-  "vote_refused": "Otázku sa nepodarilo položiť: skontrolujte jej koniec alebo či už neprebieha iná."
+  "vote_refused": "Otázku sa nepodarilo položiť: skontrolujte jej koniec alebo či už neprebieha iná.",
+  "outings_title": "Víkendové výlety",
+  "outings_vote": "Dať hlasovať",
+  "outings_in_vote": "V hlasovaní",
+  "outings_calendar": "Kalendár",
+  "outings_question": "Čo budeme robiť cez víkend?",
+  "outings_added": "V kalendári",
+  "outings_add": "Pridať do kalendára",
+  "outings_more": "ešte {n}",
+  "outings_everyone": "Pre všetkých",
+  "outings_adults": "Dospelí",
+  "outings_from": "Od {a} rokov",
+  "outings_ages": "Od {a} do {b} rokov",
+  "outings_failed": "Home Assistant to odmietol: {msg}"
 }

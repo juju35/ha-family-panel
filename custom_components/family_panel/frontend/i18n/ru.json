@@ -255,5 +255,18 @@
   "vote_choice": "Вариант {n}",
   "vote_ends": "Конец",
   "vote_send": "Задать вопрос",
-  "vote_refused": "Не удалось задать вопрос: проверьте время окончания или не идёт ли уже другой."
+  "vote_refused": "Не удалось задать вопрос: проверьте время окончания или не идёт ли уже другой.",
+  "outings_title": "Куда сходить в выходные",
+  "outings_vote": "На голосование",
+  "outings_in_vote": "В голосовании",
+  "outings_calendar": "Календарь",
+  "outings_question": "Что делаем в эти выходные?",
+  "outings_added": "В календаре",
+  "outings_add": "Добавить в календарь",
+  "outings_more": "ещё {n}",
+  "outings_everyone": "Для всех",
+  "outings_adults": "Взрослые",
+  "outings_from": "От {a} лет",
+  "outings_ages": "От {a} до {b} лет",
+  "outings_failed": "Home Assistant отказал: {msg}"
 }

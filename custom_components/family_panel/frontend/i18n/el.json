@@ -255,5 +255,18 @@
   "vote_choice": "Επιλογή {n}",
   "vote_ends": "Λήξη",
   "vote_send": "Κάνε την ερώτηση",
-  "vote_refused": "Η ερώτηση δεν τέθηκε: ελέγξτε τη λήξη της ή αν τρέχει ήδη άλλη."
+  "vote_refused": "Η ερώτηση δεν τέθηκε: ελέγξτε τη λήξη της ή αν τρέχει ήδη άλλη.",
+  "outings_title": "Έξοδοι του Σαββατοκύριακου",
+  "outings_vote": "Σε ψηφοφορία",
+  "outings_in_vote": "Στην ψηφοφορία",
+  "outings_calendar": "Ημερολόγιο",
+  "outings_question": "Τι κάνουμε αυτό το Σαββατοκύριακο;",
+  "outings_added": "Στο ημερολόγιο",
+  "outings_add": "Προσθήκη στο ημερολόγιο",
+  "outings_more": "{n} ακόμη",
+  "outings_everyone": "Για όλους",
+  "outings_adults": "Ενήλικες",
+  "outings_from": "Από {a} ετών",
+  "outings_ages": "{a} έως {b} ετών",
+  "outings_failed": "Το Home Assistant αρνήθηκε: {msg}"
 }

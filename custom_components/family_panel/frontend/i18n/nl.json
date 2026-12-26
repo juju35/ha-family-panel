@@ -255,5 +255,18 @@
   "vote_choice": "Keuze {n}",
   "vote_ends": "Einde",
   "vote_send": "Vraag stellen",
-  "vote_refused": "De vraag kon niet worden gesteld: controleer het einde of of er al een andere loopt."
+  "vote_refused": "De vraag kon niet worden gesteld: controleer het einde of of er al een andere loopt.",
+  "outings_title": "Uitjes dit weekend",
+  "outings_vote": "Laten stemmen",
+  "outings_in_vote": "In de stemming",
+  "outings_calendar": "Agenda",
+  "outings_question": "Wat doen we dit weekend?",
+  "outings_added": "In de agenda",
+  "outings_add": "Aan agenda toevoegen",
+  "outings_more": "nog {n}",
+  "outings_everyone": "Voor iedereen",
+  "outings_adults": "Volwassenen",
+  "outings_from": "Vanaf {a} jaar",
+  "outings_ages": "{a} tot {b} jaar",
+  "outings_failed": "Home Assistant weigerde: {msg}"
 }

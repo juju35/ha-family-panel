@@ -255,5 +255,18 @@
   "vote_choice": "Choix {n}",
   "vote_ends": "Fin",
   "vote_send": "Poser la question",
-  "vote_refused": "La question n'a pas pu être posée : vérifiez sa fin, ou si une autre est en cours."
+  "vote_refused": "La question n'a pas pu être posée : vérifiez sa fin, ou si une autre est en cours.",
+  "outings_title": "Sorties du week-end",
+  "outings_vote": "Faire voter",
+  "outings_in_vote": "Dans le vote",
+  "outings_calendar": "Agenda",
+  "outings_question": "Que fait-on ce week-end ?",
+  "outings_added": "Dans l'agenda",
+  "outings_add": "Ajouter à l'agenda",
+  "outings_more": "{n} de plus",
+  "outings_everyone": "Tout public",
+  "outings_adults": "Adultes",
+  "outings_from": "Dès {a} ans",
+  "outings_ages": "De {a} à {b} ans",
+  "outings_failed": "Home Assistant a refusé : {msg}"
 }

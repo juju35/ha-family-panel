@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { eventsBetween, inventory, libraryLists, mealplan, NOW, services, states, todos, votes } from "./mock-states.mjs";
+import { eventsBetween, inventory, libraryLists, mealplan, NOW, outings, services, states, todos, votes } from "./mock-states.mjs";
 import { writeIfChanged } from "./screenshot-write.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -48,6 +48,10 @@ export const shots = ["panel-today", "panel-school", "panel-library", "panel-age
 for (const [file, vote, card = {}] of [["panel-vote", "own"], ["panel-vote-tablet", "tablet"], ["panel-vote-result", "result"], ["panel-vote-ask", "none", { ask: true }]])
   for (const theme of ["light", "dark"]) shots.push({ file: `${file}${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 560, vote, card });
 
+// The outings of the weekend, the card alone; then with the question they fill in, the vote's card above
+for (const [file, ask] of [["panel-outings", false], ["panel-outings-vote", true]])
+  for (const theme of ["light", "dark"]) shots.push({ file: `${file}${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 620, card: { outings: true, vote: ask } });
+
 // The two calendars the top bar reads, both known so that no capture asks open data
 const closureStates = (s) =>
   Object.fromEntries(["calendar.vacances_scolaires", "calendar.france"].map((id) => {
@@ -69,7 +73,7 @@ const pageHtml = (theme, width) => `<!doctype html><html><head><meta charset="ut
 const browser = await chromium.launch({ args: ["--disable-partial-raster"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 
 async function open(s) {
-  const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: s.width, height: s.tab === "library" ? 1040 : 900 } });
+  const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: s.width, height: s.card?.vote ? 1300 : s.tab === "library" ? 1040 : 900 } });
   await page.clock.setFixedTime(NOW);
   page.on("pageerror", (err) => console.error(`${s.file}: ${err.message}`));
   await page.route(`${ORIGIN}/**`, (route) => {
@@ -82,7 +86,7 @@ async function open(s) {
   await page.goto(`${ORIGIN}/`);
   await page.addScriptTag({ url: "/family_panel/family-panel.js", type: "module" });
   await page.evaluate(
-    async ({ s, states, inventory, todos, events, mealplan, services, seen }) => {
+    async ({ s, states, inventory, todos, events, mealplan, services, seen, outings }) => {
       if (s.library) inventory.library = s.library;
       if (s.phone) inventory.settings.phone_header = s.phone;
       const hass = {
@@ -107,8 +111,8 @@ async function open(s) {
         },
         callService: async () => {},
         connection: {
-          subscribeMessage: async (callback) => {
-            callback(seen);
+          subscribeMessage: async (callback, message) => {
+            callback(message.type === "sorties_france/subscribe" ? outings : seen);
             return () => {};
           },
         },
@@ -121,6 +125,10 @@ async function open(s) {
       if (s.tab === "school") el._child = "noe";
       el.hass = hass;
       document.getElementById("root").appendChild(el);
+      if (s.card?.vote) {
+        await new Promise((r) => setTimeout(r, 300));
+        el.shadowRoot.querySelector('[data-action="outing-vote"][data-outing="tales"]').click();
+      }
       if (s.card?.ask) {
         // The form, filled in, no field focused (its caret blinks)
         await new Promise((r) => setTimeout(r, 300));
@@ -128,7 +136,7 @@ async function open(s) {
         el._render();
       }
     },
-    { s, states: { ...states, ...closureStates(s) }, inventory, todos, mealplan, services, seen: votes[s.vote || "none"], events: Object.fromEntries([...new Set(inventory.calendars.concat(inventory.meals))].map((id) => [id, eventsBetween(id, "0000", "9999")])) },
+    { s, states: { ...states, ...closureStates(s) }, inventory, todos, mealplan, services, outings, seen: votes[s.vote || "none"], events: Object.fromEntries([...new Set(inventory.calendars.concat(inventory.meals))].map((id) => [id, eventsBetween(id, "0000", "9999")])) },
   );
   await page.waitForTimeout(800);
   return page;
@@ -136,7 +144,12 @@ async function open(s) {
 
 for (const s of shots) {
   const page = await open(s);
-  const box = await page.locator(s.card ? ".card.vote" : "#root").boundingBox();
+  let box = await page.locator(s.card?.outings ? ".card.outings" : s.card ? ".card.vote" : "#root").boundingBox();
+  if (s.card?.vote) {
+    // Both cards, the question above the outings
+    const top = await page.locator(".card.vote").boundingBox();
+    box = { ...box, y: top.y, height: box.y + box.height - top.y };
+  }
   // A card alone, with the room its shadow needs
   const clip = s.card
     ? { x: Math.floor(box.x) - 14, y: Math.floor(box.y) - 6, width: Math.ceil(box.width) + 28, height: Math.ceil(box.height) + 24 }
