@@ -81,7 +81,10 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
       inside('[data-action="outing-vote"][data-outing="tales"]').click();
       await frames(4);
       window.scrollTo(0, Math.max(200, window.scrollY));
+      const width = () => Math.round(inside('[data-outing="tales"][data-action="outing-vote"]').getBoundingClientRect().width);
+      const widths = [width()];
       await at("an outing taken out of the question", () => inside('[data-outing="tales"][data-action="outing-vote"]').click());
+      widths.push(width());
       inside('[data-action="vote-cancel"]').click();
       await frames(4);
       inside('[data-action="vote-new"]').scrollIntoView({ block: "center" });
@@ -94,7 +97,7 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
       const typing = { focused: el.shadowRoot.activeElement === field, same: inside('[data-vote="question"]') === field };
       field.blur();
       await new Promise((r) => setTimeout(r, 400));
-      return { out, typing, kept: inside('[data-vote="question"]').value, redrawn: inside('[data-vote="question"]') !== field };
+      return { out, widths, typing, kept: inside('[data-vote="question"]').value, redrawn: inside('[data-vote="question"]') !== field };
     },
     { inventory, outings, services, states, votes },
   );
@@ -102,6 +105,9 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
     assert.ok(step.redrawn && step.before > 0, `${step.name}: drawn again, on a scrolled page`);
     assert.equal(step.after, step.before, step.name);
   }
+  // One label over the other: the button keeps its width, the one of its longest label
+  assert.equal(out.widths[0], out.widths[1]);
+  assert.ok(out.widths[0] < 150, `${out.widths[0]} px`);
   assert.deepEqual(out.typing, { focused: true, same: true });
   assert.equal(out.kept, "Film");
   assert.ok(out.redrawn, "what came while typing is drawn once the field is left");

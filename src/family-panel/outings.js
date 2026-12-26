@@ -88,7 +88,7 @@ FamilyPanel.STYLE += `
   .out .t a:focus-visible { outline:2px solid var(--fp-accent); outline-offset:2px; border-radius:4px; }
   .out .btns { flex:none; margin:0; flex-wrap:nowrap; } .out .btn, .omore { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
   .out .btn[aria-pressed=true] { border-color:var(--fp-accent); box-shadow:inset 0 0 0 1px var(--fp-accent); }
-  .out .two { display:grid; } .out .two > * { grid-area:1 / 1; } .out .two > [hidden] { display:block; visibility:hidden; }
+  .out .obtn { display:grid; } .out .obtn > * { grid-area:1 / 1; } .out .obtn > [hidden] { display:block; visibility:hidden; }
   .out .in { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 4px; font-size:13px; font-weight:500; color:color-mix(in srgb, var(--fp-good) 80%, var(--primary-text-color)); }
   .omore { all:unset; box-sizing:border-box; display:flex; align-items:center; justify-content:center; width:100%; min-height:36px; margin:6px 0 -8px; border-radius:10px; cursor:pointer; font-size:13px; color:var(--fp-muted); }
   .omore:hover { background:color-mix(in srgb, var(--fp-accent) 8%, transparent); } .omore:focus-visible { outline:2px solid var(--fp-accent); outline-offset:-2px; }
@@ -159,7 +159,7 @@ Object.assign(FamilyPanel.prototype, {
         const full = !!draft && !chosen && draft.choices.every((c) => c.trim());
         const data = `data-outing="${fpEsc(o.id)}"`;
         // Both labels in the same place: the button keeps its width, the text beside it its lines
-        const label = `<span class="two"><span${chosen ? " hidden" : ""}>${fpEsc(fpT("outings_vote"))}</span><span${chosen ? "" : " hidden"}>${fpEsc(fpT("outings_in_vote"))}</span></span>`;
+        const label = `<span class="obtn"><span${chosen ? " hidden" : ""}>${fpEsc(fpT("outings_vote"))}</span><span${chosen ? "" : " hidden"}>${fpEsc(fpT("outings_in_vote"))}</span></span>`;
         const vote = may ? this._btn("", `data-action="outing-vote" ${data} aria-pressed="${chosen}"${full ? " disabled" : ""}`, "acc", fpVoteIcon("bars", 16) + label) : "";
         const calendar = seen.added.includes(o.id)
           ? `<span class="in">${fpOutingIcon(FP_CALENDAR_ICONS.added, 18)}${fpEsc(fpT("outings_added"))}</span>`
