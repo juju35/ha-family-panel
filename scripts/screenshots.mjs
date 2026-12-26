@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { eventsBetween, inventory, libraryLists, mealplan, NOW, services, states, todos } from "./mock-states.mjs";
+import { eventsBetween, inventory, libraryLists, mealplan, NOW, services, states, todos, votes } from "./mock-states.mjs";
 import { writeIfChanged } from "./screenshot-write.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -44,6 +44,10 @@ export const shots = ["panel-today", "panel-school", "panel-library", "panel-age
   ),
 );
 
+// The family's vote, the card alone: panel-vote (one's own phone), panel-vote-tablet, panel-vote-result, panel-vote-ask
+for (const [file, vote, card = {}] of [["panel-vote", "own"], ["panel-vote-tablet", "tablet"], ["panel-vote-result", "result"], ["panel-vote-ask", "none", { ask: true }]])
+  for (const theme of ["light", "dark"]) shots.push({ file: `${file}${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 560, vote, card });
+
 // The two calendars the top bar reads, both known so that no capture asks open data
 const closureStates = (s) =>
   Object.fromEntries(["calendar.vacances_scolaires", "calendar.france"].map((id) => {
@@ -78,7 +82,7 @@ async function open(s) {
   await page.goto(`${ORIGIN}/`);
   await page.addScriptTag({ url: "/family_panel/family-panel.js", type: "module" });
   await page.evaluate(
-    async ({ s, states, inventory, todos, events, mealplan, services }) => {
+    async ({ s, states, inventory, todos, events, mealplan, services, seen }) => {
       if (s.library) inventory.library = s.library;
       if (s.phone) inventory.settings.phone_header = s.phone;
       const hass = {
@@ -102,6 +106,12 @@ async function open(s) {
           return (events[id] || []).filter((e) => (e.start.dateTime || e.start.date) < q.get("end") && (e.end.dateTime || e.end.date) > q.get("start").slice(0, 10));
         },
         callService: async () => {},
+        connection: {
+          subscribeMessage: async (callback) => {
+            callback(seen);
+            return () => {};
+          },
+        },
       };
       await customElements.whenDefined("family-panel");
       const el = document.createElement("family-panel");
@@ -111,8 +121,14 @@ async function open(s) {
       if (s.tab === "school") el._child = "noe";
       el.hass = hass;
       document.getElementById("root").appendChild(el);
+      if (s.card?.ask) {
+        // The form, filled in, no field focused (its caret blinks)
+        await new Promise((r) => setTimeout(r, 300));
+        el._voteDraft = { question: "What shall we do on Saturday?", choices: ["Swimming pool", "Forest", "Museum"], end: "2026-11-27T20:00" };
+        el._render();
+      }
     },
-    { s, states: { ...states, ...closureStates(s) }, inventory, todos, mealplan, services, events: Object.fromEntries([...new Set(inventory.calendars.concat(inventory.meals))].map((id) => [id, eventsBetween(id, "0000", "9999")])) },
+    { s, states: { ...states, ...closureStates(s) }, inventory, todos, mealplan, services, seen: votes[s.vote || "none"], events: Object.fromEntries([...new Set(inventory.calendars.concat(inventory.meals))].map((id) => [id, eventsBetween(id, "0000", "9999")])) },
   );
   await page.waitForTimeout(800);
   return page;
@@ -120,8 +136,12 @@ async function open(s) {
 
 for (const s of shots) {
   const page = await open(s);
-  const box = await page.locator("#root").boundingBox();
-  const png = await page.screenshot({ clip: { x: 0, y: 0, width: s.width, height: s.height || Math.ceil(box.height) }, animations: "disabled" });
+  const box = await page.locator(s.card ? ".card.vote" : "#root").boundingBox();
+  // A card alone, with the room its shadow needs
+  const clip = s.card
+    ? { x: Math.floor(box.x) - 14, y: Math.floor(box.y) - 6, width: Math.ceil(box.width) + 28, height: Math.ceil(box.height) + 24 }
+    : { x: 0, y: 0, width: s.width, height: s.height || Math.ceil(box.height) };
+  const png = await page.screenshot({ clip, animations: "disabled" });
   // Rewritten only when the pixels change: an identical picture never shows up as a modified file.
   const written = writeIfChanged(`${root}screenshots/${s.file}.png`, png);
   console.log(`screenshots/${s.file}.png${written ? "" : " (unchanged)"}`);

@@ -13,6 +13,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN, I18N_URL, PANEL_PATH, PANEL_URL
 from .panel import INVENTORY_CACHE, async_register_commands, async_register_panel
+from .vote import async_remove_vote, async_setup_vote, async_unload_vote
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -32,6 +33,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Add the panel to the sidebar; new sources picked in the options are read at once."""
+    await async_setup_vote(hass)
     await async_register_panel(hass, entry)
     entry.async_on_unload(entry.add_update_listener(_options_updated))
     return True
@@ -45,4 +47,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Remove the panel from the sidebar."""
     frontend.async_remove_panel(hass, PANEL_PATH)
     hass.data.pop(INVENTORY_CACHE, None)
+    async_unload_vote(hass)
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Forget the family's last question."""
+    await async_remove_vote(hass)

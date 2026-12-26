@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.6.0 - 2026-12-26
+
+### Features
+- Add the **family vote** to Today: a question with two or three choices and an end time, each choice a bar with the faces of who picked it, then the winner for a day.
+- On their own phone everyone votes for themselves; on a shared tablet, whose account is linked to nobody, tap your face first. Whoever asked, or an administrator, can end the vote early.
+- The top bar says when a vote is waiting for you.
+
 ## 2.5.1 - 2026-12-24
 
 ### Fixes

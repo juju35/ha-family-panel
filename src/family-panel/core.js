@@ -11,7 +11,7 @@
  * English is built in; the other languages are loaded on demand from /family_panel/i18n/<lang>.json.
  */
 
-export const FAMILY_PANEL_VERSION = "2.5.1";
+export const FAMILY_PANEL_VERSION = "2.6.0";
 export const FP_TABS = ["today", "school", "library", "agenda", "meals", "chores", "screens", "settings"];
 export const FP_ACCENT = "#7c4ddb";
 // One colour per calendar, in order, for the agenda and the timeline
@@ -253,6 +253,28 @@ export const FP_EN = {
   devices_rules: "Devices and rules",
   confirm_sign: "Sign “{title}” in the liaison book?",
   confirm_lock: "Lock {name}'s devices?",
+  vote_running: "1 vote in progress",
+  vote_count: "{n} of {total} voted",
+  vote_asked_by: "Asked by {name}, until {time}",
+  vote_until: "Until {time}",
+  vote_who: "Who is voting?",
+  vote_touch: "{name}, tap your choice",
+  vote_touch_own: "Tap your choice",
+  vote_missing_one: "{name} hasn't voted yet",
+  vote_missing: "Still to vote: {names}",
+  vote_end: "End the vote",
+  vote_confirm_end: "End the vote now?",
+  vote_tie: "It's a tie",
+  vote_none: "Nobody voted",
+  vote_invite: "A question for the family?",
+  vote_invite_hint: "A film, an outing, a meal: everyone has a say",
+  vote_ask: "Ask",
+  vote_new: "New question",
+  vote_question: "Question",
+  vote_choice: "Choice {n}",
+  vote_ends: "Ends",
+  vote_send: "Ask the question",
+  vote_refused: "The question could not be asked: check its end, or whether another one is running.",
 };
 
 /** HTML-escaped text, for every value written into the panel. */
