@@ -26,6 +26,8 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 
 VOTE_BOX = f"{DOMAIN}_vote"
+# The panels that follow the vote: they stay when the integration is reloaded, and take the new box.
+VOTE_PANELS = f"{DOMAIN}_vote_panels"
 MIN_CHOICES = 2
 MAX_CHOICES = 3
 MAX_DAYS = 31
@@ -43,7 +45,7 @@ class VoteBox:
         self.hass = hass
         self.store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.vote")
         self.vote: dict[str, Any] | None = None
-        self._listeners: list[Callable[[], None]] = []
+        self._listeners: list[Callable[[], None]] = hass.data.setdefault(VOTE_PANELS, [])
         self._cancel_end: Callable[[], None] | None = None
 
     async def async_load(self) -> None:
@@ -89,6 +91,10 @@ class VoteBox:
 
     async def _changed(self) -> None:
         await self.store.async_save(self.vote or {})
+        self.async_tell()
+
+    @callback
+    def async_tell(self) -> None:
         for listener in list(self._listeners):
             listener()
 
@@ -136,6 +142,7 @@ class VoteBox:
 async def async_setup_vote(hass: HomeAssistant) -> None:
     box = hass.data[VOTE_BOX] = VoteBox(hass)
     await box.async_load()
+    box.async_tell()
 
 
 @callback
@@ -199,7 +206,9 @@ def async_register_vote_commands(hass: HomeAssistant, check: Check, voters: Call
 
         @callback
         def _push() -> None:
-            connection.send_message(websocket_api.event_message(msg["id"], seen_by(hass, box, connection.user)))
+            # The box of the moment: reloading the integration makes another one
+            if now := hass.data.get(VOTE_BOX):
+                connection.send_message(websocket_api.event_message(msg["id"], seen_by(hass, now, connection.user)))
 
         connection.subscriptions[msg["id"]] = box.async_listen(_push)
         connection.send_result(msg["id"])

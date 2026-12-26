@@ -8,7 +8,7 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.family_panel.const import DOMAIN
-from custom_components.family_panel.vote import VOTE_BOX
+from custom_components.family_panel.vote import VOTE_BOX, VOTE_PANELS
 
 from .test_init import _setup
 
@@ -137,3 +137,18 @@ async def test_removing_the_integration_forgets_the_question(hass, family, hass_
     assert f"{DOMAIN}.vote" in hass_storage
     await hass.config_entries.async_remove(family.entry_id)
     assert f"{DOMAIN}.vote" not in hass_storage
+
+
+async def test_a_panel_follows_the_vote_across_a_reload(hass, family, hass_ws_client):
+    wall, phone = await hass_ws_client(hass), await hass_ws_client(hass)
+    assert (await _call(wall, "subscribe"))["success"]
+    assert (await wall.receive_json())["event"]["vote"] is None
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert (await wall.receive_json())["event"]["vote"] is None
+    assert (await _ask(phone))["success"]
+    assert (await wall.receive_json())["event"]["vote"]["question"] == "What on Saturday?"
+    # The panel closed is no longer told.
+    await wall.send_json_auto_id({"type": "unsubscribe_events", "subscription": 1})
+    assert (await wall.receive_json())["success"]
+    assert not hass.data[VOTE_PANELS]
