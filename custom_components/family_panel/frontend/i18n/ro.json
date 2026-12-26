@@ -255,5 +255,18 @@
   "vote_choice": "Alegerea {n}",
   "vote_ends": "Sfârșit",
   "vote_send": "Pune întrebarea",
-  "vote_refused": "Întrebarea nu a putut fi pusă: verifică sfârșitul sau dacă alta este deja în curs."
+  "vote_refused": "Întrebarea nu a putut fi pusă: verifică sfârșitul sau dacă alta este deja în curs.",
+  "outings_title": "Ieșiri în weekend",
+  "outings_vote": "Supune la vot",
+  "outings_in_vote": "La vot",
+  "outings_calendar": "Calendar",
+  "outings_question": "Ce facem în weekend?",
+  "outings_added": "În calendar",
+  "outings_add": "Adaugă în calendar",
+  "outings_more": "încă {n}",
+  "outings_everyone": "Pentru toți",
+  "outings_adults": "Adulți",
+  "outings_from": "De la {a} ani",
+  "outings_ages": "De la {a} la {b} ani",
+  "outings_failed": "Home Assistant a refuzat: {msg}"
 }

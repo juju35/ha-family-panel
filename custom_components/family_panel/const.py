@@ -1,7 +1,7 @@
 """Constants for the Family Panel integration."""
 
 DOMAIN = "family_panel"
-VERSION = "2.6.0"
+VERSION = "2.7.0"
 
 # Files served by the integration, and the sidebar panel (its own path, not /family_panel, so the frontend's panel
 # route never shadows the files)
@@ -21,6 +21,8 @@ CHORE_PLATFORMS = ("donetick", "grocy")
 LIBRARY_PLATFORMS = ("danish_libraries", "bibliotheek_be", "omnis")
 WASTE_PLATFORMS = ("waste_collection_schedule",)
 SAINT_PLATFORM = "saint_of_the_day"
+# The outings around home, as a calendar: they have their own card on Today
+OUTINGS_PLATFORM = "sorties_france"
 WORKDAY_PLATFORM = "workday"
 
 # Sources picked in the options (entity lists); left empty, the panel finds them by integration

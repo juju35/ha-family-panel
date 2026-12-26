@@ -255,5 +255,18 @@
   "vote_choice": "Избор {n}",
   "vote_ends": "Край",
   "vote_send": "Задай въпроса",
-  "vote_refused": "Въпросът не можа да бъде зададен: провери края му или дали вече няма друг."
+  "vote_refused": "Въпросът не можа да бъде зададен: провери края му или дали вече няма друг.",
+  "outings_title": "Излети за уикенда",
+  "outings_vote": "Подложи на гласуване",
+  "outings_in_vote": "В гласуването",
+  "outings_calendar": "Календар",
+  "outings_question": "Какво ще правим този уикенд?",
+  "outings_added": "В календара",
+  "outings_add": "Добави в календара",
+  "outings_more": "още {n}",
+  "outings_everyone": "За всички",
+  "outings_adults": "Възрастни",
+  "outings_from": "От {a} год.",
+  "outings_ages": "От {a} до {b} год.",
+  "outings_failed": "Home Assistant отказа: {msg}"
 }

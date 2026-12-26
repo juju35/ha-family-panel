@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, test } from "node:test";
-import { inventory, NOW, services, states, votes } from "../scripts/mock-states.mjs";
+import { inventory, NOW, outings, services, states, votes } from "../scripts/mock-states.mjs";
 
 let browser = null;
 try {
@@ -23,11 +23,12 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
   await page.goto("http://ha.test/");
   await page.addScriptTag({ url: "/family-panel.js", type: "module" });
   const out = await page.evaluate(
-    async ({ inventory, services, states, votes }) => {
+    async ({ inventory, outings, services, states, votes }) => {
       const frames = async (n) => {
         while (n--) await new Promise(requestAnimationFrame);
       };
       let push;
+      let pushOutings;
       const hass = {
         states,
         services,
@@ -38,7 +39,12 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
         callApi: async () => [],
         callService: async () => {},
         connection: {
-          subscribeMessage: async (cb) => {
+          subscribeMessage: async (cb, message) => {
+            if (message.type === "sorties_france/subscribe") {
+              pushOutings = cb;
+              cb(outings);
+              return () => {};
+            }
             push = cb;
             cb(votes.tablet);
             return () => {};
@@ -65,9 +71,21 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
       await at("a vote", () => push({ ...votes.tablet, vote: { ...votes.tablet.vote, counts: [1, 2, 0], votes: { "person.alex": 1, "person.noe": 1, "person.parent_1": 0 } } }));
       await at("a state", () => (el.hass = { ...hass, states: { ...states, "person.alex": { ...states["person.alex"], last_updated: "2026-11-26T16:01:00Z" } } }));
       await at("a face", () => inside('[data-person="person.noe"]').click());
+      // An outing added from another screen: its button becomes a tick
+      await at("an outing added", () => pushOutings({ ...outings, added: ["glass", "tales"] }));
       window.scrollTo(0, 1e6);
       await at("the end of the page", () => push(votes.tablet));
       push(votes.none);
+      await frames(4);
+      // Chosen for the vote, one after the other: once the form is open, nothing moves
+      inside('[data-action="outing-vote"][data-outing="tales"]').click();
+      await frames(4);
+      window.scrollTo(0, Math.max(200, window.scrollY));
+      const width = () => Math.round(inside('[data-outing="tales"][data-action="outing-vote"]').getBoundingClientRect().width);
+      const widths = [width()];
+      await at("an outing taken out of the question", () => inside('[data-outing="tales"][data-action="outing-vote"]').click());
+      widths.push(width());
+      inside('[data-action="vote-cancel"]').click();
       await frames(4);
       inside('[data-action="vote-new"]').scrollIntoView({ block: "center" });
       await frames(4);
@@ -79,14 +97,21 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
       const typing = { focused: el.shadowRoot.activeElement === field, same: inside('[data-vote="question"]') === field };
       field.blur();
       await new Promise((r) => setTimeout(r, 400));
-      return { out, typing, kept: inside('[data-vote="question"]').value, redrawn: inside('[data-vote="question"]') !== field };
+      return { out, widths, typing, kept: inside('[data-vote="question"]').value, redrawn: inside('[data-vote="question"]') !== field };
     },
-    { inventory, services, states, votes },
+    { inventory, outings, services, states, votes },
   );
+  // The same on a wide page, where the panel lays things out in columns
+  await page.setViewportSize({ width: 1000, height: 700 });
+  const wide = await page.evaluate(() => Math.round(document.querySelector("family-panel").shadowRoot.querySelector('[data-action="outing-vote"]').getBoundingClientRect().width));
+  assert.ok(wide > 60 && wide < 150, `${wide} px`);
   for (const step of out.out) {
     assert.ok(step.redrawn && step.before > 0, `${step.name}: drawn again, on a scrolled page`);
     assert.equal(step.after, step.before, step.name);
   }
+  // One label over the other: the button keeps its width, the one of its longest label
+  assert.equal(out.widths[0], out.widths[1]);
+  assert.ok(out.widths[0] < 150, `${out.widths[0]} px`);
   assert.deepEqual(out.typing, { focused: true, same: true });
   assert.equal(out.kept, "Film");
   assert.ok(out.redrawn, "what came while typing is drawn once the field is left");

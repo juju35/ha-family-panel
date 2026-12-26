@@ -24,6 +24,7 @@ const BOOKS = [
 const loanOf = ([title, , n, author], i) => ({ title, author, due_date: day(n), is_renewable: n >= 0, loan_id: 1000 + i });
 
 export const inventory = {
+  outings: "calendar.sorties_outings",
   children: [
     {
       id: "alex",
@@ -481,12 +482,39 @@ export const votes = {
   tablet: { me: null, shared: true, vote: voteOf() },
   result: { me: "person.alex", shared: false, vote: voteOf({ ended: "2026-11-26T17:35:00" }) },
 };
-/** Home Assistant's connection, as far as the vote needs it: `push` sends another answer to the panel. */
-export const voteConnection = (seen) => {
+// ── The outings of Sorties France around home, as its subscription sends them: two for children, one without an age, a
+// concert late in the evening, an exhibition on every day, and one after the weekend ──
+const outing = (id, title, kind, date, from, to, place, km, ages = [null, null], more = {}) => ({
+  id, title, kind, start: `${date}T${from}:00`, end: `${date}T${to}:00`, place, address: place, km, age_min: ages[0], age_max: ages[1],
+  about: "", conditions: "", url: `https://openagenda.com/example/events/${id}`, full: false, long_run: false, ...more,
+});
+export const outings = {
+  radius: 20,
+  can_add: true,
+  added: ["glass"],
+  outings: [
+    outing("market", "Farmers' market", "market", "2026-11-28", "09:00", "13:00", "Town hall square", 2),
+    outing("maps-1", "Old maps", "exhibition", "2026-11-28", "10:00", "18:00", "Museum", 12, [0, 99], { long_run: true }),
+    outing("tales", "Winter tales at the theatre", "show", "2026-11-28", "15:00", "16:00", "Village hall", 3, [4, null]),
+    outing("concert", "Jazz night", "music", "2026-11-28", "20:30", "23:00", "The Hangar", 8, [18, null]),
+    outing("glass", "Paper stained glass workshop", "workshop", "2026-11-29", "10:30", "12:00", "Museum", 12.4, [6, 10]),
+    outing("birds", "Birds of the marsh", "nature", "2026-11-29", "14:00", "16:00", "Marsh car park", 9, [8, null]),
+    outing("film", "Short films", "cinema", "2026-12-02", "18:00", "19:30", "Library", 5),
+  ],
+};
+/** Home Assistant's connection, as far as the vote and the outings need it: `push` sends another answer of the vote. */
+export const voteConnection = (seen, out = null) => {
   const connection = {
     subscriptions: 0,
     push: () => {},
-    subscribeMessage: async (callback) => {
+    subscribeMessage: async (callback, message) => {
+      if (message.type === "sorties_france/subscribe") {
+        if (!out) throw { code: "not_found" };
+        connection.pushOutings = callback;
+        connection.outings = (connection.outings || 0) + 1;
+        callback(out);
+        return () => connection.outings--;
+      }
       connection.subscriptions++;
       connection.push = callback;
       callback(seen);

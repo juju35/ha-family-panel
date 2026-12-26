@@ -117,8 +117,8 @@ Object.assign(FamilyPanel.prototype, {
     // Someone the panel doesn't know (a shared list: "Adults") stays grey
     return i < 0 ? "#8a929c" : FP_COLORS[i % FP_COLORS.length];
   },
-  _btn(label, attrs, cls = "") {
-    return `<button class="btn${cls ? ` ${cls}` : ""}" ${attrs}>${fpEsc(label)}</button>`;
+  _btn(label, attrs, cls = "", icon = "") {
+    return `<button class="btn${cls ? ` ${cls}` : ""}" ${attrs}>${icon}${fpEsc(label)}</button>`;
   },
   /** Does an integration offer this service (its version may be older)? */
   _has(domain, service) {
@@ -226,7 +226,7 @@ Object.assign(FamilyPanel.prototype, {
           .map((c) => `<button class="item" data-action="more" data-entity="${fpEsc(c.id)}"><span class="dot"></span><span class="grow"><b>${fpEsc(c.name)}</b><span class="small muted">${fpEsc(fpDate(this._hass, `${c.day}T12:00:00`, { weekday: "short", day: "numeric", month: "short" }))}</span></span><span class="tag${c.days > 1 ? " n" : ""}" style="${c.days <= 1 ? "--c:var(--fp-warn)" : ""}">${fpEsc(c.days === 0 ? fpT("countdown_today") : c.days === 1 ? fpT("tomorrow") : fpT("countdown", { n: c.days }))}</span></button>`)
           .join("")}</div>`
       : "";
-    return `<div class="grid2"><div class="col">${hero}${kidsEmpty}${this._voteCard(now)}${handle}${this._timeline(now)}</div><div class="col">${this._presenceCard(now)}${this._tonightCard(now)}${coming}</div></div>`;
+    return `<div class="grid2"><div class="col">${hero}${kidsEmpty}${this._voteCard(now)}${this._outingsCard(now)}${handle}${this._timeline(now)}</div><div class="col">${this._presenceCard(now)}${this._tonightCard(now)}${coming}</div></div>`;
   },
 
   /** Who is home: each person, where and since when, how far and which way, the battery of their phone. */
@@ -718,6 +718,7 @@ Object.assign(FamilyPanel.prototype, {
     const a = d.action;
     if (await this._libraryAction(d)) return true;
     if (await this._voteAction(d)) return true;
+    if (await this._outingAction(d)) return true;
     if (a === "todo") {
       await this._hass.callService("todo", "update_item", { item: d.uid, status: d.done === "1" ? "completed" : "needs_action" }, { entity_id: d.todo });
       await this._fetch();

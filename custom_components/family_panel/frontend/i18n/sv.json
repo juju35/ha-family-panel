@@ -255,5 +255,18 @@
   "vote_choice": "Val {n}",
   "vote_ends": "Slutar",
   "vote_send": "Ställ frågan",
-  "vote_refused": "Frågan kunde inte ställas: kontrollera dess slut eller om en annan redan pågår."
+  "vote_refused": "Frågan kunde inte ställas: kontrollera dess slut eller om en annan redan pågår.",
+  "outings_title": "Helgens utflykter",
+  "outings_vote": "Låt rösta",
+  "outings_in_vote": "I omröstningen",
+  "outings_calendar": "Kalender",
+  "outings_question": "Vad gör vi i helgen?",
+  "outings_added": "I kalendern",
+  "outings_add": "Lägg till i kalendern",
+  "outings_more": "{n} till",
+  "outings_everyone": "För alla",
+  "outings_adults": "Vuxna",
+  "outings_from": "Från {a} år",
+  "outings_ages": "{a} till {b} år",
+  "outings_failed": "Home Assistant nekade: {msg}"
 }

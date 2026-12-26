@@ -255,5 +255,18 @@
   "vote_choice": "Opción {n}",
   "vote_ends": "Fin",
   "vote_send": "Hacer la pregunta",
-  "vote_refused": "No se pudo hacer la pregunta: comprueba su fin o si ya hay otra en curso."
+  "vote_refused": "No se pudo hacer la pregunta: comprueba su fin o si ya hay otra en curso.",
+  "outings_title": "Salidas del fin de semana",
+  "outings_vote": "Someter a voto",
+  "outings_in_vote": "En la votación",
+  "outings_calendar": "Calendario",
+  "outings_question": "¿Qué hacemos este fin de semana?",
+  "outings_added": "En el calendario",
+  "outings_add": "Añadir al calendario",
+  "outings_more": "{n} más",
+  "outings_everyone": "Todos los públicos",
+  "outings_adults": "Adultos",
+  "outings_from": "Desde {a} años",
+  "outings_ages": "De {a} a {b} años",
+  "outings_failed": "Home Assistant lo ha rechazado: {msg}"
 }

@@ -10,7 +10,7 @@ The panel reads states in the browser; this module only says which entity is whi
 - the library loans: the sensors of the library integrations and the to-do lists named after the library;
 - the calendars, shopping lists, chores, meal plans, waste collections and countdowns: those picked in the options,
   else the ones of the integrations made for them;
-- the saint of the day and the workday sensor, when those integrations are set up.
+- the saint of the day, the workday sensor and the outings around home, when those integrations are set up.
 """
 
 from __future__ import annotations
@@ -36,6 +36,7 @@ from .const import (
     FAMILY_LINK_PLATFORM,
     LIBRARY_PLATFORMS,
     MEAL_PLATFORMS,
+    OUTINGS_PLATFORM,
     SAINT_PLATFORM,
     SCHOOL_PLATFORMS,
     SHOPPING_PLATFORMS,
@@ -359,7 +360,7 @@ def async_inventory(hass: HomeAssistant, options: dict[str, Any]) -> dict[str, A
     """Children and sources, as the panel reads them (picked in the options, else found by integration)."""
     registry = er.async_get(hass)
     entries = list(registry.entities.values())
-    taken = {*SCHOOL_PLATFORMS, *MEAL_PLATFORMS, *WASTE_PLATFORMS, FAMILY_LINK_PLATFORM}
+    taken = {*SCHOOL_PLATFORMS, *MEAL_PLATFORMS, *WASTE_PLATFORMS, FAMILY_LINK_PLATFORM, OUTINGS_PLATFORM}
 
     def picked(key: str, found: list[str]) -> list[str]:
         return list(options.get(key) or found)
@@ -395,6 +396,7 @@ def async_inventory(hass: HomeAssistant, options: dict[str, Any]) -> dict[str, A
         "waste": picked(CONF_WASTE, _of(entries, ("sensor", "calendar"), WASTE_PLATFORMS)),
         "countdowns": picked(CONF_COUNTDOWNS, []),
         "persons": picked(CONF_PERSONS, sorted(hass.states.async_entity_ids("person"))),
+        "outings": first(OUTINGS_PLATFORM, "calendar"),
         "saint": first(SAINT_PLATFORM, "sensor"),
         "workday": first(WORKDAY_PLATFORM, "binary_sensor"),
         # Mealie's config entries, for its meal plan actions (servings, times, planning a day)

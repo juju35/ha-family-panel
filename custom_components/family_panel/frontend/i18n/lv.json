@@ -255,5 +255,18 @@
   "vote_choice": "{n}. izvēle",
   "vote_ends": "Beigas",
   "vote_send": "Uzdot jautājumu",
-  "vote_refused": "Jautājumu neizdevās uzdot: pārbaudiet beigu laiku vai to, vai nenotiek cits."
+  "vote_refused": "Jautājumu neizdevās uzdot: pārbaudiet beigu laiku vai to, vai nenotiek cits.",
+  "outings_title": "Nedēļas nogales pasākumi",
+  "outings_vote": "Likt balsot",
+  "outings_in_vote": "Balsojumā",
+  "outings_calendar": "Kalendārs",
+  "outings_question": "Ko darīsim šajā nedēļas nogalē?",
+  "outings_added": "Kalendārā",
+  "outings_add": "Pievienot kalendāram",
+  "outings_more": "vēl {n}",
+  "outings_everyone": "Visiem",
+  "outings_adults": "Pieaugušie",
+  "outings_from": "No {a} gadiem",
+  "outings_ages": "No {a} līdz {b} gadiem",
+  "outings_failed": "Home Assistant atteica: {msg}"
 }

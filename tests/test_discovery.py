@@ -283,3 +283,15 @@ async def test_library_sensors_and_lists(hass: HomeAssistant):
     inv = async_inventory(hass, {"library": ["todo.packing"]})
     assert inv["library"] == ["todo.packing"]
     assert inv["library_entries"] == {}
+
+
+async def test_the_outings_have_their_card_not_the_agenda(hass: HomeAssistant):
+    assert async_inventory(hass, {})["outings"] is None
+    sorties, place = _device(hass, "sorties_france", "Outings")
+    entity = _entity(hass, sorties, place, "calendar", "sorties_france", "outings", "outings").entity_id
+    hass.states.async_set(entity, "off")
+    hass.states.async_set("calendar.family", "off")
+    inv = async_inventory(hass, {})
+    assert (inv["outings"], inv["calendars"]) == (entity, ["calendar.family"])
+    # Picked on purpose, they are in the agenda too
+    assert async_inventory(hass, {"calendars": [entity]})["calendars"] == [entity]

@@ -255,5 +255,18 @@
   "vote_choice": "Valg {n}",
   "vote_ends": "Slutter",
   "vote_send": "Stil spørgsmålet",
-  "vote_refused": "Spørgsmålet kunne ikke stilles: tjek dets slutning, eller om et andet er i gang."
+  "vote_refused": "Spørgsmålet kunne ikke stilles: tjek dets slutning, eller om et andet er i gang.",
+  "outings_title": "Weekendens udflugter",
+  "outings_vote": "Sæt til afstemning",
+  "outings_in_vote": "I afstemningen",
+  "outings_calendar": "Kalender",
+  "outings_question": "Hvad skal vi lave i weekenden?",
+  "outings_added": "I kalenderen",
+  "outings_add": "Føj til kalenderen",
+  "outings_more": "{n} mere",
+  "outings_everyone": "For alle",
+  "outings_adults": "Voksne",
+  "outings_from": "Fra {a} år",
+  "outings_ages": "{a} til {b} år",
+  "outings_failed": "Home Assistant afviste: {msg}"
 }

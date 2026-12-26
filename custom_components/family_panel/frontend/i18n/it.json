@@ -255,5 +255,18 @@
   "vote_choice": "Scelta {n}",
   "vote_ends": "Fine",
   "vote_send": "Fai la domanda",
-  "vote_refused": "Impossibile fare la domanda: controlla la fine o se ce n'è già un'altra in corso."
+  "vote_refused": "Impossibile fare la domanda: controlla la fine o se ce n'è già un'altra in corso.",
+  "outings_title": "Uscite del weekend",
+  "outings_vote": "Metti ai voti",
+  "outings_in_vote": "Nel voto",
+  "outings_calendar": "Calendario",
+  "outings_question": "Cosa facciamo questo weekend?",
+  "outings_added": "Nel calendario",
+  "outings_add": "Aggiungi al calendario",
+  "outings_more": "altri {n}",
+  "outings_everyone": "Per tutti",
+  "outings_adults": "Adulti",
+  "outings_from": "Da {a} anni",
+  "outings_ages": "Da {a} a {b} anni",
+  "outings_failed": "Home Assistant ha rifiutato: {msg}"
 }

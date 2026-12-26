@@ -5,7 +5,7 @@ import { fpAddDays, fpDayKey, fpEsc, fpT, fpTime, fpWeekday } from "./core.js";
 import { FamilyPanel } from "./panel.js";
 import { fpAvatar } from "./tabs.js";
 
-const FP_VOTE_CHOICES = 3;
+export const FP_VOTE_CHOICES = 3;
 // A result stays a day on the panel, then makes room for the next question
 const FP_VOTE_RESULT = 864e5;
 const FP_VOTE_ICONS = {
@@ -13,8 +13,8 @@ const FP_VOTE_ICONS = {
   trophy: "M18 2C17.1 2 16 3 16 4H8C8 3 6.9 2 6 2H2V11C2 12 3 13 4 13H6.2C6.6 15 7.9 16.7 11 17V19.08C8 19.54 8 22 8 22H16C16 22 16 19.54 13 19.08V17C16.1 16.7 17.4 15 17.8 13H20C21 13 22 12 22 11V2H18M6 11H4V4H6V11M20 11H18V4H20V11Z",
   clock: "M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z",
 };
-const fpVoteIcon = (name, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${FP_VOTE_ICONS[name]}"/></svg>`;
-const fpLocalInput = (t) => `${fpDayKey(t)}T${String(new Date(t).getHours()).padStart(2, "0")}:${String(new Date(t).getMinutes()).padStart(2, "0")}`;
+export const fpVoteIcon = (name, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${FP_VOTE_ICONS[name]}"/></svg>`;
+export const fpLocalInput = (t) => `${fpDayKey(t)}T${String(new Date(t).getHours()).padStart(2, "0")}:${String(new Date(t).getMinutes()).padStart(2, "0")}`;
 
 /** What the panel shows of the integration's answer: the running question, its result for a day, else nothing. */
 export const fpVote = (seen, now = Date.now()) => {
@@ -72,6 +72,7 @@ FamilyPanel.STYLE += `
   .night-ui .vform input { color-scheme:dark; }
   .vform input:focus-visible { outline:2px solid var(--fp-accent); outline-offset:0; }
   .vchoices { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:12px; }
+  .vchoices.stacked { grid-template-columns:minmax(0,1fr); }
   .vform .vfoot { flex-wrap:wrap; } .vend { display:flex !important; align-items:center; gap:8px; } .vend input { margin:0; width:auto; font-size:13px; padding:7px 10px; }
   .vform .btns { margin:0 0 0 auto; }
   @container fp-main (max-width: 520px) { .vchoices { grid-template-columns:minmax(0,1fr); } }
@@ -159,7 +160,7 @@ Object.assign(FamilyPanel.prototype, {
     const d = this._voteDraft;
     const input = (field, label, value) => `<label>${fpEsc(label)}<input data-vote="${field}" maxlength="120" autocomplete="off" value="${fpEsc(value)}"></label>`;
     return `<div class="h"><b>${fpEsc(fpT("vote_new"))}</b></div>${input("question", fpT("vote_question"), d.question)}
-      <div class="vchoices">${d.choices.map((c, i) => input(i, fpT("vote_choice", { n: i + 1 }), c)).join("")}</div>
+      <div class="vchoices${d.stacked ? " stacked" : ""}">${d.choices.map((c, i) => input(i, fpT("vote_choice", { n: i + 1 }), c)).join("")}</div>
       ${d.error ? `<p class="note" role="alert" style="color:var(--fp-bad);margin:10px 0 0">${fpEsc(d.error)}</p>` : ""}
       <div class="vfoot"><label class="vend">${fpVoteIcon("clock", 18)}<span>${fpEsc(fpT("vote_ends"))}</span><input type="datetime-local" data-vote="end" min="${fpLocalInput(now)}" value="${fpEsc(d.end)}"></label>
       <div class="btns">${this._btn(fpT("cancel"), 'data-action="vote-cancel"')}${this._btn(fpT("vote_send"), `data-action="vote-send"${fpVoteReady(d, now) ? "" : " disabled"}`, "acc")}</div></div>`;

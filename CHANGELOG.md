@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.7.0 - 2026-12-26
+
+### Features
+- Add **this weekend's outings** to Today, from [Sorties France](https://github.com/juju35/ha-sorties-france): three events around home, those for children first, and the others behind one tap.
+- **Put to a vote**: the family's question filled in with the outings chosen, to end before the first one starts.
+- **Calendar**: add an outing to the calendar chosen in Sorties France, a tick showing those already in it.
+
 ## 2.6.0 - 2026-12-26
 
 ### Features
