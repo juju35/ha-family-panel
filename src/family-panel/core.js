@@ -309,6 +309,7 @@ export const FP_EN = {
   outings_k_party: "Fairs and games",
   outings_k_other: "Other",
   outings_question_any: "What shall we do?",
+  outings_loading: "Loading",
   outings_none: "Nothing to suggest for now",
   outings_home: "This weekend and at the cinema",
   outings_count: "Outings: {n}",

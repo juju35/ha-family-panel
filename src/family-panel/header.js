@@ -2,6 +2,7 @@
 // Each tab has its own: its name (Family on Today), a status pill, a line about what comes next and its scene
 // (header-scenes.js), all from the same data as the tab itself.
 import { FP_PALETTE, fpAddDays, fpDate, fpDayKey, fpEsc, fpInitial, fpMinutes, fpStartOfDay, fpT, fpTime, fpWeekday } from "./core.js";
+import { fpDayIn } from "./film-sheet.js";
 import { fpEvent, fpWaste } from "./model.js";
 import { fpClosureSvg, fpSnowSvg } from "./scene.js";
 import { HD_SCENES } from "./header-scenes.js";
@@ -105,12 +106,14 @@ const HD_HEADS = {
     const [film] = day?.films || [];
     const time = film ? fpTime(panel._hass, film.shows[0].start, zone) : "";
     const films = day?.films.length || 0;
+    const today = fpDayIn(now, zone);
     const counts = [total ? fpT("outings_count", { n: total }) : "", films ? fpT("cinema_count", { n: films }) : ""];
     return {
       outings: total,
-      film: film && { name: film.title, time },
+      // Another day than today is told with the time
+      film: film && { name: film.title, time: day.key === today ? time : `${panel._cineDay(day.key, now, "short")} ${time}`, wide: day.key !== today },
       cinema: cinema?.name || fpT("cinema_title"),
-      pill: total || films ? ["ok", hdJoin(...counts)] : ["idle", fpT("outings_none")],
+      pill: total || films ? ["ok", hdJoin(...counts)] : ["idle", panel._outNone()],
       line: next ? hdJoin(next.title, hdDay(panel._hass, next.day, now), next.place) : film ? hdJoin(film.title, panel._cineDay(day.key, now, "long"), time) : "",
     };
   },

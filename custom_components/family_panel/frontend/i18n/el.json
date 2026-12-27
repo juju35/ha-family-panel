@@ -308,5 +308,6 @@
   "outings_k_talk": "Ομιλίες",
   "outings_k_party": "Γιορτές και παιχνίδια",
   "outings_k_other": "Άλλα",
-  "outings_question_any": "Τι θα κάνουμε;"
+  "outings_question_any": "Τι θα κάνουμε;",
+  "outings_loading": "Φόρτωση"
 }

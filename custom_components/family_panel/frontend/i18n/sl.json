@@ -308,5 +308,6 @@
   "outings_k_talk": "Pogovori",
   "outings_k_party": "Praznovanja in igre",
   "outings_k_other": "Drugo",
-  "outings_question_any": "Kaj bomo počeli?"
+  "outings_question_any": "Kaj bomo počeli?",
+  "outings_loading": "Nalaganje"
 }

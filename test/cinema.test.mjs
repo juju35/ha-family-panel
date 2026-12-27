@@ -307,3 +307,35 @@ test("the favourites: saved over the list just read, never over one that cannot 
   await el._toggleLiked("new2");
   assert.deepEqual([...el._liked], saved.favorites);
 }));
+
+test("while the sources have yet to answer: said so, then what they have, or nothing", at(NOW, async () => {
+  const { el, hass } = await open({ inv: { cinema: null } });
+  const waits = () => /pill idle"[^>]*><span>Loading<[\s\S]*card empty">Loading</.test(el.shadowRoot.innerHTML);
+  // One that never answers, then one that refuses
+  let refuse;
+  hass.connection.subscribeMessage = () => new Promise((_, no) => (refuse = no));
+  el._unwatchSources();
+  el._inv = { ...el._inv, cinema: "sensor.silent", outings: null };
+  el._watchSources();
+  el._render();
+  assert.ok(waits());
+  refuse({ code: "unknown_command" });
+  await wait();
+  const none = () => assert.match(el.shadowRoot.innerHTML, /card empty">Nothing to suggest/);
+  none();
+  // Asked again: still said so meanwhile
+  Date.now = () => NOW + 31000;
+  el._watchSources();
+  el._render();
+  none();
+}));
+
+test("the marquee tells the day of a film that is not today; every film can be reached", at(NOW, async () => {
+  const film = (i) => ({ id: `${i}`, title: `Film ${i}`, shows: [{ start: "2026-11-28T14:00:00", version: "VF" }] });
+  const { el, act, card } = await open({ films: { zone: cinemas.zone, cinemas: [{ code: "a", name: "The Lantern", days: { "2026-11-28": Array.from({ length: 20 }, (_, i) => film(i)) } }] } });
+  assert.match(el.shadowRoot.innerHTML, /<text[^>]*>Sat 14:00<\/text>/);
+  await act("cinema-more");
+  await act("cinema-more");
+  assert.equal((card().match(/class="ftitle"/g) || []).length, 20);
+  assert.doesNotMatch(card(), /cinema-more/);
+}));

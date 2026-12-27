@@ -308,5 +308,6 @@
   "outings_k_talk": "Разговори",
   "outings_k_party": "Прославе и игре",
   "outings_k_other": "Остало",
-  "outings_question_any": "Шта ћемо да радимо?"
+  "outings_question_any": "Шта ћемо да радимо?",
+  "outings_loading": "Учитавање"
 }

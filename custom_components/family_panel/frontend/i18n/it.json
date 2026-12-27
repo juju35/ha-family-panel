@@ -308,5 +308,6 @@
   "outings_k_talk": "Incontri",
   "outings_k_party": "Feste e giochi",
   "outings_k_other": "Altro",
-  "outings_question_any": "Che cosa facciamo?"
+  "outings_question_any": "Che cosa facciamo?",
+  "outings_loading": "Caricamento"
 }

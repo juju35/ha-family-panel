@@ -308,5 +308,6 @@
   "outings_k_talk": "Зустрічі",
   "outings_k_party": "Свята та ігри",
   "outings_k_other": "Інше",
-  "outings_question_any": "Що робитимемо?"
+  "outings_question_any": "Що робитимемо?",
+  "outings_loading": "Завантаження"
 }

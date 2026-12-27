@@ -216,3 +216,25 @@ test("past a week, an outing tells its date", at(NOW, async () => {
   await act("outing-vote", "far");
   assert.equal(el._voteDraft.choices[0], "Short films · Sat, Dec 12 18:00");
 }));
+
+test("every outing can be reached, a dozen more at a tap", at(NOW, async () => {
+  const many = Array.from({ length: 30 }, (_, i) => ({ ...outings.outings[2], id: `x${i}` }));
+  const { el, card, act, titles } = await open(votes.none, { ...outings, outings: many });
+  const seen = [titles().length];
+  while (/outing-more/.test(card())) {
+    await act("outing-more");
+    seen.push(titles().length);
+  }
+  assert.deepEqual(seen, [3, 12, 24, 30]);
+  // Another filter: from the start again
+  await el._outingAction({ action: "outing-filter", arg: "weekend" });
+  assert.equal(titles().length, 3);
+}));
+
+test("a distance picked is dropped once Sorties France looks less far", at(NOW, async () => {
+  const { el, hass, card } = await open();
+  await el._outingAction({ action: "outing-km" });
+  assert.match(card(), /class="chip sel" data-action="outing-km"[^>]*>[\s\S]*?10 km/);
+  hass.connection.pushOutings({ ...outings, radius: 5 });
+  assert.match(card(), /class="chip" data-action="outing-km"[^>]*>[\s\S]*?5 km/);
+}));

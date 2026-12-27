@@ -308,5 +308,6 @@
   "outings_k_talk": "Besedy",
   "outings_k_party": "Slávnosti a hry",
   "outings_k_other": "Iné",
-  "outings_question_any": "Čo budeme robiť?"
+  "outings_question_any": "Čo budeme robiť?",
+  "outings_loading": "Načítava sa"
 }

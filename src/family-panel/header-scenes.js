@@ -164,8 +164,10 @@ const hdOutings = (k, d) => {
   if (n) s.push(glow(262, 62, 74, 26, lit, 0.5));
   s.push(R(164, 28, 196, 25, "#33294f", 3), R(168, 32, 188, 17, "#fff8e4", 1.5));
   s.push(A("blink", [0, 2, 4, 6, 8, 10, 12].map((i) => C(171 + i * 15.2, 30, 1.2, lit)).join("")), [1, 3, 5, 7, 9, 11].map((i) => C(171 + i * 15.2, 30, 1.2, lit)).join(""));
-  if (d.film) s.push(T(d.film.time ? 240 : 262, 44.6, 11, "#33294f", d.film.name, d.film.time ? 134 : 180), d.film.time ? R(313, 34, 40, 13, "#e5574f", 3) + T(333, 44.2, 9.6, "#fff", d.film.time, 36) : "");
-  else s.push(I("movieOpen", 262, 40.5, 13, "#8f80b8"));
+  if (d.film) {
+    const w = d.film.wide ? 62 : 40;
+    s.push(T(262 - w / 2 - 2, 44.6, 11, "#33294f", d.film.name, 174 - w), R(353 - w, 34, w, 13, "#e5574f", 3), T(353 - w / 2, 44.2, 9.6, "#fff", d.film.time, w - 4));
+  } else s.push(I("movieOpen", 262, 40.5, 13, "#8f80b8"));
   s.push(R(236, 56, 52, 24, "#26304a", 1), R(239, 58, 22, 22, n ? lit : p.glass), R(263, 58, 22, 22, n ? lit : p.glass), C(259, 70, 1.1, "#26304a"), C(265, 70, 1.1, "#26304a"));
   for (const [x, sky, hill] of [[184, "#f0a35c", "#8c4a2f"], [206, "#1b2a52", "#4a5fa8"], [302, "#cfe3ee", "#7d9db3"], [324, "#4aa564", "#235e3b"]]) s.push(R(x - 1.5, 55.5, 19, 23, trim, 1.5), R(x, 57, 16, 20, sky), C(x + 11, 63, 2.6, "#fff4cf"), F(`M${x} 72q5 -5 9 -1t7 -1v7h-16Z`, hill));
   // The family on its way

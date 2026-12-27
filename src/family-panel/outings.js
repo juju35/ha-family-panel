@@ -5,7 +5,8 @@ import { FamilyPanel } from "./panel.js";
 import { FP_VOTE_CHOICES, fpLocalInput, fpVoteEnd, fpVoteIcon } from "./vote.js";
 
 const FP_OUTINGS_SHOWN = 3;
-const FP_OUTINGS_MOST = 12;
+// How many more at a tap: up to the last one
+export const FP_MORE = 12;
 const FP_SOURCE_RETRY = 30000;
 // What fills in a question starts at least this late: an hour and a half; and the shortest vote
 const FP_VOTE_AHEAD = 54e5;
@@ -124,7 +125,7 @@ Object.assign(FamilyPanel.prototype, {
     const id = this._inv?.[name];
     const sources = (this._followed ??= {});
     if (sources[name]?.on || !id || !connection?.subscribeMessage || Date.now() < (sources[name]?.again || 0)) return;
-    const token = (sources[name] = { on: true });
+    const token = (sources[name] = { on: true, refused: sources[name]?.refused });
     try {
       const off = await connection.subscribeMessage((seen) => {
         const next = JSON.stringify(seen);
@@ -135,7 +136,9 @@ Object.assign(FamilyPanel.prototype, {
       if (sources[name] === token) token.off = off;
       else off();
     } catch (_e) {
-      if (sources[name] === token) sources[name] = { again: Date.now() + FP_SOURCE_RETRY };
+      if (sources[name] !== token) return;
+      sources[name] = { again: Date.now() + FP_SOURCE_RETRY, refused: true };
+      this._refresh();
     }
   },
   _watchOutings() {
@@ -147,6 +150,13 @@ Object.assign(FamilyPanel.prototype, {
   },
   _seenOf(name) {
     return FP_SOURCES_SEEN.get(this._inv?.[name])?.seen || null;
+  },
+  /** Whether a source set up has yet to answer; not one that refused, asked again later. */
+  _waitsFor(name) {
+    return !!this._inv?.[name] && !this._seenOf(name) && !this._followed?.[name]?.refused;
+  },
+  _outNone() {
+    return fpT(["outings", "cinema"].some((name) => this._waitsFor(name)) ? "outings_loading" : "outings_none");
   },
   _outSeen() {
     return this._seenOf("outings");
@@ -192,7 +202,9 @@ Object.assign(FamilyPanel.prototype, {
   },
   /** The filters of the card, as on the cards of Sorties France: kept until the panel is left. */
   _outFilters() {
-    return { weekend: true, children: false, km: null, kinds: [], ...this._outFilter };
+    const f = { weekend: true, children: false, km: null, kinds: [], ...this._outFilter };
+    // Sorties France may look less far than the distance picked since
+    return { ...f, km: f.km < this._outSeen()?.radius ? f.km : null };
   },
   _outPills(now) {
     const seen = this._outSeen();
@@ -221,7 +233,7 @@ Object.assign(FamilyPanel.prototype, {
   _outShown(now) {
     // Those in the question being written stay, whatever else comes
     const keep = this._voteDraft ? this._outSeen()?.outings.filter((o) => this._voteDraft.choices.includes(this._outChoice(o))).map((o) => o.id) : [];
-    return fpOutings(this._outSeen(), now, { kids: this._inv.children.length > 0, shown: this._outAll ? FP_OUTINGS_MOST : FP_OUTINGS_SHOWN, keep, ...this._outFilters() });
+    return fpOutings(this._outSeen(), now, { kids: this._inv.children.length > 0, shown: this._outMore || FP_OUTINGS_SHOWN, keep, ...this._outFilters() });
   },
   /** Can an outing be put to the vote: enough people, and no other question running. */
   _outMayVote() {
@@ -251,9 +263,9 @@ Object.assign(FamilyPanel.prototype, {
         return `<div class="out" style="--c:var(--fp-${FP_OUTINGS_COLORS[o.kind] || "accent"})"><span class="vic">${fpOutingIcon(FP_OUTINGS_ICONS[o.kind] || FP_OUTINGS_ICONS.other, 22)}</span><span class="t">${title}<span class="small muted">${fpEsc(line)}</span></span>${vote || calendar ? `<span class="btns">${vote}${calendar}</span>` : ""}</div>`;
       })
       .join("");
-    const more = Math.min(total, FP_OUTINGS_MOST) - list.length;
+    const more = total - list.length;
     const failed = this._outError ? `<p class="note" role="alert" style="color:var(--fp-bad);margin:10px 0 0">${fpEsc(this._outError)}</p>` : "";
-    return `<div class="card outings"><div class="h"><b>${fpEsc(fpT(weekend ? "outings_title" : "tab_outings"))}</b><span class="small muted">${total}</span></div>${this._outPills(now)}${rows || `<div class="empty">${fpEsc(fpT(weekend ? "outings_none_weekend" : "outings_none_days"))}</div>`}${failed}${more > 0 && !this._outAll ? `<button class="omore" data-action="outing-more">${fpEsc(fpT("outings_more", { n: more }))}</button>` : ""}</div>`;
+    return `<div class="card outings"><div class="h"><b>${fpEsc(fpT(weekend ? "outings_title" : "tab_outings"))}</b><span class="small muted">${total}</span></div>${this._outPills(now)}${rows || `<div class="empty">${fpEsc(fpT(weekend ? "outings_none_weekend" : "outings_none_days"))}</div>`}${failed}${more > 0 ? `<button class="omore" data-action="outing-more">${fpEsc(fpT("outings_more", { n: more }))}</button>` : ""}</div>`;
   },
 
   async _outingAction(d) {
@@ -274,7 +286,7 @@ Object.assign(FamilyPanel.prototype, {
     const f = this._outFilters();
     const filter = (changes) => {
       this._outFilter = { ...this._outFilter, ...changes };
-      this._outAll = false;
+      this._outMore = 0;
       this._render();
     };
     if (d.action === "outing-filter") filter({ [d.arg]: !f[d.arg] });
@@ -287,7 +299,7 @@ Object.assign(FamilyPanel.prototype, {
       this._outKinds = !this._outKinds;
       this._render();
     } else if (d.action === "outing-more") {
-      this._outAll = true;
+      this._outMore = (this._outMore || 0) + FP_MORE;
       this._render();
     } else if (d.action === "outing-vote" && o && this._outMayVote()) {
       const option = (x) => ({ text: this._outChoice(x), at: Date.parse(x.start) });

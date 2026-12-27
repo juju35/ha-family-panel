@@ -308,5 +308,6 @@
   "outings_k_talk": "Föredrag",
   "outings_k_party": "Fester och spel",
   "outings_k_other": "Övrigt",
-  "outings_question_any": "Vad ska vi göra?"
+  "outings_question_any": "Vad ska vi göra?",
+  "outings_loading": "Läser in"
 }

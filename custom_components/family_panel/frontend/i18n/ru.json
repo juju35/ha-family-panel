@@ -308,5 +308,6 @@
   "outings_k_talk": "Встречи",
   "outings_k_party": "Праздники и игры",
   "outings_k_other": "Другое",
-  "outings_question_any": "Чем займёмся?"
+  "outings_question_any": "Чем займёмся?",
+  "outings_loading": "Загрузка"
 }

@@ -308,5 +308,6 @@
   "outings_k_talk": "Sarunas",
   "outings_k_party": "Svētki un spēles",
   "outings_k_other": "Citi",
-  "outings_question_any": "Ko darīsim?"
+  "outings_question_any": "Ko darīsim?",
+  "outings_loading": "Ielādē"
 }

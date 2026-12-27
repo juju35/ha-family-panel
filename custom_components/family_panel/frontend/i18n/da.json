@@ -308,5 +308,6 @@
   "outings_k_talk": "Foredrag",
   "outings_k_party": "Fester og spil",
   "outings_k_other": "Andet",
-  "outings_question_any": "Hvad skal vi lave?"
+  "outings_question_any": "Hvad skal vi lave?",
+  "outings_loading": "Indlæser"
 }
