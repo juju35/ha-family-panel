@@ -65,13 +65,19 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
       await frames(20);
       const inside = (s) => el.shadowRoot.querySelector(s);
       const out = [];
+      // The page is written in place: a node carries a mark that no markup has, gone once it is written again.
+      const mark = (node) => {
+        node.setAttribute("data-was", "");
+        return node;
+      };
+      const marked = (node) => node.hasAttribute("data-was");
       const at = async (name, change) => {
         await frames(3);
         const before = window.scrollY;
-        const main = inside("main");
+        const main = mark(inside("main"));
         await change();
         await frames(4);
-        out.push({ name, redrawn: inside("main") !== main, before, after: window.scrollY });
+        out.push({ name, redrawn: inside("main") === main && !marked(main), before, after: window.scrollY });
       };
       window.scrollTo(0, 420);
       // The same heights before and after: another count, another state
@@ -85,7 +91,7 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
       await at("a film added", () => inside('[data-action="cinema-add"]').click());
       await at("the films", () => pushFilms(JSON.parse(JSON.stringify(cinemas).replace('"runtime":92', '"runtime":95'))));
       // The sheet of a film: the page under it stays, is drawn once it is closed, and the focus comes back
-      const under = inside("main");
+      const under = mark(inside("main"));
       const place = window.scrollY;
       inside('.ftitle[data-film="fox"]').click();
       await frames(4);
@@ -101,19 +107,19 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
       film.focus = el.shadowRoot.activeElement.shadowRoot.activeElement === days()[2];
       pushOutings({ ...outings, added: [] });
       await frames(4);
-      film.still = inside("main") === under;
+      film.still = inside("main") === under && marked(under);
       sheet().dispatchEvent(new Event("cancel", { cancelable: true }));
       await frames(4);
-      Object.assign(film, { closed: !sheet(), drawn: inside("main") !== under, back: el.shadowRoot.activeElement?.dataset.film, moved: window.scrollY - place });
+      Object.assign(film, { closed: !sheet(), drawn: !marked(under), back: el.shadowRoot.activeElement?.dataset.film, moved: window.scrollY - place });
       // The list of the cinemas, open: what comes waits for it
-      const list = inside("select[data-cinema]");
+      const list = mark(inside("select[data-cinema]"));
       list.focus({ preventScroll: true });
       pushFilms(cinemas);
       await frames(4);
-      const opened = inside("select[data-cinema]") === list;
+      const opened = inside("select[data-cinema]") === list && marked(list);
       list.blur();
       await new Promise((r) => setTimeout(r, 400));
-      const drawnAfter = inside("select[data-cinema]") !== list;
+      const drawnAfter = !marked(list);
       window.scrollTo(0, 1e6);
       await at("the end of the page", () => push(votes.tablet));
       push(votes.none);
@@ -131,14 +137,14 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
       window.scrollTo(0, 60);
       await frames(4);
       await at("the form", () => inside('[data-action="vote-new"]').click());
-      const field = inside('[data-vote="question"]');
+      const field = mark(inside('[data-vote="question"]'));
       field.value = "Film";
       field.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
       el.hass = { ...hass, states: { ...states, "person.alex": { ...states["person.alex"], last_updated: "2026-11-26T16:02:00Z" } } };
       const typing = { focused: el.shadowRoot.activeElement === field, same: inside('[data-vote="question"]') === field };
       field.blur();
       await new Promise((r) => setTimeout(r, 400));
-      return { out, film, opened, drawnAfter, widths, typing, kept: inside('[data-vote="question"]').value, redrawn: inside('[data-vote="question"]') !== field };
+      return { out, film, opened, drawnAfter, widths, typing, kept: inside('[data-vote="question"]').value, redrawn: !marked(field) };
     },
     { cinemas, inventory, outings, services, states, votes },
   );
