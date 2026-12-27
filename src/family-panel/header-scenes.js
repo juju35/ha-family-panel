@@ -1,6 +1,6 @@
 // ── The top bar's scenes ──
 // One per tab: the house in the morning, the school's front, the library bus, the week's planner, the kitchen, the
-// laundry and its star chart, the children's living room, the hall and its keys. `k` is the drawing kit (hdKit), `d` what
+// laundry and its star chart, the market and the cinema, the children's living room, the hall and its keys. `k` is the drawing kit (hdKit), `d` what
 // the tab says (hdFacts); each gives its wall (day and night), what is behind it, its picture and the part kept on a phone.
 const HD_CROWD = [{ top: "#f2a63d", bag: "#2f80ed" }, { top: "#4aa564", hair: "#d9a441", long: true, bag: "#e5574f" }, { top: "#3f8fe0", hair: "#2b2320", skin: "#a8714b", bag: "#f2b03d" }];
 
@@ -149,6 +149,34 @@ const hdScreens = (k, d) => {
   return { wall: ["#efe9fd", "#d8cbf6", "#2a2348", "#1a1531"], back: backdrop({ pattern: "stripe" }), scene: s.join(""), focus: [468, 84] };
 };
 
+const hdOutings = (k, d) => {
+  const { night, p, R, C, F, L, G, A, T, I, glow, shade, box, mark, tag, kid, sun, moon, cloud, tree, bush, backdrop, stars } = k;
+  const n = night;
+  const s = [n ? moon(22, 16, 6.5) : sun(22, 18, 8), cloud(128, 18, 0.6), tree(30, 80, 1.2)];
+  // The market stall and its crates
+  s.push(shade(100, 80, 44), R(62, 30, 3, 50, p.wood2), R(136, 30, 3, 50, p.wood2), box(60, 56, 81, 24, p.wood, 2), L("M60 64H141M60 72H141", p.wood2, 1));
+  for (const [x, color] of [[66, "#e2574c"], [84, "#f2b03d"], [102, "#4aa564"], [120, "#8f6bd0"]]) s.push(R(x - 1, 51, 17, 6, p.wood3, 1), [0, 1, 2, 3].map((i) => C(x + 1.8 + i * 3.9, 50.4, 2.6, color)).join(""), [0, 1, 2].map((i) => C(x + 3.7 + i * 3.9, 46.6, 2.5, color)).join(""));
+  for (let i = 0; i < 6; i++) s.push(F(`M${56 + i * 15} 34L${60 + i * 13.6} 17h13.6L${71 + i * 15} 34q-7.5 6 -15 0Z`, i % 2 ? "#fff" : "#e5574f"));
+  // The cinema: its marquee tells the next film
+  const [wall, side, trim] = n ? ["#4b3f73", "#3d335f", "#8f7fd0"] : ["#7b5bd6", "#6847c4", "#cfc2f7"];
+  const lit = "#ffe08a";
+  s.push(shade(262, 80, 104), box(172, 22, 180, 58, wall, 3), R(172, 22, 180, 4, trim, 2), R(226, 4, 72, 22, side, 4), T(262, 19.4, 11, "#fff", d.cinema, 64));
+  if (n) s.push(glow(262, 62, 74, 26, lit, 0.5));
+  s.push(R(164, 28, 196, 25, "#33294f", 3), R(168, 32, 188, 17, "#fff8e4", 1.5));
+  s.push(A("blink", [0, 2, 4, 6, 8, 10, 12].map((i) => C(171 + i * 15.2, 30, 1.2, lit)).join("")), [1, 3, 5, 7, 9, 11].map((i) => C(171 + i * 15.2, 30, 1.2, lit)).join(""));
+  if (d.film) {
+    const w = d.film.wide ? 62 : 40;
+    s.push(T(262 - w / 2 - 2, 44.6, 11, "#33294f", d.film.name, 174 - w), R(353 - w, 34, w, 13, "#e5574f", 3), T(353 - w / 2, 44.2, 9.6, "#fff", d.film.time, w - 4));
+  } else s.push(I("movieOpen", 262, 40.5, 13, "#8f80b8"));
+  s.push(R(236, 56, 52, 24, "#26304a", 1), R(239, 58, 22, 22, n ? lit : p.glass), R(263, 58, 22, 22, n ? lit : p.glass), C(259, 70, 1.1, "#26304a"), C(265, 70, 1.1, "#26304a"));
+  for (const [x, sky, hill] of [[184, "#f0a35c", "#8c4a2f"], [206, "#1b2a52", "#4a5fa8"], [302, "#cfe3ee", "#7d9db3"], [324, "#4aa564", "#235e3b"]]) s.push(R(x - 1.5, 55.5, 19, 23, trim, 1.5), R(x, 57, 16, 20, sky), C(x + 11, 63, 2.6, "#fff4cf"), F(`M${x} 72q5 -5 9 -1t7 -1v7h-16Z`, hill));
+  // The family on its way
+  s.push(bush(372, 80, 1), kid(396, 80, 1.42, { top: "#c2417f", leg: "#6b2d57", hair: "#8a4a24", long: true }), kid(424, 80, 1, { top: "#f2a63d" }), kid(447, 80, 0.86, { top: "#4aa564", hair: "#d9a441", long: true, wave: true }), G(462, 47, 1, L("M-5 -2L0 -14", n ? "#c8d2e0" : "#7b8794", 0.9) + A("float", F("M0 -14l-2 3h4Z", "#d93838") + C(0, -23, 8.5, "#e5574f") + C(-3, -26, 2.2, "#fff", 'opacity=".5"'))));
+  // The signpost: how many outings this weekend
+  s.push(R(507, 14, 4, 66, p.wood2, 1.5), F("M484 20H534L543 29L534 38H484Z", p.wood), F("M484 20H534L536 22H484Z", "#fff", 'opacity=".35"'), I("star", 497, 29, 13, "#fff"), T(518, 33.6, 13, "#fff", String(d.outings), 24), F("M534 44H490L481 51.5L490 59H534Z", p.wood3), I("ticket", 511, 51.5, 13, p.wood2), tree(549, 80, 0.72));
+  return { wall: ["#a6d8f8", "#eaf7fe", "#14233f", "#33507a"], back: stars() + backdrop({ floor: "concrete", skirt: false, hills: n ? ["#1f4a3a", "#1a3f31"] : ["#c9e8b4", "#a3d684"] }), scene: s.join(""), focus: [434, 110] };
+};
+
 const hdSettings = (k, d) => {
   const { night, p, R, C, L, A, TL, T, I, box, card, toggle, backdrop } = k;
   const s = [];
@@ -170,4 +198,4 @@ const hdSettings = (k, d) => {
   return { wall: ["#f0f1f6", "#d8dce8", "#262b3a", "#181c28"], back: backdrop({ pattern: "plank" }), scene: s.join(""), focus: [470, 88] };
 };
 
-export const HD_SCENES = { today: hdToday, school: hdSchool, library: hdLibrary, agenda: hdAgenda, meals: hdMeals, chores: hdChores, screens: hdScreens, settings: hdSettings };
+export const HD_SCENES = { today: hdToday, school: hdSchool, library: hdLibrary, agenda: hdAgenda, meals: hdMeals, chores: hdChores, outings: hdOutings, screens: hdScreens, settings: hdSettings };

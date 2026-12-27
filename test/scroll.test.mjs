@@ -59,8 +59,7 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
         },
       };
       const el = document.createElement("family-panel");
-      el.route = { path: "/today" };
-      el._view = "outings";
+      el.route = { path: "/outings" };
       document.body.appendChild(el);
       el.hass = hass;
       await frames(20);

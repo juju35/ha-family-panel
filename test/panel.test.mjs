@@ -27,7 +27,7 @@ const open = async (tab, hass = makeHass()) => {
 
 test("the panel is defined and its version follows the integration", () => {
   assert.ok(defined.get("family-panel"));
-  assert.equal(fp.FAMILY_PANEL_VERSION, "2.8.0");
+  assert.equal(fp.FAMILY_PANEL_VERSION, "2.9.0");
 });
 
 test("Today: the header, the children, tonight and the meals", async () => {
@@ -51,7 +51,7 @@ test("Today: the header, the children, tonight and the meals", async () => {
     assert.match(html, /Judo · Alex/);
     assert.match(html, /23 days/);
     // Every tab, the active one marked
-    assert.equal((html.match(/class="tab( active)?"/g) || []).length, 8);
+    assert.equal((html.match(/class="tab( active)?"/g) || []).length, 9);
     assert.match(html, /class="tab active"[^>]*data-tab="today"/);
   } finally {
     Date.now = realNow;
@@ -213,7 +213,7 @@ test("Today deduplicates shared ENT ONE messages and homework across siblings", 
 });
 
 test("Native subviews render inside their section without a card or dialog", async () => {
-  for (const [tab,view] of [["agenda","list"],["school","work"],["meals","menu"],["chores","lists"],["today","dates"]]) {
+  for (const [tab,view] of [["agenda","list"],["school","work"],["meals","menu"],["chores","lists"],["agenda","dates"]]) {
     const panel = await open(tab);
     panel._view = view;
     panel._render();
@@ -288,6 +288,6 @@ test("the texts of the top bar's pictures are escaped", async () => {
   const evil = '<img src=x onerror="1">';
   const swap = (v, key) => (typeof v === "string" ? (/name|summary|title|subject|description|message/.test(key) ? evil : v) : Array.isArray(v) ? v.map((x) => swap(x, key)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x, k)])) : v);
   const hass = makeHass({ states: swap(states, ""), callApi: async (...a) => swap(await makeHass().callApi(...a), "") });
-  for (const tab of ["today", "school", "library", "agenda", "meals", "chores", "screens", "settings"])
+  for (const tab of ["today", "school", "library", "agenda", "meals", "chores", "outings", "screens", "settings"])
     assert.doesNotMatch((await open(tab, hass)).shadowRoot.innerHTML.split('<nav class="tabs"')[0], /<img/, tab);
 });

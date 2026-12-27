@@ -11,8 +11,9 @@
  * English is built in; the other languages are loaded on demand from /family_panel/i18n/<lang>.json.
  */
 
-export const FAMILY_PANEL_VERSION = "2.8.0";
-export const FP_TABS = ["today", "school", "library", "agenda", "meals", "chores", "screens", "settings"];
+export const FAMILY_PANEL_VERSION = "2.9.0";
+// Every day first, then the weekend, then what is looked at now and then
+export const FP_TABS = ["today", "agenda", "school", "meals", "chores", "outings", "library", "screens", "settings"];
 export const FP_ACCENT = "#7c4ddb";
 // One colour per calendar, in order, for the agenda and the timeline
 export const FP_PALETTE = ["#7c4ddb", "#0e9aa7", "#1e8e5a", "#c77700", "#2f6fde", "#d93838"];
@@ -45,6 +46,7 @@ export const FP_EN = {
   tab_agenda: "Agenda",
   tab_meals: "Meals",
   tab_chores: "Chores",
+  tab_outings: "Outings",
   tab_screens: "Screens",
   tab_settings: "Settings",
   refresh: "Refresh",
@@ -288,7 +290,27 @@ export const FP_EN = {
   outings_from: "From {a} years",
   outings_ages: "{a} to {b} years",
   outings_failed: "Home Assistant refused: {msg}",
-  outings_view: "Outings",
+  outings_weekend: "This weekend",
+  outings_children: "Children",
+  outings_none_days: "Nothing in the coming days",
+  outings_none_weekend: "Nothing this weekend with these filters",
+  outings_kinds: "Types",
+  outings_k_market: "Markets",
+  outings_k_workshop: "Workshops",
+  outings_k_reading: "Reading and tales",
+  outings_k_music: "Music",
+  outings_k_show: "Shows",
+  outings_k_cinema: "Cinema",
+  outings_k_exhibition: "Exhibitions",
+  outings_k_sport: "Sport",
+  outings_k_nature: "Nature and walks",
+  outings_k_visit: "Visits",
+  outings_k_talk: "Talks",
+  outings_k_party: "Fairs and games",
+  outings_k_other: "Other",
+  outings_question_any: "What shall we do?",
+  outings_loading: "Loading",
+  outings_none: "Nothing to suggest for now",
   outings_home: "This weekend and at the cinema",
   outings_count: "Outings: {n}",
   cinema_count: "Films: {n}",

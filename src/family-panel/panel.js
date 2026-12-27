@@ -75,7 +75,7 @@ export const fpRing = (pct, color, size, inner, stroke = 4) => {
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="color-mix(in srgb, ${color} 18%, transparent)" stroke-width="${stroke}"/>
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${((p / 100) * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg><span class="rin">${inner}</span></span>`;
 };
-// The tabs' icons in the folded bar (Material Design Icons, filled): home, school, bookshelf, calendar, food, check, cellphone, cog
+// The tabs' icons in the folded bar (Material Design Icons, filled): home, school, bookshelf, calendar, food, check, ticket, cellphone, cog
 const FP_TAB_ICONS = {
   today: "M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z",
   school: "M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z",
@@ -83,6 +83,7 @@ const FP_TAB_ICONS = {
   agenda: "M15,13H16.5V15.82L18.94,17.23L18.19,18.53L15,16.69V13M19,8H5V19H9.67C9.24,18.09 9,17.07 9,16A7,7 0 0,1 16,9C17.07,9 18.09,9.24 19,9.67V8M5,21C3.89,21 3,20.1 3,19V5C3,3.89 3.89,3 5,3H6V1H8V3H16V1H18V3H19A2,2 0 0,1 21,5V11.1C22.24,12.36 23,14.09 23,16A7,7 0 0,1 16,23C14.09,23 12.36,22.24 11.1,21H5M16,11.15A4.85,4.85 0 0,0 11.15,16C11.15,18.68 13.32,20.85 16,20.85A4.85,4.85 0 0,0 20.85,16C20.85,13.32 18.68,11.15 16,11.15Z",
   meals: "M11,9H9V2H7V9H5V2H3V9C3,11.12 4.66,12.84 6.75,12.97V22H9.25V12.97C11.34,12.84 13,11.12 13,9V2H11V9M16,6V14H18.5V22H21V2C18.24,2 16,4.24 16,6Z",
   chores: "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z",
+  outings: "M15.58,16.8L12,14.5L8.42,16.8L9.5,12.68L6.21,10L10.46,9.74L12,5.8L13.54,9.74L17.79,10L14.5,12.68M20,12C20,10.89 20.9,10 22,10V6C22,4.89 21.1,4 20,4H4A2,2 0 0,0 2,6V10C3.11,10 4,10.9 4,12A2,2 0 0,1 2,14V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V14A2,2 0 0,1 20,12Z",
   screens: "M17,19H7V5H17M17,1H7C5.89,1 5,1.89 5,3V21A2,2 0 0,0 7,23H17A2,2 0 0,0 19,21V3C19,1.89 18.1,1 17,1Z",
   settings: "M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z",
 };
@@ -94,7 +95,7 @@ export const FP_CALENDAR_PIC = `<svg width="52" height="52" viewBox="0 0 58 58" 
 
 export class FamilyPanel extends HTMLElement {
   static STYLE = `
-    .fp-tools {scroll-margin-top:120px;display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+    .fp-tools {display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
     .fp-tools button {border:1px solid color-mix(in srgb,var(--fp-accent) 24%,transparent);background:var(--card-background-color);color:var(--fp-accent);padding:9px 15px;border-radius:20px;cursor:pointer;font-family:inherit;font-weight:600}
     .fp-tools button:hover {background:color-mix(in srgb,var(--fp-accent) 12%,transparent)}
     .fp-tools button[aria-pressed=true] {border-color:var(--fp-accent);box-shadow:inset 0 0 0 1px var(--fp-accent)}
@@ -486,8 +487,9 @@ export class FamilyPanel extends HTMLElement {
     const attention = this._handle(kids, now).length;
     const tomorrow = this._schoolClosedTomorrow ? { school: false, first: "" } : fpSchoolTomorrow(this._hass, kids, this._inv.workday);
     const night = this._night();
-    // The Library tab only where a library is found
-    const tabs = FP_TABS.filter((t) => t !== "library" || this._inv.library?.length);
+    // The Library and Outings tabs only where their sources are found
+    const shown = { library: this._inv.library?.length, outings: this._inv.outings || this._inv.cinema };
+    const tabs = FP_TABS.filter((t) => !(t in shown) || shown[t]);
     if (!tabs.includes(this._tab)) this._tab = "today";
     const sections = {
       today: () => this._today(kids, tomorrow, now),
@@ -496,6 +498,7 @@ export class FamilyPanel extends HTMLElement {
       agenda: () => this._agenda(now),
       meals: () => this._mealsTab(now),
       chores: () => this._choresTab(),
+      outings: () => this._outingsTab(now),
       screens: () => this._screensTab(kids),
       settings: () => this._settings(kids),
     };
@@ -513,8 +516,8 @@ export class FamilyPanel extends HTMLElement {
     const own = this._tab !== "today";
     const head = hdHeader(this, this._tab, night, { kids, tomorrow, now, closure });
     // A question waiting for this user comes first: it has an end
-    const vote = !own && this._voteData && fpVote(this._voteData, now)?.waits;
-    const [tone, status] = own ? head.pill : vote ? ["vote", fpT("vote_running")] : attention ? ["warn", fpT("to_handle", { n: attention })] : ["ok", fpT("all_good")];
+    const vote = (!own || this._tab === "outings") && this._voteData && fpVote(this._voteData, now)?.waits;
+    const [tone, status] = vote ? ["vote", fpT("vote_running")] : own ? head.pill : attention ? ["warn", fpT("to_handle", { n: attention })] : ["ok", fpT("all_good")];
     const line = own ? `<span class="s" title="${fpEsc(head.line)}">${fpEsc(head.line)}</span>` : subtitle;
     const html = `<style>${FamilyPanel.STYLE}${HD_STYLE}${FP_PHONE_CSS}</style>
       <div class="banner at-${this._tab}${night ? " night" : ""}" style="${head.style}">${head.picture}
@@ -533,7 +536,16 @@ export class FamilyPanel extends HTMLElement {
     if (soft && html === this._drawn) return;
     this._drawn = html;
     this._fold?.detach();
+    const slid = this.shadowRoot.querySelector(".tabs")?.scrollLeft;
     this.shadowRoot.innerHTML = html;
+    // The tabs stay where they were slid; another one chosen is brought into sight
+    const bar = this.shadowRoot.querySelector(".tabs");
+    const active = bar?.querySelector(".active");
+    if (active) {
+      if (this._tabShown === this._tab) bar.scrollLeft = slid;
+      else if (bar.scrollWidth > bar.clientWidth) bar.scrollLeft = active.offsetLeft - bar.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+      this._tabShown = this._tab;
+    }
     const menu = this.shadowRoot.querySelector("ha-menu-button");
     if (menu) {
       menu.hass = this._hass;
@@ -674,8 +686,6 @@ export class FamilyPanel extends HTMLElement {
     if (d.action === "view") {
       this._view = d.view;
       this._render();
-      // Opened from further down the page: its first cards, not its middle
-      if (el.classList.contains("outline")) this.shadowRoot.querySelector(".fp-tools")?.scrollIntoView?.({ block: "nearest" });
       return;
     }
     if (d.action && (await this._richAction(d, el))) return;

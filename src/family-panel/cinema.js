@@ -1,13 +1,12 @@
-// ── What is on at the cinema, on the Today tab: a showing to put to the family's vote or in the calendar ──
+// ── The Outings tab, and what is on at the cinema: a showing to put to the family's vote or in the calendar ──
 // Read from Cinema Showtimes over its own subscription (what its cards show); nothing is asked of the cinemas from here.
 // The model (fpCinema) is a pure function.
 import { fpAddDays, fpEsc, fpT, fpTime, fpWeekday } from "./core.js";
 import { fpDayAfter, fpDayIn, fpFilmDays, fpFilmLength, fpFilmPicture, fpFilmsOn, fpZone } from "./film-sheet.js";
-import { FP_OUTINGS_ICONS, fpOutingIcon } from "./outings.js";
+import { FP_MORE, FP_OUTINGS_ICONS, fpOutingIcon } from "./outings.js";
 import { FamilyPanel } from "./panel.js";
 
 const FP_CINEMA_SHOWN = 3;
-const FP_CINEMA_MOST = 12;
 // A week: beyond, the day's name alone would not say which one
 const FP_CINEMA_DAYS = 7;
 // A film without its length given
@@ -89,17 +88,16 @@ Object.assign(FamilyPanel.prototype, {
     );
   },
 
-  /** Today's view of the outings and the films: the family's question first, which both fill in. */
-  _outingsView(now) {
+  /** The outings and the films: the family's question first, which both fill in. */
+  _outingsTab(now) {
+    const outings = this._outingsCard(now);
     const cinema = this._cinemaCard(now);
-    return `<div class="outview"><div class="col">${this._voteCard(now)}${this._outingsCard(now)}</div>${cinema ? `<div class="col">${cinema}</div>` : ""}</div>`;
+    const none = outings || cinema ? "" : `<div class="card empty">${fpEsc(this._outNone())}</div>`;
+    return `<div class="outview"><div class="col">${this._voteCard(now)}${outings}${none}</div>${cinema ? `<div class="col">${cinema}</div>` : ""}</div>`;
   },
-  _hasOutings(now) {
-    return this._outShown(now).total > 0 || !!this._cineNow(now).day;
-  },
-  /** The line of the overview that opens it: how many outings this weekend, how many films, which day and at which cinema. */
+  /** The line of Today that opens the Outings tab: how many outings this weekend, how many films, which day and at which cinema. */
   _outingsLine(now) {
-    const outings = this._outShown(now).total;
+    const outings = this._outWeekend(now).total;
     const { cinema, day } = this._cineNow(now);
     if (!outings && !day) return "";
     const title = outings && day ? "outings_home" : day ? "cinema_title" : "outings_title";
@@ -107,7 +105,7 @@ Object.assign(FamilyPanel.prototype, {
       outings ? fpT("outings_count", { n: outings }) : "",
       day ? `${fpT("cinema_count", { n: day.films.length })} (${this._cineDay(day.key, now, "long").toLocaleLowerCase()}, ${cinema.name})` : "",
     ].filter(Boolean).join(" · ");
-    return `<button class="card outline" data-action="view" data-view="outings"><span class="vic">${fpOutingIcon(FP_OUTINGS_ICONS[outings ? "other" : "cinema"], 22)}</span><span class="t"><b>${fpEsc(fpT(title))}</b><span class="small muted">${fpEsc(counts)}</span></span>${fpOutingIcon(FP_CINEMA_OPEN, 22)}</button>`;
+    return `<button class="card outline" data-action="open-outings"><span class="vic">${fpOutingIcon(FP_OUTINGS_ICONS[outings ? "other" : "cinema"], 22)}</span><span class="t"><b>${fpEsc(fpT(title))}</b><span class="small muted">${fpEsc(counts)}</span></span>${fpOutingIcon(FP_CINEMA_OPEN, 22)}</button>`;
   },
   _cineDay(key, now, style) {
     const zone = fpZone(this._seenOf("cinema"));
@@ -120,7 +118,7 @@ Object.assign(FamilyPanel.prototype, {
     if (!day) return "";
     const target = this._eventCalendar();
     const chip = (on, data, text) => `<button class="chip${on ? " sel" : ""}" aria-pressed="${on}" ${data}>${text}</button>`;
-    const list = day.films.slice(0, this._cineAll ? FP_CINEMA_MOST : FP_CINEMA_SHOWN);
+    const list = day.films.slice(0, this._cineMore || FP_CINEMA_SHOWN);
     const rows = list.map((f) => {
       const show = this._cineShow(f);
       const versions = new Set(f.shows.map((s) => s.version).filter(Boolean));
@@ -140,7 +138,7 @@ Object.assign(FamilyPanel.prototype, {
       ? `<select data-cinema aria-label="${fpEsc(fpT("cinema_title"))}">${cinemas.map((c) => `<option value="${fpEsc(c.code)}"${c === cinema ? " selected" : ""}>${fpEsc(c.name)}</option>`).join("")}</select>`
       : `<span class="small muted">${fpEsc(cinema.name)}</span>`;
     const days = cinema.days.length > 1 ? `<div class="seg">${cinema.days.map((d) => chip(d === day, `data-action="cinema-day" data-day="${fpEsc(d.key)}"`, fpEsc(this._cineDay(d.key, now, "short")))).join("")}</div>` : "";
-    const more = Math.min(day.films.length, FP_CINEMA_MOST) - list.length;
+    const more = day.films.length - list.length;
     const failed = this._cineError ? `<p class="note" role="alert" style="color:var(--fp-bad);margin:10px 0 0">${fpEsc(this._cineError)}</p>` : "";
     return `<div class="card cinema"><div class="h"><b>${fpEsc(fpT("cinema_title"))}</b>${where}</div>${days}${rows.join("")}${failed}${more > 0 ? `<button class="omore" data-action="cinema-more">${fpEsc(fpT("outings_more", { n: more }))}</button>` : ""}</div>`;
   },
@@ -151,7 +149,7 @@ Object.assign(FamilyPanel.prototype, {
     const model = this._cineNow(now);
     const film = model.day?.films.find((f) => String(f.id) === d.film);
     if (d.action === "cinema-more") {
-      this._cineAll = true;
+      this._cineMore = (this._cineMore || 0) + FP_MORE;
       this._render();
     } else if (d.action === "cinema-day") {
       this._cineAt = { cinema: model.cinema?.code, day: d.day };
@@ -167,9 +165,10 @@ Object.assign(FamilyPanel.prototype, {
       this._render();
     } else if (d.action === "cinema-vote" && film && this._outMayVote()) {
       const option = (f) => this._cineOption(f, this._cineShow(f), model);
-      if (this._voteDraft) this._voteToggle(option(film));
+      const opened = !this._voteDraft;
+      if (!opened) this._voteToggle(option(film));
       else this._voteWith(fpT("cinema_question"), [film, ...model.day.films.filter((f) => f !== film)].map(option), now);
-      this._showVote();
+      this._showVote(opened);
     } else if (d.action === "cinema-add" && film && !this._cineAdding && this._eventCalendar()) {
       await this._cineAdd(film, this._cineShow(film), model.cinema);
     }
