@@ -32,8 +32,7 @@ const open = async ({ films = cinemas, inv = {}, vote = votes.none, admin = true
       calls.push(args);
     },
   };
-  el.route = { path: "/today" };
-  el._view = "outings";
+  el.route = { path: "/outings" };
   el.hass = hass;
   await wait();
   const card = () => /<div class="card cinema">[\s\S]*?(?=<div class="card |<\/main>)/.exec(el.shadowRoot.innerHTML)?.[0] || "";
@@ -196,20 +195,23 @@ test("what comes from outside is escaped, only https is linked or shown", at(NOW
   assert.match((await open({ films: one({ ...film, poster: "https://cinema.example/p.jpg" }) })).card(), /<img src="https:\/\/cinema.example\/p.jpg"/);
 }));
 
-test("the overview keeps one line, which opens the view; the question is on both", at(NOW, async () => {
-  const { el } = await open({ out: outings, vote: votes.own });
+test("a tab of its own, with its top bar; Today keeps one line that opens it, no sub-tabs", at(NOW, async () => {
+  const { el } = await open({ out: outings, vote: votes.tablet });
   const html = () => el.shadowRoot.innerHTML;
-  assert.match(html(), /data-view="outings">Outings<[\s\S]*card vote[\s\S]*card outings[\s\S]*card cinema/);
-  el._view = "home";
-  el._render();
-  assert.match(html(), /card vote[\s\S]*data-view="outings"><span class="vic">[\s\S]*This weekend and at the cinema<\/b><span class="small muted">Outings: 6 · Films: 4 \(today, The Lantern\)/);
-  assert.doesNotMatch(html(), /card outings|card cinema/);
+  for (const part of [/banner at-outings/, /The Fox and the/, />18:15</, /1 vote in progress/, /card vote[\s\S]*card outings[\s\S]*card cinema/]) assert.match(html().replace(/<style>[\s\S]*?<\/style>/, ""), part);
+  assert.deepEqual([...html().matchAll(/class="tab[^"]*" role="tab"[^>]*data-tab="(\w+)"/g)].map((m) => m[1]), ["today", "agenda", "school", "meals", "chores", "outings", "library", "screens", "settings"]);
+  el._openTab("today");
+  assert.match(html(), /card vote[\s\S]*data-action="open-outings"><span class="vic">[\s\S]*This weekend and at the cinema<\/b><span class="small muted">Outings: 6 · Films: 4 \(today, The Lantern\)/);
+  assert.doesNotMatch(html(), /card outings|card cinema|class="fp-tools"/);
+  await el._outingAction({ action: "open-outings" });
+  assert.equal(el._tab, "outings");
   const films = (await open({ inv: { outings: null } })).el;
-  films._view = "home";
-  films._render();
+  assert.match(films.shadowRoot.innerHTML, /class="pill ok"[^>]*><span>Films: 4</);
+  films._openTab("today");
   assert.match(films.shadowRoot.innerHTML, /<b>At the cinema<\/b><span class="small muted">Films: 4/);
-  // Neither: no view, no line
-  assert.doesNotMatch((await open({ films: null, inv: { outings: null, cinema: null } })).el.shadowRoot.innerHTML, /data-view="outings"/);
+  // Nothing to come: said so; neither set up: no tab
+  assert.match((await open({ films: { cinemas: [] } })).el.shadowRoot.innerHTML, /pill idle[\s\S]*card empty">Nothing to suggest/);
+  assert.doesNotMatch((await open({ films: null, inv: { outings: null, cinema: null } })).el.shadowRoot.innerHTML, /data-tab="outings"|open-outings/);
 }));
 
 test("a vote ends before a film about to start; two versions at the same time are told apart", at(NOW, async () => {

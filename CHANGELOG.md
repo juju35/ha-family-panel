@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.0 - 2026-12-27
+
+### Features
+- **Outings** is now a tab of its own, beside Today, with its illustrated top bar: the market, the cinema and its next film, and how many outings there are this weekend. The line of Today opens it.
+- The outings have the **filters** of the Sorties France cards: this weekend, children, types and distance.
+- Today has no sub-tabs any more: **Dates & collections** is in Agenda.
+- The tabs are in a new order: Today, Agenda, School, Meals, Chores, Outings, Library, Screens, Settings.
+
 ## 2.8.0 - 2026-12-27
 
 ### Features

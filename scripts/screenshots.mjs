@@ -50,16 +50,19 @@ for (const [file, vote, card = {}] of [["panel-vote", "own"], ["panel-vote-table
 
 // The outings of the weekend, the card alone; then with the question they fill in, the vote's card above
 for (const [file, ask] of [["panel-outings", false], ["panel-outings-vote", true]])
-  for (const theme of ["light", "dark"]) shots.push({ file: `${file}${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 620, card: { outings: true, vote: ask } });
+  for (const theme of ["light", "dark"]) shots.push({ file: `${file}${theme === "dark" ? "-dark" : ""}`, tab: "outings", theme, width: 620, card: { outings: true, vote: ask } });
 
-// Today's view of the outings and the films
-for (const theme of ["light", "dark"]) shots.push({ file: `panel-outings-view${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 1280, view: true });
+// The Outings tab
+for (const theme of ["light", "dark"]) shots.push({ file: `panel-outings-view${theme === "dark" ? "-dark" : ""}`, tab: "outings", theme, width: 1280 });
+
+// The outings filtered by type
+for (const theme of ["light", "dark"]) shots.push({ file: `panel-outings-types${theme === "dark" ? "-dark" : ""}`, tab: "outings", theme, width: 620, card: { outings: true, kinds: true } });
 
 // The films of the day at the cinema, the card alone
-for (const theme of ["light", "dark"]) shots.push({ file: `panel-cinema${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 620, card: { cinema: true } });
+for (const theme of ["light", "dark"]) shots.push({ file: `panel-cinema${theme === "dark" ? "-dark" : ""}`, tab: "outings", theme, width: 620, card: { cinema: true } });
 
 // The sheet of a film, on the whole screen
-for (const theme of ["light", "dark"]) shots.push({ file: `panel-film${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 1280, height: 800, view: true, film: true });
+for (const theme of ["light", "dark"]) shots.push({ file: `panel-film${theme === "dark" ? "-dark" : ""}`, tab: "outings", theme, width: 1280, height: 800, film: true });
 
 // The two calendars the top bar reads, both known so that no capture asks open data
 const closureStates = (s) =>
@@ -133,12 +136,18 @@ async function open(s) {
       el.route = { path: `/${s.tab}` };
       // The School capture shows the Pronote child, whose integration feeds every card
       if (s.tab === "school") el._child = "noe";
-      if (s.view || s.card?.outings || s.card?.cinema) el._view = "outings";
       el.hass = hass;
       document.getElementById("root").appendChild(el);
       if (s.film) {
         await new Promise((r) => setTimeout(r, 300));
         el.shadowRoot.querySelector('.ftitle[data-film="fox"]').click();
+      }
+      if (s.card?.kinds) {
+        await new Promise((r) => setTimeout(r, 300));
+        for (const pick of ['[data-action="outing-kinds"]', '[data-arg="music"]', '[data-arg="show"]']) {
+          el.shadowRoot.querySelector(pick).click();
+          await new Promise((r) => setTimeout(r, 50));
+        }
       }
       if (s.card?.vote) {
         await new Promise((r) => setTimeout(r, 300));

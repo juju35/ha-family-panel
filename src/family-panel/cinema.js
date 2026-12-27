@@ -1,4 +1,4 @@
-// ── What is on at the cinema, on the Today tab: a showing to put to the family's vote or in the calendar ──
+// ── The Outings tab, and what is on at the cinema: a showing to put to the family's vote or in the calendar ──
 // Read from Cinema Showtimes over its own subscription (what its cards show); nothing is asked of the cinemas from here.
 // The model (fpCinema) is a pure function.
 import { fpAddDays, fpEsc, fpT, fpTime, fpWeekday } from "./core.js";
@@ -89,17 +89,16 @@ Object.assign(FamilyPanel.prototype, {
     );
   },
 
-  /** Today's view of the outings and the films: the family's question first, which both fill in. */
-  _outingsView(now) {
+  /** The outings and the films: the family's question first, which both fill in. */
+  _outingsTab(now) {
+    const outings = this._outingsCard(now);
     const cinema = this._cinemaCard(now);
-    return `<div class="outview"><div class="col">${this._voteCard(now)}${this._outingsCard(now)}</div>${cinema ? `<div class="col">${cinema}</div>` : ""}</div>`;
+    const none = outings || cinema ? "" : `<div class="card empty">${fpEsc(fpT("outings_none"))}</div>`;
+    return `<div class="outview"><div class="col">${this._voteCard(now)}${outings}${none}</div>${cinema ? `<div class="col">${cinema}</div>` : ""}</div>`;
   },
-  _hasOutings(now) {
-    return this._outShown(now).total > 0 || !!this._cineNow(now).day;
-  },
-  /** The line of the overview that opens it: how many outings this weekend, how many films, which day and at which cinema. */
+  /** The line of Today that opens the Outings tab: how many outings this weekend, how many films, which day and at which cinema. */
   _outingsLine(now) {
-    const outings = this._outShown(now).total;
+    const outings = this._outWeekend(now).total;
     const { cinema, day } = this._cineNow(now);
     if (!outings && !day) return "";
     const title = outings && day ? "outings_home" : day ? "cinema_title" : "outings_title";
@@ -107,7 +106,7 @@ Object.assign(FamilyPanel.prototype, {
       outings ? fpT("outings_count", { n: outings }) : "",
       day ? `${fpT("cinema_count", { n: day.films.length })} (${this._cineDay(day.key, now, "long").toLocaleLowerCase()}, ${cinema.name})` : "",
     ].filter(Boolean).join(" · ");
-    return `<button class="card outline" data-action="view" data-view="outings"><span class="vic">${fpOutingIcon(FP_OUTINGS_ICONS[outings ? "other" : "cinema"], 22)}</span><span class="t"><b>${fpEsc(fpT(title))}</b><span class="small muted">${fpEsc(counts)}</span></span>${fpOutingIcon(FP_CINEMA_OPEN, 22)}</button>`;
+    return `<button class="card outline" data-action="open-outings"><span class="vic">${fpOutingIcon(FP_OUTINGS_ICONS[outings ? "other" : "cinema"], 22)}</span><span class="t"><b>${fpEsc(fpT(title))}</b><span class="small muted">${fpEsc(counts)}</span></span>${fpOutingIcon(FP_CINEMA_OPEN, 22)}</button>`;
   },
   _cineDay(key, now, style) {
     const zone = fpZone(this._seenOf("cinema"));
@@ -167,9 +166,10 @@ Object.assign(FamilyPanel.prototype, {
       this._render();
     } else if (d.action === "cinema-vote" && film && this._outMayVote()) {
       const option = (f) => this._cineOption(f, this._cineShow(f), model);
-      if (this._voteDraft) this._voteToggle(option(film));
+      const opened = !this._voteDraft;
+      if (!opened) this._voteToggle(option(film));
       else this._voteWith(fpT("cinema_question"), [film, ...model.day.films.filter((f) => f !== film)].map(option), now);
-      this._showVote();
+      this._showVote(opened);
     } else if (d.action === "cinema-add" && film && !this._cineAdding && this._eventCalendar()) {
       await this._cineAdd(film, this._cineShow(film), model.cinema);
     }

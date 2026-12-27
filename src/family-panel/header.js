@@ -98,6 +98,22 @@ const HD_HEADS = {
       line: [...late, ...left.filter((c) => !c.overdue)].slice(0, 2).map((c) => hdJoin(c.owner, c.name)).join(", "),
     };
   },
+  outings: (panel, { now }) => {
+    const { list, total } = panel._outWeekend(now);
+    const [next] = list;
+    const { cinema, day, zone } = panel._cineNow(now);
+    const [film] = day?.films || [];
+    const time = film ? fpTime(panel._hass, film.shows[0].start, zone) : "";
+    const films = day?.films.length || 0;
+    const counts = [total ? fpT("outings_count", { n: total }) : "", films ? fpT("cinema_count", { n: films }) : ""];
+    return {
+      outings: total,
+      film: film && { name: film.title, time },
+      cinema: cinema?.name || fpT("cinema_title"),
+      pill: total || films ? ["ok", hdJoin(...counts)] : ["idle", fpT("outings_none")],
+      line: next ? hdJoin(next.title, hdDay(panel._hass, next.day, now), next.place) : film ? hdJoin(film.title, panel._cineDay(day.key, now, "long"), time) : "",
+    };
+  },
   screens: (_panel, { kids }) => {
     const tracked = kids.filter((k) => k.screen);
     const over = tracked.filter((k) => k.screen.locked || k.screen.reached);
@@ -146,7 +162,7 @@ export const hdHeader = (panel, tab, night, context) => {
     line: d.line,
     style: `--hd-top:${top};--hd-bottom:${bottom};--hd-from:${focus[0]}px;--hd-span:${focus[1]}px`,
     picture: `<div class="hd-pic" aria-hidden="true"><svg class="hd-back" width="100%" height="90" focusable="false">${back}</svg><div class="hd-win"><svg class="hd-scene ${tab}" viewBox="0 0 560 80" preserveAspectRatio="xMaxYMax meet" focusable="false">${["christmas", "winter"].includes(season) ? at0(fpSnowSvg(night)) : ""}${scene}${season ? at0(fpClosureSvg(season)) : ""}</svg></div></div>`,
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HD_ICONS[{ today: "accountGroup", school: "school", library: "bookOpenPageVariant", agenda: "calendarMonth", meals: "silverwareForkKnife", chores: "broom", screens: "televisionClassic", settings: "cog" }[tab]]}"/></svg>`,
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HD_ICONS[{ today: "accountGroup", school: "school", library: "bookOpenPageVariant", agenda: "calendarMonth", meals: "silverwareForkKnife", chores: "broom", outings: "ticket", screens: "televisionClassic", settings: "cog" }[tab]]}"/></svg>`,
   };
 };
 

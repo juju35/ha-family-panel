@@ -26,6 +26,6 @@ export { fpPhone, fpPhoneWatch } from "./phone.js";
 export { fpLibrary, fpLoanDay } from "./library.js";
 export { fpCinema } from "./cinema.js";
 export { fpFilmSheet } from "./film-sheet.js";
-export { fpOutingAges, fpOutings, fpWeekend } from "./outings.js";
+export { fpDistances, fpOutingAges, fpOutings, fpWeekend } from "./outings.js";
 export { fpVote, fpVoteEnd, fpVoteReady } from "./vote.js";
 export { FamilyPanel } from "./panel.js";

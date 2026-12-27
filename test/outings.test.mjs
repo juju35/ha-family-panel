@@ -23,8 +23,7 @@ const open = async (seen = votes.none, out = outings, { fail = false, inv = {} }
       calls.push(args);
     },
   };
-  el.route = { path: "/today" };
-  el._view = "outings";
+  el.route = { path: "/outings" };
   el.hass = hass;
   await wait();
   const card = () => /<div class="card outings">[\s\S]*?(?=<div class="card |<\/main>)/.exec(el.shadowRoot.innerHTML)?.[0] || "";
@@ -72,8 +71,8 @@ test("the card: day, time, place, distance and ages, the calendar's tick", at(NO
   assert.match(card(), /class="in">[\s\S]*In the calendar/);
 }));
 
-test("no card without Sorties France, before its answer, or with nothing this weekend", at(NOW, async () => {
-  for (const [out, inv] of [[outings, { outings: null }], [null, {}], [{ ...outings, outings: [outings.outings.at(-1)] }, {}]]) {
+test("no card without Sorties France, before its answer, or with nothing to come", at(NOW, async () => {
+  for (const [out, inv] of [[outings, { outings: null }], [null, {}], [{ ...outings, outings: [] }, {}]]) {
     const { el, card } = await open(votes.none, out, { inv });
     assert.equal(card(), "");
     el._unwatchSources();
@@ -86,7 +85,7 @@ test("put to the vote: a question with this outing and the next ones, answered b
   assert.equal(el._voteDraft.question, "What shall we do this weekend?");
   assert.deepEqual([...el._voteDraft.choices], ["Birds of the marsh · Sun 14:00", "Winter tales at the theatre · Sat 15:00", "Paper stained glass workshop · Sun 10:30"]);
   assert.equal(el._voteDraft.end, "2026-11-26T20:00");
-  assert.equal((card().match(/aria-pressed="true"/g) || []).length, 3);
+  assert.equal((card().match(/data-action="outing-vote"[^>]*aria-pressed="true"/g) || []).length, 3);
   // Taken out, another put in its place; what is typed stays
   await act("outing-vote", "glass");
   el._voteInput({ dataset: { vote: "question" }, value: "Saturday or Sunday?" });
@@ -175,3 +174,45 @@ test("ages", () => {
   const ages = (a, b) => fp.fpOutingAges({ age_min: a, age_max: b });
   assert.deepEqual([ages(null, null), ages(0, 99), ages(null, 99), ages(4, null), ages(6, 10), ages(null, 10), ages(18, null)], ["", "Everyone", "Everyone", "From 4 years", "6 to 10 years", "0 to 10 years", "Adults"]);
 });
+
+test("the filters, those of the cards of Sorties France: this weekend, children, types, distance", at(NOW, async () => {
+  assert.deepEqual([[...fp.fpDistances(20)], [...fp.fpDistances(30)], [...fp.fpDistances(2)]], [[20, 10, 5, 2], [30, 20, 10, 5], [2]]);
+  assert.deepEqual(ids(outings, NOW, { shown: 12, children: true }), ["maps-1", "tales", "glass", "birds"]);
+  assert.deepEqual(ids(outings, NOW, { shown: 12, km: 5 }), ["market", "tales"]);
+  assert.deepEqual(ids(outings, NOW, { shown: 12, weekend: false, kinds: ["cinema", "music"] }), ["concert", "film"]);
+  const { el, act, card, titles } = await open();
+  const pick = (action, arg) => el._outingAction({ action, arg });
+  assert.match(card(), /class="chip sel" data-action="outing-filter" data-arg="weekend" aria-pressed="true"[\s\S]*Children[\s\S]*Types[\s\S]*20 km/);
+  assert.doesNotMatch(card(), /outing-kind"/);
+  // Past the weekend: another title, the filters stay, the top bar still tells the weekend
+  await pick("outing-filter", "weekend");
+  await act("outing-more");
+  assert.match(card(), /<b>Outings<\/b><span class="small muted">7/);
+  assert.match(card(), /Short films/);
+  assert.match(el.shadowRoot.innerHTML, /class="pill ok"[^>]*><span>Outings: 6/);
+  // The types: the ones without an outing under the other filters are dashed
+  await pick("outing-kinds");
+  await pick("outing-km");
+  await pick("outing-km");
+  assert.match(card(), /<span>5 km<\/span>/);
+  assert.match(card(), /class="chip hollow" data-action="outing-kind" data-arg="music"/);
+  await pick("outing-kind", "cinema");
+  assert.deepEqual(titles(), ["film"]);
+  assert.match(card(), /title="Types · Cinema"><span class="count">1</);
+  await act("outing-vote", "film");
+  assert.equal(el._voteDraft.question, "What shall we do?");
+  await pick("outing-filter", "weekend");
+  assert.match(card(), /class="empty">Nothing this weekend with these filters/);
+  // Round the distances, back to all of them
+  for (let i = 0; i < 2; i++) await pick("outing-km");
+  assert.equal(el._outFilters().km, null);
+}));
+
+test("past a week, an outing tells its date", at(NOW, async () => {
+  const far = { ...outings.outings.at(-1), id: "far", start: "2026-12-12T18:00:00", end: "2026-12-12T19:00:00" };
+  const { el, card, act } = await open(votes.none, { ...outings, outings: [far] });
+  await el._outingAction({ action: "outing-filter", arg: "weekend" });
+  assert.match(card(), /Sat, Dec 12, 18:00/);
+  await act("outing-vote", "far");
+  assert.equal(el._voteDraft.choices[0], "Short films · Sat, Dec 12 18:00");
+}));

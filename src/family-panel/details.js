@@ -36,19 +36,6 @@ export function fpViews(p, kids, now, overview) {
           .join(""),
       );
   };
-  if (p._tab === "today") {
-    // What to do together, away from the overview: it only keeps a line that opens this view
-    if (p._hasOutings(now)) add("outings", fpT("outings_view"), () => p._outingsView(now));
-    const waste = fpWaste(h, inv.waste, now);
-    const dates = fpCountdowns(h, inv.countdowns, now);
-    if (waste.length || dates.length)
-      add(
-        "dates",
-        fpT("dates_collections"),
-        () =>
-          `<div class="two">${box(fpT("coming_up"), dates.map((x) => row(x.name, date(x.day + "T12:00:00"), x.days ? fpT("in_days", { n: x.days }) : fpT("today"))).join(""))}${box(fpT("waste"), waste.map((x) => row(x.type, date(fpAddDays(now, x.days)), x.days ? fpT("in_days", { n: x.days }) : fpT("today"))).join(""))}</div>`,
-      );
-  }
   if (p._tab === "school") {
     const k = kids.find((x) => x.id === p._child && x.source) || kids.find((x) => x.source);
     if (k) {
@@ -113,6 +100,15 @@ export function fpViews(p, kids, now, overview) {
       }
       return `<div class="native-grid">${[...groups].map(([day, body]) => box(date(day + "T12:00:00"), body)).join("") || fpEsc(fpT("no_events"))}</div>`;
     });
+    const waste = fpWaste(h, inv.waste, now);
+    const dates = fpCountdowns(h, inv.countdowns, now);
+    if (waste.length || dates.length)
+      add(
+        "dates",
+        fpT("dates_collections"),
+        () =>
+          `<div class="two">${box(fpT("coming_up"), dates.map((x) => row(x.name, date(x.day + "T12:00:00"), x.days ? fpT("in_days", { n: x.days }) : fpT("today"))).join(""))}${box(fpT("waste"), waste.map((x) => row(x.type, date(fpAddDays(now, x.days)), x.days ? fpT("in_days", { n: x.days }) : fpT("today"))).join(""))}</div>`,
+      );
   }
   if (p._tab === "meals") {
     add("menu", fpT("lunch_dinner"), () => {
