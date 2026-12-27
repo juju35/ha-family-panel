@@ -366,6 +366,7 @@ export class FamilyPanel extends HTMLElement {
       this._inv = await this._hass.callWS({ type: "family_panel/inventory" });
     } catch (_e) {
       this._inv = null;
+      this._drawn = null;
       this.shadowRoot.innerHTML = `<style>${FamilyPanel.STYLE}${HD_STYLE}${FP_PHONE_CSS}</style><main><div class="card note">${fpEsc(fpT("failed"))}</div></main>`;
       return;
     }
@@ -451,13 +452,14 @@ export class FamilyPanel extends HTMLElement {
   /** Draws what came from Home Assistant, but never under someone typing a question (focus, keyboard, position). */
   _refresh() {
     this._late = this.shadowRoot.activeElement?.dataset?.vote !== undefined;
-    if (!this._late) this._render();
+    if (!this._late) this._render(true);
   }
   _night() {
     const t = this._inv?.settings?.illustration_theme;
     return t === "night" || (t !== "day" && !!this._hass?.themes?.darkMode);
   }
-  _render() {
+  // `soft`: after a change of the states, nothing is written when the page stays the same.
+  _render(soft = false) {
     if (!this._inv) return;
     this._phone?.();
     this._sig = this._signature();
@@ -483,7 +485,6 @@ export class FamilyPanel extends HTMLElement {
     const scroll = this.shadowRoot.host.parentElement?.scrollTop;
     // Drawn again while folded: the new top bar starts folded
     const folded = !!this.hasAttribute?.("pf-folded");
-    this._fold?.detach();
     // While school is closed: the closure's name instead of "no school tomorrow", with the season's picture
     const closure = this._closure;
     const date = fpDate(this._hass, now, { weekday: "long", day: "numeric", month: "long" });
@@ -498,7 +499,7 @@ export class FamilyPanel extends HTMLElement {
     const vote = !own && this._voteData && fpVote(this._voteData, now)?.waits;
     const [tone, status] = own ? head.pill : vote ? ["vote", fpT("vote_running")] : attention ? ["warn", fpT("to_handle", { n: attention })] : ["ok", fpT("all_good")];
     const line = own ? `<span class="s" title="${fpEsc(head.line)}">${fpEsc(head.line)}</span>` : subtitle;
-    this.shadowRoot.innerHTML = `<style>${FamilyPanel.STYLE}${HD_STYLE}${FP_PHONE_CSS}</style>
+    const html = `<style>${FamilyPanel.STYLE}${HD_STYLE}${FP_PHONE_CSS}</style>
       <div class="banner at-${this._tab}${night ? " night" : ""}" style="${head.style}">${head.picture}
         <div class="htext">
           <ha-menu-button></ha-menu-button>
@@ -511,6 +512,11 @@ export class FamilyPanel extends HTMLElement {
       </div>
       <nav class="tabs" role="tablist">${tabs.map((t) => `<button class="tab${t === this._tab ? " active" : ""}" role="tab" aria-selected="${t === this._tab}" data-tab="${t}">${fpEsc(fpT(`tab_${t}`))}</button>`).join("")}</nav>
       <main class="${night || this._hass.themes?.darkMode ? "night-ui" : ""}">${tabs.map((t) => `<section data-tab="${t}"${t === this._tab ? "" : " hidden"}>${t === this._tab ? fpViews(this,kids,now,sections[t]) : ""}</section>`).join("")}</main>${this._askHtml()}`;
+    // The same page again (a sensor's last decimals, a state only read again): left as it is.
+    if (soft && html === this._drawn) return;
+    this._drawn = html;
+    this._fold?.detach();
+    this.shadowRoot.innerHTML = html;
     const menu = this.shadowRoot.querySelector("ha-menu-button");
     if (menu) {
       menu.hass = this._hass;

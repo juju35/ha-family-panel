@@ -106,7 +106,9 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
   const wide = await page.evaluate(() => Math.round(document.querySelector("family-panel").shadowRoot.querySelector('[data-action="outing-vote"]').getBoundingClientRect().width));
   assert.ok(wide > 60 && wide < 150, `${wide} px`);
   for (const step of out.out) {
-    assert.ok(step.redrawn && step.before > 0, `${step.name}: drawn again, on a scrolled page`);
+    // A state only read again shows nothing new: the page is left as it is
+    assert.equal(step.redrawn, step.name !== "a state", step.name);
+    assert.ok(step.before > 0, `${step.name}: on a scrolled page`);
     assert.equal(step.after, step.before, step.name);
   }
   // One label over the other: the button keeps its width, the one of its longest label
