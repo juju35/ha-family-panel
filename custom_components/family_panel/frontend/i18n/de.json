@@ -268,5 +268,10 @@
   "outings_adults": "Erwachsene",
   "outings_from": "Ab {a} Jahren",
   "outings_ages": "{a} bis {b} Jahre",
-  "outings_failed": "Home Assistant hat abgelehnt: {msg}"
+  "outings_failed": "Home Assistant hat abgelehnt: {msg}",
+  "cinema_title": "Im Kino",
+  "cinema_question": "Welchen Film sehen wir uns an?",
+  "event_calendar": "Kalender für Ausflüge und Filme",
+  "event_calendar_none": "Nicht gewählt",
+  "event_calendar_hint": "Dort trägt die Kalender-Schaltfläche von „Heute“ sie ein."
 }

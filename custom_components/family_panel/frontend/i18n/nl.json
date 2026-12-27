@@ -268,5 +268,10 @@
   "outings_adults": "Volwassenen",
   "outings_from": "Vanaf {a} jaar",
   "outings_ages": "{a} tot {b} jaar",
-  "outings_failed": "Home Assistant weigerde: {msg}"
+  "outings_failed": "Home Assistant weigerde: {msg}",
+  "cinema_title": "In de bioscoop",
+  "cinema_question": "Welke film gaan we zien?",
+  "event_calendar": "Agenda voor uitstapjes en films",
+  "event_calendar_none": "Niet gekozen",
+  "event_calendar_hint": "Waar de agendaknop van Vandaag ze toevoegt."
 }

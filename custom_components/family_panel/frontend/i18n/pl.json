@@ -268,5 +268,10 @@
   "outings_adults": "Dorośli",
   "outings_from": "Od {a} lat",
   "outings_ages": "Od {a} do {b} lat",
-  "outings_failed": "Home Assistant odmówił: {msg}"
+  "outings_failed": "Home Assistant odmówił: {msg}",
+  "cinema_title": "W kinie",
+  "cinema_question": "Który film obejrzymy?",
+  "event_calendar": "Kalendarz wyjść i filmów",
+  "event_calendar_none": "Nie wybrano",
+  "event_calendar_hint": "Tam dodaje je przycisk kalendarza w zakładce Dzisiaj."
 }

@@ -268,5 +268,10 @@
   "outings_adults": "Odrasli",
   "outings_from": "Od {a}. leta",
   "outings_ages": "Od {a} do {b} let",
-  "outings_failed": "Home Assistant je zavrnil: {msg}"
+  "outings_failed": "Home Assistant je zavrnil: {msg}",
+  "cinema_title": "V kinu",
+  "cinema_question": "Kateri film si bomo ogledali?",
+  "event_calendar": "Koledar za izlete in filme",
+  "event_calendar_none": "Ni izbran",
+  "event_calendar_hint": "Sem jih doda gumb za koledar na zavihku Danes."
 }

@@ -268,5 +268,10 @@
   "outings_adults": "Одрасли",
   "outings_from": "Од {a} год.",
   "outings_ages": "Од {a} до {b} год.",
-  "outings_failed": "Home Assistant је одбио: {msg}"
+  "outings_failed": "Home Assistant је одбио: {msg}",
+  "cinema_title": "У биоскопу",
+  "cinema_question": "Који филм ћемо гледати?",
+  "event_calendar": "Календар за изласке и филмове",
+  "event_calendar_none": "Није изабран",
+  "event_calendar_hint": "Овде их додаје дугме календара на картици Данас."
 }

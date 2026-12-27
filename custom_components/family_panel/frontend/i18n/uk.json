@@ -268,5 +268,10 @@
   "outings_adults": "Дорослі",
   "outings_from": "Від {a} років",
   "outings_ages": "Від {a} до {b} років",
-  "outings_failed": "Home Assistant відмовив: {msg}"
+  "outings_failed": "Home Assistant відмовив: {msg}",
+  "cinema_title": "У кіно",
+  "cinema_question": "Який фільм подивимося?",
+  "event_calendar": "Календар для дозвілля та фільмів",
+  "event_calendar_none": "Не вибрано",
+  "event_calendar_hint": "Сюди їх додає кнопка календаря на вкладці «Сьогодні»."
 }

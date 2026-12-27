@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.0 - 2026-12-27
+
+### Features
+- Add **what is on at the cinema** to Today, from [Cinema Showtimes](https://github.com/juju35/ha-cinema-showtimes): the films of the day with their times; pick a showing, then put it to the family's vote or add it to the calendar.
+- New setting, **Calendar for outings and films** (Settings tab): where the **Calendar** button adds them. Outings can now go straight to the calendar without one chosen in Sorties France; the panel's own calendar comes first when both are set.
+
 ## 2.7.1 - 2026-12-27
 
 ### Performance

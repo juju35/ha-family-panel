@@ -286,6 +286,9 @@ export class FamilyPanel extends HTMLElement {
     .add { display:flex; gap:8px; margin-top:12px; }
     .add input { flex:1; min-width:0; font:inherit; font-size:13px; padding:8px 12px; border-radius:999px; border:1px solid var(--fp-line); background:transparent; color:inherit; }
     .seg { display:flex; gap:6px; flex-wrap:wrap; }
+    .pick { display:grid; gap:8px; margin-top:14px; }
+    .pick select, .cinema select { font:inherit; font-size:13px; min-width:0; min-height:36px; padding:6px 12px; border-radius:999px; border:1px solid var(--fp-line); background:var(--fp-card); color:inherit; }
+    .pick select:focus-visible, .cinema select:focus-visible { outline:2px solid var(--fp-accent); outline-offset:2px; }
     .switch { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:13px; }
     .empty { font-size:13px; color:var(--fp-muted); padding:6px 0; }
   `;
@@ -328,7 +331,7 @@ export class FamilyPanel extends HTMLElement {
     this._schoolNotice();
     if (first) this._start();
     else if (this._inv && (closure !== this._closure || this._signature() !== this._sig)) this._refresh();
-    if (!this._outOff && this.isConnected) this._watchOutings();
+    if (this.isConnected) this._watchSources();
     const menu = this.shadowRoot.querySelector("ha-menu-button");
     if (menu) menu.hass = hass;
   }
@@ -351,12 +354,12 @@ export class FamilyPanel extends HTMLElement {
   connectedCallback() {
     this._timer = setInterval(() => this._fetch(), 5 * 60 * 1000);
     this._watchVote?.();
-    this._watchOutings?.();
+    this._watchSources();
   }
   disconnectedCallback() {
     clearInterval(this._timer);
     this._unwatchVote();
-    this._unwatchOutings();
+    this._unwatchSources();
     this._fold?.detach();
   }
 
@@ -372,7 +375,7 @@ export class FamilyPanel extends HTMLElement {
     }
     this._render();
     this._watchVote?.();
-    this._watchOutings?.();
+    this._watchSources();
     await this._fetch();
   }
 
@@ -396,7 +399,8 @@ export class FamilyPanel extends HTMLElement {
     const start = fpAddDays(fpStartOfDay(Date.now()), -1 + Math.min(0, this._week * 7));
     const end = fpAddDays(fpStartOfDay(Date.now()), 9 + Math.max(0, this._week * 7));
     const lists = [...new Set([...this._inv.shopping, ...[...this._inv.chores, ...(this._inv.library || [])].filter((id) => id.startsWith("todo.")), ...this._homeworkLists()])];
-    const [, events, meals] = await Promise.all([
+    const [planned, , events, meals] = await Promise.all([
+      this._fetchPlanned(),
       // Mealie's plan (times, servings, entries to change) when it is set up; its calendars otherwise
       this._fetchMealie().then(() => []),
       this._fetchEvents(this._inv.calendars, start, end),
@@ -417,6 +421,7 @@ export class FamilyPanel extends HTMLElement {
         }
       }),
     );
+    this._planned = planned;
     this._events = events;
     this._meals = meals;
     this._todos = todos;
@@ -615,6 +620,11 @@ export class FamilyPanel extends HTMLElement {
       [fpT("saint_of_day"), inv.saint ? 1 : 0],
     ];
     const themes = ["auto", "day", "night"];
+    // The calendars an event can be created in, and the one chosen even when it cannot be read any more
+    const chosen = st.event_calendar || "";
+    const writable = Object.keys(this._hass.states).filter((id) => id.startsWith("calendar.") && (id === chosen || this._hass.states[id].attributes?.supported_features & 1));
+    if (chosen && !writable.includes(chosen)) writable.push(chosen);
+    const calendars = writable.map((id) => [id, name(id)]).sort((a, b) => a[1].localeCompare(b[1]));
     return `<div class="cards">
       <div class="card"><div class="h"><b>${fpEsc(fpT("members"))}</b></div><div class="rows">${members.join("") || `<div class="empty">${fpEsc(fpT("empty_family"))}</div>`}</div></div>
       <div class="card"><div class="h"><b>${fpEsc(fpT("sources"))}</b></div><div class="rows">${src.map(([l, n]) => `<div class="row"><span>${fpEsc(l)}</span><span class="small" style="font-weight:600;color:${n ? "var(--fp-good)" : "var(--fp-muted)"}">${fpEsc(n ? (n > 1 ? fpT("found_n", { n }) : fpT("connected")) : fpT("not_found"))}</span></div>`).join("")}</div>
@@ -624,11 +634,24 @@ export class FamilyPanel extends HTMLElement {
         <div class="seg">${themes.map((t) => `<button class="chip${st.illustration_theme === t ? " sel" : ""}" data-theme="${t}"${admin ? "" : " disabled"}>${fpEsc(fpT(`theme_${t}`))}</button>`).join("")}</div>
         <div class="small muted" style="margin:14px 0 8px">${fpEsc(fpT("phone_header"))}</div>
         <div class="seg">${["normal", "tall"].map((k) => `<button class="chip${(st.phone_header || "normal") === k ? " sel" : ""}" data-phone="${k}"${admin ? "" : " disabled"}>${fpEsc(fpT(`phone_${k}`))}</button>`).join("")}</div>
+        <label class="pick"><span class="small muted">${fpEsc(fpT("event_calendar"))}</span>
+          <select data-setting="event_calendar"${admin ? "" : " disabled"}>${[["", fpT("event_calendar_none")], ...calendars].map(([id, label]) => `<option value="${fpEsc(id)}"${id === chosen ? " selected" : ""}>${fpEsc(label)}</option>`).join("")}</select>
+          <span class="small muted">${fpEsc(fpT("event_calendar_hint"))}</span></label>
         <label class="switch" style="margin-top:16px"><span><b>${fpEsc(fpT("admin_only"))}</b><br><span class="small muted">${fpEsc(fpT("admin_only_hint"))}</span></span>
           <input type="checkbox" data-setting="admin_only"${st.admin_only ? " checked" : ""}${admin ? "" : " disabled"}></label></div></div>`;
   }
 
   // ── Actions ──
+  _openTab(tab) {
+    this._view = null;
+    this._tab = tab;
+    history.replaceState(null, "", `/${this._panel?.url_path || "family"}/${tab}`);
+    this._render();
+  }
+  _watchSources() {
+    this._watchOutings?.();
+    this._watchCinema?.();
+  }
   async _onClick(ev) {
     // data-stop: a click inside the confirmation dialog does not reach the backdrop (which cancels it)
     const el = ev.composedPath().find((n) => n instanceof Element && (n.dataset?.tab || n.dataset?.action || n.dataset?.child || n.dataset?.theme || n.dataset?.phone || n.dataset?.stop));
@@ -637,10 +660,7 @@ export class FamilyPanel extends HTMLElement {
     if (d.action === "view") { this._view = d.view; this._render(); return; }
     if (d.action && (await this._richAction(d, el))) return;
     if (d.tab && el.classList.contains("tab")) {
-      this._view = null;
-      this._tab = d.tab;
-      history.replaceState(null, "", `/${this._panel?.url_path || "family"}/${d.tab}`);
-      this._render();
+      this._openTab(d.tab);
     } else if (d.child) {
       this._child = d.child;
       this._render();
@@ -672,8 +692,13 @@ export class FamilyPanel extends HTMLElement {
       if (t.dataset.draft === "list") this._render();
       return;
     }
+    if (t.dataset?.cinema !== undefined) {
+      this._cineAt = { cinema: t.value, day: this._cineAt?.day };
+      this._render();
+      return;
+    }
     if (t.dataset?.setting) {
-      await this._saveSetting({ [t.dataset.setting]: t.checked });
+      await this._saveSetting({ [t.dataset.setting]: t.type === "checkbox" ? t.checked : t.value });
     }
   }
   async _addItem(input) {
@@ -684,8 +709,11 @@ export class FamilyPanel extends HTMLElement {
   }
   async _saveSetting(changes) {
     const res = await this._hass.callWS({ type: "family_panel/update_settings", ...changes });
-    this._inv = { ...this._inv, settings: res.settings };
+    const moved = res.settings.event_calendar !== this._inv.settings?.event_calendar;
+    // Only an administrator changes a setting: they may write in any calendar
+    this._inv = { ...this._inv, settings: res.settings, ...(moved ? { event_calendar: res.settings.event_calendar || null } : {}) };
     this._render();
+    if (moved) await this._fetch();
   }
 }
 

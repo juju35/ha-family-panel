@@ -268,5 +268,10 @@
   "outings_adults": "Felnőtteknek",
   "outings_from": "{a} éves kortól",
   "outings_ages": "{a}–{b} éveseknek",
-  "outings_failed": "A Home Assistant elutasította: {msg}"
+  "outings_failed": "A Home Assistant elutasította: {msg}",
+  "cinema_title": "A moziban",
+  "cinema_question": "Melyik filmet nézzük meg?",
+  "event_calendar": "Naptár a programokhoz és filmekhez",
+  "event_calendar_none": "Nincs kiválasztva",
+  "event_calendar_hint": "Ide adja hozzá őket a Ma lap naptárgombja."
 }

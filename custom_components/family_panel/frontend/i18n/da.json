@@ -268,5 +268,10 @@
   "outings_adults": "Voksne",
   "outings_from": "Fra {a} år",
   "outings_ages": "{a} til {b} år",
-  "outings_failed": "Home Assistant afviste: {msg}"
+  "outings_failed": "Home Assistant afviste: {msg}",
+  "cinema_title": "I biografen",
+  "cinema_question": "Hvilken film skal vi se?",
+  "event_calendar": "Kalender til udflugter og film",
+  "event_calendar_none": "Ikke valgt",
+  "event_calendar_hint": "Her tilføjer kalenderknappen under I dag dem."
 }

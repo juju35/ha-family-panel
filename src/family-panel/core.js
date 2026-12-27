@@ -11,7 +11,7 @@
  * English is built in; the other languages are loaded on demand from /family_panel/i18n/<lang>.json.
  */
 
-export const FAMILY_PANEL_VERSION = "2.7.1";
+export const FAMILY_PANEL_VERSION = "2.8.0";
 export const FP_TABS = ["today", "school", "library", "agenda", "meals", "chores", "screens", "settings"];
 export const FP_ACCENT = "#7c4ddb";
 // One colour per calendar, in order, for the agenda and the timeline
@@ -288,6 +288,11 @@ export const FP_EN = {
   outings_from: "From {a} years",
   outings_ages: "{a} to {b} years",
   outings_failed: "Home Assistant refused: {msg}",
+  cinema_title: "At the cinema",
+  cinema_question: "Which film shall we see?",
+  event_calendar: "Calendar for outings and films",
+  event_calendar_none: "Not chosen",
+  event_calendar_hint: "Where the Calendar button of Today adds them.",
 };
 
 /** HTML-escaped text, for every value written into the panel. */

@@ -1,5 +1,7 @@
 """Setup, the config and options flows, the sidebar panel and the WebSocket commands."""
 
+from unittest.mock import patch
+
 from homeassistant.components import frontend
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
@@ -105,3 +107,24 @@ def test_visible_keeps_the_names():
     assert seen["children"][0]["name"] == "a.b" and seen["children"][0]["points"] is None
     assert seen["children"][0]["school"]["entities"] == {"grades": "sensor.a", "homework": None}
     assert seen["library_entries"] == {"sensor.a": "1"}
+
+
+async def test_event_calendar(hass: HomeAssistant, hass_ws_client):
+    """The calendar the outings and the films go to: a calendar or none, given to those who may write in it."""
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+
+    async def ask(command, **data):
+        await client.send_json_auto_id({"type": f"{DOMAIN}/{command}", **data})
+        return await client.receive_json()
+
+    assert (await ask("inventory"))["result"]["event_calendar"] is None
+    assert not (await ask("update_settings", event_calendar="light.kitchen"))["success"]
+    res = await ask("update_settings", event_calendar="calendar.family")
+    assert res["result"]["settings"]["event_calendar"] == "calendar.family"
+    assert (await ask("inventory"))["result"]["event_calendar"] == "calendar.family"
+    # A user who may only read it is not given it
+    with patch("homeassistant.auth.permissions.AbstractPermissions.check_entity", return_value=False):
+        assert (await ask("inventory"))["result"]["event_calendar"] is None
+    await ask("update_settings", event_calendar="")
+    assert (await ask("inventory"))["result"]["event_calendar"] is None

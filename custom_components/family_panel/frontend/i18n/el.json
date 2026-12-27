@@ -268,5 +268,10 @@
   "outings_adults": "Ενήλικες",
   "outings_from": "Από {a} ετών",
   "outings_ages": "{a} έως {b} ετών",
-  "outings_failed": "Το Home Assistant αρνήθηκε: {msg}"
+  "outings_failed": "Το Home Assistant αρνήθηκε: {msg}",
+  "cinema_title": "Στον κινηματογράφο",
+  "cinema_question": "Ποια ταινία θα δούμε;",
+  "event_calendar": "Ημερολόγιο για εξόδους και ταινίες",
+  "event_calendar_none": "Δεν επιλέχθηκε",
+  "event_calendar_hint": "Εκεί τα προσθέτει το κουμπί ημερολογίου του «Σήμερα»."
 }

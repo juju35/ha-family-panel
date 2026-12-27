@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { eventsBetween, inventory, libraryLists, mealplan, NOW, outings, services, states, todos, votes } from "./mock-states.mjs";
+import { cinemas, eventsBetween, inventory, libraryLists, mealplan, NOW, outings, services, states, todos, votes } from "./mock-states.mjs";
 import { writeIfChanged } from "./screenshot-write.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -52,6 +52,9 @@ for (const [file, vote, card = {}] of [["panel-vote", "own"], ["panel-vote-table
 for (const [file, ask] of [["panel-outings", false], ["panel-outings-vote", true]])
   for (const theme of ["light", "dark"]) shots.push({ file: `${file}${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 620, card: { outings: true, vote: ask } });
 
+// The films of the day at the cinema, the card alone
+for (const theme of ["light", "dark"]) shots.push({ file: `panel-cinema${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 620, card: { cinema: true } });
+
 // The two calendars the top bar reads, both known so that no capture asks open data
 const closureStates = (s) =>
   Object.fromEntries(["calendar.vacances_scolaires", "calendar.france"].map((id) => {
@@ -73,7 +76,7 @@ const pageHtml = (theme, width) => `<!doctype html><html><head><meta charset="ut
 const browser = await chromium.launch({ args: ["--disable-partial-raster"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 
 async function open(s) {
-  const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: s.width, height: s.card?.vote ? 1300 : s.tab === "library" ? 1040 : 900 } });
+  const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: s.width, height: s.card?.cinema ? 1700 : s.card?.vote ? 1300 : s.tab === "today" && !s.card && !s.height ? 1240 : s.tab === "library" ? 1040 : 900 } });
   await page.clock.setFixedTime(NOW);
   page.on("pageerror", (err) => console.error(`${s.file}: ${err.message}`));
   await page.route(`${ORIGIN}/**`, (route) => {
@@ -86,7 +89,7 @@ async function open(s) {
   await page.goto(`${ORIGIN}/`);
   await page.addScriptTag({ url: "/family_panel/family-panel.js", type: "module" });
   await page.evaluate(
-    async ({ s, states, inventory, todos, events, mealplan, services, seen, outings }) => {
+    async ({ s, states, inventory, todos, events, mealplan, services, seen, outings, cinemas }) => {
       if (s.library) inventory.library = s.library;
       if (s.phone) inventory.settings.phone_header = s.phone;
       const hass = {
@@ -112,7 +115,7 @@ async function open(s) {
         callService: async () => {},
         connection: {
           subscribeMessage: async (callback, message) => {
-            callback(message.type === "sorties_france/subscribe" ? outings : seen);
+            callback({ "sorties_france/subscribe": outings, "cinema_showtimes/subscribe": cinemas }[message.type] || seen);
             return () => {};
           },
         },
@@ -136,7 +139,7 @@ async function open(s) {
         el._render();
       }
     },
-    { s, states: { ...states, ...closureStates(s) }, inventory, todos, mealplan, services, outings, seen: votes[s.vote || "none"], events: Object.fromEntries([...new Set(inventory.calendars.concat(inventory.meals))].map((id) => [id, eventsBetween(id, "0000", "9999")])) },
+    { s, states: { ...states, ...closureStates(s) }, inventory, todos, mealplan, services, outings, cinemas, seen: votes[s.vote || "none"], events: Object.fromEntries([...new Set(inventory.calendars.concat(inventory.meals))].map((id) => [id, eventsBetween(id, "0000", "9999")])) },
   );
   await page.waitForTimeout(800);
   return page;
@@ -144,7 +147,7 @@ async function open(s) {
 
 for (const s of shots) {
   const page = await open(s);
-  let box = await page.locator(s.card?.outings ? ".card.outings" : s.card ? ".card.vote" : "#root").boundingBox();
+  let box = await page.locator(s.card?.cinema ? ".card.cinema" : s.card?.outings ? ".card.outings" : s.card ? ".card.vote" : "#root").boundingBox();
   if (s.card?.vote) {
     // Both cards, the question above the outings
     const top = await page.locator(".card.vote").boundingBox();

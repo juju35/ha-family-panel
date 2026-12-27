@@ -16,7 +16,7 @@ const open = async (seen = votes.none, out = outings, { fail = false, inv = {} }
     services,
     // Another place each time: what was received is kept from one panel to the next
     connection: voteConnection(seen, out),
-    callWS: async (msg) => (msg.type.startsWith("family_panel/vote/") ? calls.push(msg) : msg.type === "family_panel/inventory" ? { ...inventory, outings: `calendar.place_${++places}`, ...inv } : mockWS(msg)),
+    callWS: async (msg) => (msg.type.startsWith("family_panel/vote/") ? calls.push(msg) : msg.type === "family_panel/inventory" ? { ...inventory, outings: `calendar.place_${++places}`, event_calendar: null, ...inv } : mockWS(msg)),
     callApi: async (_m, path) => events[/^calendars\/([^?]+)/.exec(path)[1]] || [],
     callService: async (...args) => {
       if (fail) throw new Error("not allowed");
@@ -75,7 +75,7 @@ test("no card without Sorties France, before its answer, or with nothing this we
   for (const [out, inv] of [[outings, { outings: null }], [null, {}], [{ ...outings, outings: [outings.outings.at(-1)] }, {}]]) {
     const { el, card } = await open(votes.none, out, { inv });
     assert.equal(card(), "");
-    el._unwatchOutings();
+    el._unwatchSources();
   }
 }));
 
@@ -140,7 +140,7 @@ test("drawn again only when something changes, left with the panel, there at onc
   // Nothing received yet by the next panel
   const again = await open(votes.none, null, { inv });
   assert.match(again.card(), /Winter tales/);
-  again.el._unwatchOutings();
+  again.el._unwatchSources();
 }));
 
 test("refused while Sorties France starts: asked again later, not at every state", at(NOW, async () => {

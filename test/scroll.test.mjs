@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, test } from "node:test";
-import { inventory, NOW, outings, services, states, votes } from "../scripts/mock-states.mjs";
+import { cinemas, inventory, NOW, outings, services, states, votes } from "../scripts/mock-states.mjs";
 
 let browser = null;
 try {
@@ -23,12 +23,13 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
   await page.goto("http://ha.test/");
   await page.addScriptTag({ url: "/family-panel.js", type: "module" });
   const out = await page.evaluate(
-    async ({ inventory, outings, services, states, votes }) => {
+    async ({ cinemas, inventory, outings, services, states, votes }) => {
       const frames = async (n) => {
         while (n--) await new Promise(requestAnimationFrame);
       };
       let push;
       let pushOutings;
+      let pushFilms;
       const hass = {
         states,
         services,
@@ -43,6 +44,11 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
             if (message.type === "sorties_france/subscribe") {
               pushOutings = cb;
               cb(outings);
+              return () => {};
+            }
+            if (message.type === "cinema_showtimes/subscribe") {
+              pushFilms = cb;
+              cb(cinemas);
               return () => {};
             }
             push = cb;
@@ -73,6 +79,10 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
       await at("a face", () => inside('[data-person="person.noe"]').click());
       // An outing added from another screen: its button becomes a tick
       await at("an outing added", () => pushOutings({ ...outings, added: ["glass", "tales"] }));
+      // Another time picked for a film, a film added to the calendar, one whose length changed
+      await at("a showing", () => inside('[data-film="fox"][aria-pressed="false"][data-action="cinema-time"]').click());
+      await at("a film added", () => inside('[data-action="cinema-add"]').click());
+      await at("the films", () => pushFilms(JSON.parse(JSON.stringify(cinemas).replace('"runtime":92', '"runtime":95'))));
       window.scrollTo(0, 1e6);
       await at("the end of the page", () => push(votes.tablet));
       push(votes.none);
@@ -99,7 +109,7 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
       await new Promise((r) => setTimeout(r, 400));
       return { out, widths, typing, kept: inside('[data-vote="question"]').value, redrawn: inside('[data-vote="question"]') !== field };
     },
-    { inventory, outings, services, states, votes },
+    { cinemas, inventory, outings, services, states, votes },
   );
   // The same on a wide page, where the panel lays things out in columns
   await page.setViewportSize({ width: 1000, height: 700 });

@@ -17,16 +17,18 @@ from collections.abc import Callable
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.auth.permissions.const import POLICY_READ
+from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
 from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback, valid_entity_id
 from homeassistant.exceptions import Unauthorized
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .const import (
     CONF_ADMIN_ONLY,
+    CONF_EVENT_CALENDAR,
     CONF_ILLUSTRATION_THEME,
     CONF_PHONE_HEADER,
     DEFAULTS,
@@ -145,7 +147,17 @@ def _check_open(hass: HomeAssistant, connection: websocket_api.ActiveConnection)
 def _ws_inventory(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     _check_open(hass, connection)
     current = settings(_entry(hass))
-    connection.send_result(msg["id"], {**_seen_by(connection, cached_inventory(hass)), "settings": current})
+    # The calendar the outings and the films go to, for the users who may write in it
+    calendar = current[CONF_EVENT_CALENDAR]
+    may_add = calendar and connection.user.permissions.check_entity(calendar, POLICY_CONTROL)
+    connection.send_result(
+        msg["id"],
+        {
+            **_seen_by(connection, cached_inventory(hass)),
+            "event_calendar": calendar if may_add else None,
+            "settings": current,
+        },
+    )
 
 
 @websocket_api.websocket_command(
@@ -154,6 +166,7 @@ def _ws_inventory(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         vol.Optional(CONF_ADMIN_ONLY): bool,
         vol.Optional(CONF_ILLUSTRATION_THEME): vol.In(THEMES),
         vol.Optional(CONF_PHONE_HEADER): vol.In(PHONE_HEADERS),
+        vol.Optional(CONF_EVENT_CALENDAR): vol.Any("", cv.entity_domain("calendar")),
     }
 )
 @websocket_api.require_admin

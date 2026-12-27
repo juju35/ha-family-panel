@@ -268,5 +268,10 @@
   "outings_adults": "Pieaugušie",
   "outings_from": "No {a} gadiem",
   "outings_ages": "No {a} līdz {b} gadiem",
-  "outings_failed": "Home Assistant atteica: {msg}"
+  "outings_failed": "Home Assistant atteica: {msg}",
+  "cinema_title": "Kino",
+  "cinema_question": "Kuru filmu skatīsimies?",
+  "event_calendar": "Kalendārs izklaidēm un filmām",
+  "event_calendar_none": "Nav izvēlēts",
+  "event_calendar_hint": "Šeit tos pievieno cilnes Šodien kalendāra poga."
 }

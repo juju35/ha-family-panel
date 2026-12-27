@@ -268,5 +268,10 @@
   "outings_adults": "Adulți",
   "outings_from": "De la {a} ani",
   "outings_ages": "De la {a} la {b} ani",
-  "outings_failed": "Home Assistant a refuzat: {msg}"
+  "outings_failed": "Home Assistant a refuzat: {msg}",
+  "cinema_title": "La cinema",
+  "cinema_question": "Ce film vedem?",
+  "event_calendar": "Calendar pentru ieșiri și filme",
+  "event_calendar_none": "Neales",
+  "event_calendar_hint": "Aici le adaugă butonul de calendar din Astăzi."
 }
