@@ -277,5 +277,16 @@
   "outings_view": "Uitstapjes",
   "outings_home": "Dit weekend en in de bioscoop",
   "outings_count": "Uitstapjes: {n}",
-  "cinema_count": "Films: {n}"
+  "cinema_count": "Films: {n}",
+  "film_close": "Sluiten",
+  "film_directed_by": "Geregisseerd door {name}",
+  "film_synopsis": "Verhaal",
+  "film_cast": "Met",
+  "film_trailer": "Trailer",
+  "film_page": "Pagina van de film",
+  "film_showings": "Voorstellingen",
+  "film_prices": "Prijzen",
+  "film_like": "{name} aan je favorieten toevoegen",
+  "film_unlike": "{name} uit je favorieten verwijderen",
+  "film_not_that_day": "Geen voorstelling die dag"
 }

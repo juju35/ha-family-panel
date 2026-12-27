@@ -309,6 +309,10 @@ export class FamilyPanel extends HTMLElement {
     this.shadowRoot.addEventListener("input", (ev) => this._voteInput(ev.target) || ev.target.dataset?.draft && ev.target.dataset.draft !== "list" && this._onChange(ev));
     // What came while a question was being typed is drawn once its field is left (after the click that left it)
     this.shadowRoot.addEventListener("focusout", () => setTimeout(() => this._late && this._refresh(), 300));
+    for (const type of ["focusin", "pointerdown"])
+      this.shadowRoot.addEventListener(type, (ev) => {
+        if (ev.target.localName === "select") this._listAt = Date.now();
+      });
     this.shadowRoot.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" && ev.target.matches?.("input[data-add]")) this._addItem(ev.target);
       if (ev.key === "Enter" && ev.target.matches?.("input[data-mealq]")) this._searchRecipes();
@@ -359,6 +363,7 @@ export class FamilyPanel extends HTMLElement {
   disconnectedCallback() {
     clearInterval(this._timer);
     this._unwatchVote();
+    this._closeFilm();
     this._unwatchSources();
     this._fold?.detach();
   }
@@ -456,7 +461,9 @@ export class FamilyPanel extends HTMLElement {
   // ── Drawing ──
   /** Draws what came from Home Assistant, but never under someone typing a question (focus, keyboard, position). */
   _refresh() {
-    this._late = this.shadowRoot.activeElement?.dataset?.vote !== undefined;
+    const at = this.shadowRoot.activeElement;
+    // A list just opened too, half a minute at most: closed without a choice, it keeps the focus
+    this._late = at?.dataset?.vote !== undefined || (at?.localName === "select" && Date.now() - (this._listAt || 0) < 30000);
     if (!this._late) this._render(true);
   }
   _night() {
@@ -466,6 +473,11 @@ export class FamilyPanel extends HTMLElement {
   // `soft`: after a change of the states, nothing is written when the page stays the same.
   _render(soft = false) {
     if (!this._inv) return;
+    // Under the sheet of a film, on the whole screen, nothing shows: drawn once it is closed
+    if (this._film) {
+      this._late = true;
+      return this._drawFilm();
+    }
     this._phone?.();
     this._sig = this._signature();
     const now = Date.now();
@@ -618,6 +630,8 @@ export class FamilyPanel extends HTMLElement {
       [fpT("waste"), inv.waste.length],
       [fpT("countdowns"), inv.countdowns.length],
       [fpT("saint_of_day"), inv.saint ? 1 : 0],
+      [fpT("outings_view"), inv.outings ? 1 : 0],
+      [fpT("cinema_title"), inv.cinema ? 1 : 0],
     ];
     const themes = ["auto", "day", "night"];
     // The calendars an event can be created in, and the one chosen even when it cannot be read any more
@@ -661,7 +675,7 @@ export class FamilyPanel extends HTMLElement {
       this._view = d.view;
       this._render();
       // Opened from further down the page: its first cards, not its middle
-      this.shadowRoot.querySelector(".fp-tools")?.scrollIntoView?.({ block: "nearest" });
+      if (el.classList.contains("outline")) this.shadowRoot.querySelector(".fp-tools")?.scrollIntoView?.({ block: "nearest" });
       return;
     }
     if (d.action && (await this._richAction(d, el))) return;

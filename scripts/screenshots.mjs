@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { cinemas, eventsBetween, inventory, libraryLists, mealplan, NOW, outings, services, states, todos, votes } from "./mock-states.mjs";
+import { cinemas, eventsBetween, inventory, libraryLists, mealplan, NOW, outings, poster, services, states, todos, votes } from "./mock-states.mjs";
 import { writeIfChanged } from "./screenshot-write.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -58,6 +58,9 @@ for (const theme of ["light", "dark"]) shots.push({ file: `panel-outings-view${t
 // The films of the day at the cinema, the card alone
 for (const theme of ["light", "dark"]) shots.push({ file: `panel-cinema${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 620, card: { cinema: true } });
 
+// The sheet of a film, on the whole screen
+for (const theme of ["light", "dark"]) shots.push({ file: `panel-film${theme === "dark" ? "-dark" : ""}`, tab: "today", theme, width: 1280, height: 800, view: true, film: true });
+
 // The two calendars the top bar reads, both known so that no capture asks open data
 const closureStates = (s) =>
   Object.fromEntries(["calendar.vacances_scolaires", "calendar.france"].map((id) => {
@@ -79,7 +82,7 @@ const pageHtml = (theme, width) => `<!doctype html><html><head><meta charset="ut
 const browser = await chromium.launch({ args: ["--disable-partial-raster"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 
 async function open(s) {
-  const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: s.width, height: s.card?.cinema ? 1700 : s.card?.vote ? 1300 : s.tab === "today" && !s.card && !s.height ? 1240 : s.tab === "library" ? 1040 : 900 } });
+  const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: s.width, height: s.film ? s.height : s.card?.cinema ? 1700 : s.card?.vote ? 1300 : s.tab === "today" && !s.card && !s.height ? 1240 : s.tab === "library" ? 1040 : 900 } });
   await page.clock.setFixedTime(NOW);
   page.on("pageerror", (err) => console.error(`${s.file}: ${err.message}`));
   await page.route(`${ORIGIN}/**`, (route) => {
@@ -89,6 +92,7 @@ async function open(s) {
     if (path.startsWith("/family_panel/i18n/")) return route.fulfill({ status: 404, body: "" });
     return route.fulfill({ contentType: "text/html", body: pageHtml(s.theme, s.width) });
   });
+  await page.route("https://cinema.example/*.svg", (route) => route.fulfill({ contentType: "image/svg+xml", body: poster(new URL(route.request().url()).pathname.slice(1, -4)) }));
   await page.goto(`${ORIGIN}/`);
   await page.addScriptTag({ url: "/family_panel/family-panel.js", type: "module" });
   await page.evaluate(
@@ -132,6 +136,10 @@ async function open(s) {
       if (s.view || s.card?.outings || s.card?.cinema) el._view = "outings";
       el.hass = hass;
       document.getElementById("root").appendChild(el);
+      if (s.film) {
+        await new Promise((r) => setTimeout(r, 300));
+        el.shadowRoot.querySelector('.ftitle[data-film="fox"]').click();
+      }
       if (s.card?.vote) {
         await new Promise((r) => setTimeout(r, 300));
         el.shadowRoot.querySelector('[data-action="outing-vote"][data-outing="tales"]').click();

@@ -277,5 +277,16 @@
   "outings_view": "Výlety",
   "outings_home": "Tento víkend a v kině",
   "outings_count": "Výlety: {n}",
-  "cinema_count": "Filmy: {n}"
+  "cinema_count": "Filmy: {n}",
+  "film_close": "Zavřít",
+  "film_directed_by": "Režie: {name}",
+  "film_synopsis": "Děj",
+  "film_cast": "Hrají",
+  "film_trailer": "Trailer",
+  "film_page": "Stránka filmu",
+  "film_showings": "Představení",
+  "film_prices": "Ceny",
+  "film_like": "Přidat {name} do oblíbených",
+  "film_unlike": "Odebrat {name} z oblíbených",
+  "film_not_that_day": "Ten den se nepromítá"
 }

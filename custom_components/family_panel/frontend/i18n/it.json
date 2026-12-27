@@ -277,5 +277,16 @@
   "outings_view": "Uscite",
   "outings_home": "Questo weekend e al cinema",
   "outings_count": "Uscite: {n}",
-  "cinema_count": "Film: {n}"
+  "cinema_count": "Film: {n}",
+  "film_close": "Chiudi",
+  "film_directed_by": "Regia di {name}",
+  "film_synopsis": "Trama",
+  "film_cast": "Cast",
+  "film_trailer": "Trailer",
+  "film_page": "Pagina del film",
+  "film_showings": "Spettacoli",
+  "film_prices": "Prezzi",
+  "film_like": "Aggiungi {name} ai preferiti",
+  "film_unlike": "Rimuovi {name} dai preferiti",
+  "film_not_that_day": "Nessuno spettacolo quel giorno"
 }

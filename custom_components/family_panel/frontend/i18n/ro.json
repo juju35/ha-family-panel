@@ -277,5 +277,16 @@
   "outings_view": "Ieșiri",
   "outings_home": "În acest weekend și la cinema",
   "outings_count": "Ieșiri: {n}",
-  "cinema_count": "Filme: {n}"
+  "cinema_count": "Filme: {n}",
+  "film_close": "Închide",
+  "film_directed_by": "Regia: {name}",
+  "film_synopsis": "Rezumat",
+  "film_cast": "Distribuție",
+  "film_trailer": "Trailer",
+  "film_page": "Pagina filmului",
+  "film_showings": "Proiecții",
+  "film_prices": "Prețuri",
+  "film_like": "Adaugă {name} la favorite",
+  "film_unlike": "Elimină {name} din favorite",
+  "film_not_that_day": "Nicio proiecție în acea zi"
 }

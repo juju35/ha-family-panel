@@ -277,5 +277,16 @@
   "outings_view": "Ausflüge",
   "outings_home": "Dieses Wochenende und im Kino",
   "outings_count": "Ausflüge: {n}",
-  "cinema_count": "Filme: {n}"
+  "cinema_count": "Filme: {n}",
+  "film_close": "Schließen",
+  "film_directed_by": "Regie: {name}",
+  "film_synopsis": "Handlung",
+  "film_cast": "Besetzung",
+  "film_trailer": "Trailer",
+  "film_page": "Seite des Films",
+  "film_showings": "Vorstellungen",
+  "film_prices": "Preise",
+  "film_like": "{name} zu den Favoriten hinzufügen",
+  "film_unlike": "{name} aus den Favoriten entfernen",
+  "film_not_that_day": "Keine Vorstellung an dem Tag"
 }

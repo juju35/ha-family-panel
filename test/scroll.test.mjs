@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, test } from "node:test";
-import { cinemas, inventory, NOW, outings, services, states, votes } from "../scripts/mock-states.mjs";
+import { cinemas, inventory, NOW, outings, poster, services, states, votes } from "../scripts/mock-states.mjs";
 
 let browser = null;
 try {
@@ -20,6 +20,7 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
   await page.route("http://ha.test/**", (r) =>
     r.request().url().endsWith(".js") ? r.fulfill({ contentType: "text/javascript", body: js }) : r.fulfill({ contentType: "text/html", body: "<!doctype html><body style='margin:0;overflow-anchor:none'></body>" }),
   );
+  await page.route("https://cinema.example/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: poster("fox") }));
   await page.goto("http://ha.test/");
   await page.addScriptTag({ url: "/family-panel.js", type: "module" });
   const out = await page.evaluate(
@@ -84,6 +85,36 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
       await at("a showing", () => inside('[data-film="fox"][aria-pressed="false"][data-action="cinema-time"]').click());
       await at("a film added", () => inside('[data-action="cinema-add"]').click());
       await at("the films", () => pushFilms(JSON.parse(JSON.stringify(cinemas).replace('"runtime":92', '"runtime":95'))));
+      // The sheet of a film: the page under it stays, is drawn once it is closed, and the focus comes back
+      const under = inside("main");
+      const place = window.scrollY;
+      inside('.ftitle[data-film="fox"]').click();
+      await frames(4);
+      const sheet = () => [...el.shadowRoot.children].at(-1).shadowRoot?.querySelector("dialog");
+      const film = { open: sheet().open, wide: sheet().getBoundingClientRect().width === window.innerWidth };
+      sheet().scrollTop = 200;
+      const kept = sheet().scrollTop;
+      const days = () => sheet().querySelectorAll('[data-action="sheet-day"]');
+      days()[2].focus({ preventScroll: true });
+      days()[2].click();
+      film.day = days()[2].className;
+      film.kept = kept > 0 && sheet().scrollTop === kept;
+      film.focus = el.shadowRoot.activeElement.shadowRoot.activeElement === days()[2];
+      pushOutings({ ...outings, added: [] });
+      await frames(4);
+      film.still = inside("main") === under;
+      sheet().dispatchEvent(new Event("cancel", { cancelable: true }));
+      await frames(4);
+      Object.assign(film, { closed: !sheet(), drawn: inside("main") !== under, back: el.shadowRoot.activeElement?.dataset.film, moved: window.scrollY - place });
+      // The list of the cinemas, open: what comes waits for it
+      const list = inside("select[data-cinema]");
+      list.focus({ preventScroll: true });
+      pushFilms(cinemas);
+      await frames(4);
+      const opened = inside("select[data-cinema]") === list;
+      list.blur();
+      await new Promise((r) => setTimeout(r, 400));
+      const drawnAfter = inside("select[data-cinema]") !== list;
       window.scrollTo(0, 1e6);
       await at("the end of the page", () => push(votes.tablet));
       push(votes.none);
@@ -108,7 +139,7 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
       const typing = { focused: el.shadowRoot.activeElement === field, same: inside('[data-vote="question"]') === field };
       field.blur();
       await new Promise((r) => setTimeout(r, 400));
-      return { out, widths, typing, kept: inside('[data-vote="question"]').value, redrawn: inside('[data-vote="question"]') !== field };
+      return { out, film, opened, drawnAfter, widths, typing, kept: inside('[data-vote="question"]').value, redrawn: inside('[data-vote="question"]') !== field };
     },
     { cinemas, inventory, outings, services, states, votes },
   );
@@ -122,6 +153,8 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
     assert.ok(step.before > 0, `${step.name}: on a scrolled page`);
     assert.equal(step.after, step.before, step.name);
   }
+  assert.deepEqual(out.film, { open: true, wide: true, day: "day on", kept: true, focus: true, still: true, closed: true, drawn: true, back: "fox", moved: 0 });
+  assert.deepEqual([out.opened, out.drawnAfter], [true, true]);
   // One label over the other: the button keeps its width, the one of its longest label
   assert.equal(out.widths[0], out.widths[1]);
   assert.ok(out.widths[0] < 150, `${out.widths[0]} px`);

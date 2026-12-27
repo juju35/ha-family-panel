@@ -505,11 +505,29 @@ export const outings = {
   ],
 };
 /** Home Assistant's connection, as far as the vote and the outings need it: `push` sends another answer of the vote. */
+// Their posters, drawn: a colour, a moon and a hill
+const COLOURS = { fox: ["#f0a35c", "#fff1cf", "#8c4a2f"], orbit: ["#1b2a52", "#f3e3b3", "#4a5fa8"], bakery: ["#cfe3ee", "#ffffff", "#7d9db3"] };
+export const poster = (id) => {
+  const [sky, moon, hill] = COLOURS[id] || ["#1c2f4a", "#d9e4f0", "#35506f"];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300"><rect width="200" height="300" fill="${sky}"/><circle cx="135" cy="85" r="32" fill="${moon}"/><path d="M0 215Q55 165 110 210T200 205V300H0Z" fill="${hill}"/></svg>`;
+};
 // The films of two invented cinemas, today and on Saturday; one showing after midnight, on the evening before
 const show = (date, time, version = "VF") => ({ start: `${date}T${time}:00`, version, url: `https://cinema.example/book/${date}-${time.replace(":", "")}` });
-const film = (id, title, runtime, genres, shows) => ({ id, title, poster: null, runtime, genres, shows });
+const film = (id, title, runtime, genres, shows) => ({
+  id,
+  title,
+  poster: `https://cinema.example/${id}.svg`,
+  synopsis: `${title}: an invented film for the captures, with an invented story.`,
+  director: "Robin Sample",
+  runtime,
+  genres: genres.join(", "),
+  allocine_rating: 3.9,
+  // One with nearly all a sheet can show
+  ...(id === "fox" ? { original_title: "Le Renard et le Phare", countries: "France", release_date: "2026-11-18", cast: "Lou Example, Max Neutral", imdb_rating: 7.4 } : {}),
+  shows,
+});
 export const cinemas = {
-  zone: "Europe/Paris",
+  zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   cinemas: [
     {
       code: "P0001",

@@ -277,5 +277,16 @@
   "outings_view": "Дозвілля",
   "outings_home": "Ці вихідні та кіно",
   "outings_count": "Дозвілля: {n}",
-  "cinema_count": "Фільми: {n}"
+  "cinema_count": "Фільми: {n}",
+  "film_close": "Закрити",
+  "film_directed_by": "Режисер: {name}",
+  "film_synopsis": "Сюжет",
+  "film_cast": "У ролях",
+  "film_trailer": "Трейлер",
+  "film_page": "Сторінка фільму",
+  "film_showings": "Сеанси",
+  "film_prices": "Ціни",
+  "film_like": "Додати {name} до обраного",
+  "film_unlike": "Вилучити {name} з обраного",
+  "film_not_that_day": "Немає сеансів того дня"
 }

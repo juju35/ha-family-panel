@@ -277,5 +277,16 @@
   "outings_view": "Programok",
   "outings_home": "Ezen a hétvégén és a moziban",
   "outings_count": "Programok: {n}",
-  "cinema_count": "Filmek: {n}"
+  "cinema_count": "Filmek: {n}",
+  "film_close": "Bezárás",
+  "film_directed_by": "Rendezte: {name}",
+  "film_synopsis": "Tartalom",
+  "film_cast": "Szereplők",
+  "film_trailer": "Előzetes",
+  "film_page": "A film oldala",
+  "film_showings": "Vetítések",
+  "film_prices": "Árak",
+  "film_like": "{name} hozzáadása a kedvencekhez",
+  "film_unlike": "{name} eltávolítása a kedvencekből",
+  "film_not_that_day": "Aznap nincs vetítés"
 }

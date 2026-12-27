@@ -277,5 +277,16 @@
   "outings_view": "Sorties",
   "outings_home": "Ce week-end et au cinéma",
   "outings_count": "Sorties : {n}",
-  "cinema_count": "Films : {n}"
+  "cinema_count": "Films : {n}",
+  "film_close": "Fermer",
+  "film_directed_by": "Réalisé par {name}",
+  "film_synopsis": "Synopsis",
+  "film_cast": "Avec",
+  "film_trailer": "Bande-annonce",
+  "film_page": "Page du film",
+  "film_showings": "Séances",
+  "film_prices": "Prix",
+  "film_like": "Ajouter {name} à vos favoris",
+  "film_unlike": "Retirer {name} de vos favoris",
+  "film_not_that_day": "Pas de séance ce jour-là"
 }

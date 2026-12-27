@@ -118,7 +118,7 @@ const HD_HEADS = {
     const name = (id) => panel._hass.states[id]?.attributes?.friendly_name || id;
     const first = (n) => String(n).toLowerCase().split(" ")[0];
     const names = [...kids.map((k) => k.name), ...inv.persons.map(name).filter((n) => !kids.some((k) => first(k.name) === first(n)))];
-    const found = [kids.some((k) => k.source), kids.some((k) => k.screen), ...["calendars", "meals", "shopping", "chores", "library", "waste", "countdowns"].map((key) => inv[key]?.length > 0), !!inv.saint].filter(Boolean).length;
+    const found = [kids.some((k) => k.source), kids.some((k) => k.screen), ...["calendars", "meals", "shopping", "chores", "library", "waste", "countdowns"].map((key) => inv[key]?.length > 0), !!inv.saint, !!inv.outings, !!inv.cinema].filter(Boolean).length;
     return {
       members: names.map((n, i) => ({ initial: fpInitial(n), color: HD_MEMBERS[i % 4] })),
       sources: [

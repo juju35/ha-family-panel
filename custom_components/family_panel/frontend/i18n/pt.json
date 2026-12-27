@@ -277,5 +277,16 @@
   "outings_view": "Passeios",
   "outings_home": "Este fim de semana e no cinema",
   "outings_count": "Passeios: {n}",
-  "cinema_count": "Filmes: {n}"
+  "cinema_count": "Filmes: {n}",
+  "film_close": "Fechar",
+  "film_directed_by": "Realizado por {name}",
+  "film_synopsis": "Sinopse",
+  "film_cast": "Elenco",
+  "film_trailer": "Trailer",
+  "film_page": "Página do filme",
+  "film_showings": "Sessões",
+  "film_prices": "Preços",
+  "film_like": "Adicionar {name} aos favoritos",
+  "film_unlike": "Remover {name} dos favoritos",
+  "film_not_that_day": "Nenhuma sessão nesse dia"
 }

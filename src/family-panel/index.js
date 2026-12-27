@@ -17,6 +17,7 @@ import "./tabs.js";
 import "./library.js";
 import "./vote.js";
 import "./outings.js";
+import "./film-sheet.js";
 import "./cinema.js";
 // The assembled module's own exports (the other `export`s only join the modules)
 export { FAMILY_PANEL_VERSION, FP_EN, fpEsc, fpNum, fpMinutes, fpSubjectColor } from "./core.js";
@@ -24,6 +25,7 @@ export { fpChild, fpSchoolTomorrow, fpWaste, fpCountdowns, fpMealWeek, fpProgres
 export { fpPhone, fpPhoneWatch } from "./phone.js";
 export { fpLibrary, fpLoanDay } from "./library.js";
 export { fpCinema } from "./cinema.js";
+export { fpFilmSheet } from "./film-sheet.js";
 export { fpOutingAges, fpOutings, fpWeekend } from "./outings.js";
 export { fpVote, fpVoteEnd, fpVoteReady } from "./vote.js";
 export { FamilyPanel } from "./panel.js";

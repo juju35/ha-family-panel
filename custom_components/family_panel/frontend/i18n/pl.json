@@ -277,5 +277,16 @@
   "outings_view": "Wyjścia",
   "outings_home": "W ten weekend i w kinie",
   "outings_count": "Wyjścia: {n}",
-  "cinema_count": "Filmy: {n}"
+  "cinema_count": "Filmy: {n}",
+  "film_close": "Zamknij",
+  "film_directed_by": "Reżyseria: {name}",
+  "film_synopsis": "Opis",
+  "film_cast": "Obsada",
+  "film_trailer": "Zwiastun",
+  "film_page": "Strona filmu",
+  "film_showings": "Seanse",
+  "film_prices": "Ceny",
+  "film_like": "Dodaj {name} do ulubionych",
+  "film_unlike": "Usuń {name} z ulubionych",
+  "film_not_that_day": "Brak seansów tego dnia"
 }

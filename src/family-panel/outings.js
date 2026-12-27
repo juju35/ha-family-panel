@@ -7,6 +7,9 @@ import { FP_VOTE_CHOICES, fpLocalInput, fpVoteEnd, fpVoteIcon } from "./vote.js"
 const FP_OUTINGS_SHOWN = 3;
 const FP_OUTINGS_MOST = 12;
 const FP_SOURCE_RETRY = 30000;
+// What fills in a question starts at least this late: an hour and a half; and the shortest vote
+const FP_VOTE_AHEAD = 54e5;
+const FP_VOTE_LEAST = 3e5;
 const FP_OUTINGS_CHILD = 12;
 export const FP_OUTINGS_ICONS = {
   market: "M5.06 3C4.63 3 4.22 3.14 3.84 3.42C3.46 3.7 3.24 4.06 3.14 4.5L2.11 8.91C1.86 10 2.06 10.92 2.69 11.73C2.81 11.85 2.93 11.97 3.04 12.07C3.63 12.64 4.28 13 5.22 13C6.16 13 6.91 12.59 7.47 12.05C8.1 12.67 8.86 13 9.8 13C10.64 13 11.44 12.63 12 12.07C12.68 12.7 13.45 13 14.3 13C15.17 13 15.91 12.67 16.54 12.05C17.11 12.62 17.86 13 18.81 13C19.76 13 20.43 12.65 21 12.06C21.09 11.97 21.18 11.87 21.28 11.77C21.94 10.95 22.14 10 21.89 8.91L20.86 4.5C20.73 4.06 20.5 3.7 20.13 3.42C19.77 3.14 19.38 3 18.94 3M18.89 4.97L19.97 9.38C20.06 9.81 19.97 10.2 19.69 10.55C19.44 10.86 19.13 11 18.75 11C18.44 11 18.17 10.9 17.95 10.66C17.73 10.43 17.61 10.16 17.58 9.84L16.97 5M5.06 5H7.03L6.42 9.84C6.3 10.63 5.91 11 5.25 11C4.84 11 4.53 10.86 4.31 10.55C4.03 10.2 3.94 9.81 4.03 9.38M9.05 5H11V9.7C11 10.05 10.89 10.35 10.64 10.62C10.39 10.88 10.08 11 9.7 11C9.36 11 9.07 10.88 8.84 10.59C8.61 10.3 8.5 10 8.5 9.66V9.5M13 5H14.95L15.5 9.5C15.58 9.92 15.5 10.27 15.21 10.57C14.95 10.87 14.61 11 14.2 11C13.89 11 13.61 10.88 13.36 10.62C13.11 10.35 13 10.05 13 9.7M3 14.03V19C3 20.11 3.89 21 5 21C9.67 21 14.33 21 19 21C20.1 21 21 20.11 21 19V14.05C20.45 14.63 19.75 14.96 19 15C18 15.03 17.25 14.74 16.54 14.05C15.94 14.65 15.14 15 14.3 15C13.4 15 12.6 14.64 12 14.07C11.43 14.64 10.65 15 9.78 15C8.87 15 8.07 14.65 7.47 14.05C6.89 14.64 6.1 15 5.23 15C4.33 15 3.66 14.65 3 14.03Z",
@@ -154,9 +157,9 @@ Object.assign(FamilyPanel.prototype, {
     const label = `<span class="obtn"><span${chosen ? " hidden" : ""}>${fpEsc(fpT("outings_vote"))}</span><span${chosen ? "" : " hidden"}>${fpEsc(fpT("outings_in_vote"))}</span></span>`;
     return this._btn("", `${data} aria-pressed="${chosen}"${full ? " disabled" : ""}`, "acc", fpVoteIcon("bars", 16) + label);
   },
-  /** « Winter tales · Sat 15:00 »: something as a choice of the vote, within the length a choice may have. */
-  _choiceOf(title, start, place = "") {
-    const when = ` · ${fpWeekday(this._hass, start, "short")} ${fpTime(this._hass, start)}${place ? `, ${place.slice(0, 40)}` : ""}`;
+  /** « Winter tales · Sat 15:00 », « Orbit Nine · Sat 20:45 VO, The Lantern »: a choice of the vote, within its length. */
+  _choiceOf(title, start, { version = "", place = "" } = {}) {
+    const when = ` · ${fpWeekday(this._hass, start, "short")} ${fpTime(this._hass, start)}${version ? ` ${version.slice(0, 20)}` : ""}${place ? `, ${place.slice(0, 40)}` : ""}`;
     return `${title.slice(0, 120 - when.length).trim()}${when}`;
   },
   _outChoice(o) {
@@ -212,10 +215,11 @@ Object.assign(FamilyPanel.prototype, {
       this._outAll = true;
       this._render();
     } else if (d.action === "outing-vote" && o && this._outMayVote()) {
-      if (this._voteDraft) this._voteToggle(this._outChoice(o));
+      const option = (x) => ({ text: this._outChoice(x), at: Date.parse(x.start) });
+      if (this._voteDraft) this._voteToggle(option(o));
       else {
         const others = this._outShown(now).list.filter((x) => x.id !== o.id && !x.long_run);
-        this._voteWith(fpT("outings_question"), [o, ...others].map((x) => ({ text: this._outChoice(x), at: Date.parse(x.start) })), now);
+        this._voteWith(fpT("outings_question"), [o, ...others].map(option), now);
       }
       this._showVote();
     } else if (d.action === "outing-add" && o && !this._outAdding) {
@@ -238,17 +242,31 @@ Object.assign(FamilyPanel.prototype, {
     this.shadowRoot.querySelector(".card.vform")?.scrollIntoView?.({ block: "nearest" });
   },
   /** In the question being written: added to its first empty choice, or taken out. */
-  _voteToggle(text) {
+  _voteToggle({ text, at }) {
     const { choices } = this._voteDraft;
-    const at = choices.includes(text) ? choices.indexOf(text) : choices.findIndex((c) => !c.trim());
-    if (at >= 0) choices[at] = choices[at] === text ? "" : text;
+    const n = choices.includes(text) ? choices.indexOf(text) : choices.findIndex((c) => !c.trim());
+    if (n >= 0) this._voteChoice(n, choices[n] === text ? null : { text, at });
   },
-  /** A new question with the first of these choices, to change before it is sent; answered before the first starts. */
-  _voteWith(question, options, now) {
-    const asked = options.slice(0, FP_VOTE_CHOICES);
-    const first = Math.min(...asked.map((x) => x.at).filter((t) => t > now), Number.POSITIVE_INFINITY);
-    const end = Math.max(now + 18e5, Math.min(fpVoteEnd(now), first - 36e5));
+  /** A choice changed, or emptied: the end follows the first start, unless it was set by hand. */
+  _voteChoice(n, option) {
+    const d = this._voteDraft;
+    d.choices[n] = option?.text || "";
+    if (option) d.starts = { ...d.starts, [option.text]: option.at };
+    if (d.starts && d.end === d.auto) d.end = d.auto = this._voteEndFor(d, Date.now());
+  },
+  /** At 20:00 or an hour before the first start; for one close to starting, half an hour at most, never after it. */
+  _voteEndFor(d, now) {
+    const first = Math.min(...d.choices.map((c) => d.starts[c]).filter((t) => t > now), Number.POSITIVE_INFINITY);
+    const end = Math.min(fpVoteEnd(now), first - 36e5);
+    return fpLocalInput(end >= now + 18e5 ? end : Math.max(now + FP_VOTE_LEAST, Math.min(now + 18e5, first)));
+  },
+  /** A new question with this choice and the next ones that leave the time to vote, to change before it is sent. */
+  _voteWith(question, [picked, ...others], now) {
+    const asked = [picked, ...others.filter((x) => x.at >= now + FP_VOTE_AHEAD)].slice(0, FP_VOTE_CHOICES);
+    const choices = [...asked.map((x) => x.text), ...Array(FP_VOTE_CHOICES - asked.length).fill("")];
+    const starts = Object.fromEntries(asked.map((x) => [x.text, x.at]));
+    const end = this._voteEndFor({ choices, starts }, now);
     // They are long: one choice per line
-    this._voteDraft = { stacked: true, question, choices: [...asked.map((x) => x.text), ...Array(FP_VOTE_CHOICES - asked.length).fill("")], end: fpLocalInput(end) };
+    this._voteDraft = { stacked: true, question, choices, starts, end, auto: end };
   },
 });

@@ -277,5 +277,16 @@
   "outings_view": "Udflugter",
   "outings_home": "I weekenden og i biografen",
   "outings_count": "Udflugter: {n}",
-  "cinema_count": "Film: {n}"
+  "cinema_count": "Film: {n}",
+  "film_close": "Luk",
+  "film_directed_by": "Instrueret af {name}",
+  "film_synopsis": "Handling",
+  "film_cast": "Medvirkende",
+  "film_trailer": "Trailer",
+  "film_page": "Filmens side",
+  "film_showings": "Forestillinger",
+  "film_prices": "Priser",
+  "film_like": "Føj {name} til dine favoritter",
+  "film_unlike": "Fjern {name} fra dine favoritter",
+  "film_not_that_day": "Ingen forestilling den dag"
 }

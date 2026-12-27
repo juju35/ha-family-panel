@@ -76,6 +76,7 @@ This builds on other Home Assistant integrations, so keep the `## Supported inte
 - The top bar, one per tab: `src/family-panel/header.js` (what each tab says and draws, `HD_HEADS`), `header-scenes.js` (one scene per tab, day and night), `header-kit.js` (drawing bricks) and `header-icons.js`; `scene.js` and `seasons.js` keep the season's picture of a school closure.
 - Modules share one scope, so top-level names stay unique across modules; a new module must be listed in `index.js`. `export` is kept only on the names `index.js` re-exports.
 - `src/family-panel/outings.js`: the weekend's outings on Today, over the subscription of Sorties France (`sorties_france/subscribe`: `outings`, `added`, `can_add`) and its action `add_to_calendar`; the last answer is kept between two visits, so the page does not move.
+- `src/family-panel/cinema.js`: the films and Today's **Outings** view, over `cinema_showtimes/subscribe`; nothing is asked of the cinemas from here. `film-sheet.js` is the sheet of a film, the same as on the cards of ha-cinema-showtimes (the owner's choice, Dec. 2026: a dialog on the whole screen); a change there is made here too. While it is open the panel is not drawn.
 - `custom_components/family_panel/discovery.py` finds the sources by integration platform (school, Family Link, meals, shopping, chores, waste, outings, saint, workday); the integration's options override each list.
 - Tests evaluate the bundle (`test/load.mjs`), not a source file; mock data for the tests and the screenshots lives in `scripts/mock-states.mjs` (neutral names only).
 

@@ -277,5 +277,16 @@
   "outings_view": "Izleti",
   "outings_home": "Ta konec tedna in v kinu",
   "outings_count": "Izleti: {n}",
-  "cinema_count": "Filmi: {n}"
+  "cinema_count": "Filmi: {n}",
+  "film_close": "Zapri",
+  "film_directed_by": "Režija: {name}",
+  "film_synopsis": "Vsebina",
+  "film_cast": "Igrajo",
+  "film_trailer": "Napovednik",
+  "film_page": "Stran filma",
+  "film_showings": "Predstave",
+  "film_prices": "Cene",
+  "film_like": "Dodaj {name} med priljubljene",
+  "film_unlike": "Odstrani {name} iz priljubljenih",
+  "film_not_that_day": "Tisti dan ni predstav"
 }

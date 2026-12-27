@@ -67,7 +67,7 @@ test("the films of the day by their next showing, those begun left out, a week a
 test("the card: the cinemas, the days, the times, no card without an answer", at(NOW, async () => {
   const { el, card, act } = await open();
   assert.match(card(), /At the cinema[\s\S]*<option value="P0001" selected>The Lantern[\s\S]*Harbour Cinema/);
-  assert.match(card(), /The Fox and the Lighthouse<\/a><span class="small muted">1 h 32 · Animation · Family · VF/);
+  assert.match(card(), /The Fox and the Lighthouse<\/b><\/button><span class="small muted">The Lantern · 1 h 32 · Animation, Family · VF/);
   assert.match(card(), /aria-pressed="true" data-action="cinema-time" data-film="fox" data-show="2026-11-26T18:15:00\|VF">18:15</);
   assert.match(card(), /21:15 <small>VO<\/small>/);
   assert.match(card(), /1 more/);
@@ -87,13 +87,22 @@ test("put to the vote: this showing and those of the next films; another time ch
   await act("cinema-time", "orbit", { show: "2026-11-26T21:15:00|VO" });
   await act("cinema-vote", "orbit");
   assert.equal(el._voteDraft.question, "Which film shall we see?");
-  assert.deepEqual([...el._voteDraft.choices], ["Orbit Nine · Thu 21:15, The Lantern", "The Fox and the Lighthouse · Thu 18:15, The Lantern", "A Bakery in Winter · Thu 19:00, The Lantern"]);
-  // An hour before the first showing would be over already: half an hour to answer
-  assert.equal(el._voteDraft.end, "2026-11-26T18:10");
-  await act("cinema-time", "fox", { show: "2026-11-26T20:30:00|VF" });
-  assert.equal(el._voteDraft.choices[1], "The Fox and the Lighthouse · Thu 20:30, The Lantern");
+  assert.deepEqual([...el._voteDraft.choices], ["Orbit Nine · Thu 21:15 VO, The Lantern", "Night Train · Fri 00:10 VF, The Lantern", ""]);
+  // The two that start within an hour and a half are left out: they would cut the vote short
+  assert.equal(el._voteDraft.end, "2026-11-26T20:00");
   await act("cinema-vote", "bakery");
-  assert.equal(el._voteDraft.choices[2], "");
+  assert.equal(el._voteDraft.choices[2], "A Bakery in Winter · Thu 19:00 VF, The Lantern");
+  assert.equal(el._voteDraft.end, "2026-11-26T18:10");
+  await act("cinema-vote", "bakery");
+  assert.deepEqual([el._voteDraft.choices[2], el._voteDraft.end], ["", "2026-11-26T20:00"]);
+  await act("cinema-vote", "fox");
+  await act("cinema-time", "fox", { show: "2026-11-26T20:30:00|VF" });
+  assert.equal(el._voteDraft.choices[2], "The Fox and the Lighthouse · Thu 20:30 VF, The Lantern");
+  assert.equal(el._voteDraft.end, "2026-11-26T19:30");
+  // An end set by hand is kept
+  el._voteInput({ dataset: { vote: "end" }, value: "2026-11-26T18:30" });
+  await act("cinema-vote", "fox");
+  assert.equal(el._voteDraft.end, "2026-11-26T18:30");
   assert.match(card(), /data-action="cinema-vote" data-film="bakery" aria-pressed="false"/);
   assert.doesNotMatch((await open({ vote: votes.own })).card(), /cinema-vote/);
 }));
@@ -115,7 +124,11 @@ test("in the calendar: an event with the film's length, its tick at once and fro
   await el._fetch();
   assert.equal((card().match(/class="in"/g) || []).length, 1);
   await el._fetch();
+  assert.match(card(), /class="in"/);
+  Date.now = () => NOW + 16 * 60000;
+  await el._fetch();
   assert.doesNotMatch(card(), /class="in"/);
+  Date.now = () => NOW;
   // Without its length: two hours
   await act("cinema-add", "bakery");
   assert.equal(calls[1][2].end_date_time, new Date("2026-11-26T21:00:00").toISOString());
@@ -169,11 +182,15 @@ test("drawn again only for a change, left with the panel", at(NOW, async () => {
 
 test("what comes from outside is escaped, only https is linked or shown", at(NOW, async () => {
   const evil = '"><img src=x onerror=1>';
-  const film = { id: evil, title: evil, poster: "javascript:alert(1)", genres: [evil], shows: [{ start: "2026-11-26T20:00:00", version: evil, url: "javascript:alert(1)" }] };
+  const film = { id: evil, title: evil, poster: "javascript:alert(1)", genres: evil, synopsis: evil, director: evil, cast: evil, original_title: `${evil}2`, countries: evil, release_date: evil, still_path: "javascript:alert(1)", trailer_youtube_id: evil, shows: [{ start: "2026-11-26T20:00:00", version: evil, url: "javascript:alert(1)" }] };
   const one = (f) => ({ cinemas: [{ code: evil, name: evil, days: { "2026-11-26": [f] } }] });
   const { card, el, act } = await open({ films: one(film) });
   assert.match(card(), /&lt;img/);
   assert.doesNotMatch(card(), /<img|href=/);
+  const sheet = fp.fpFilmSheet(el.hass, one(film), one(film).cinemas, { id: evil, day: "2026-11-26", prices: true }, new Set(), NOW);
+  assert.match(sheet, /&lt;img/);
+  assert.doesNotMatch(sheet, /<img|javascript:|Invalid Date/);
+  assert.equal((await open({ films: { cinemas: [{ code: "a", name: "a", days: { "20-bad": [film], '"><b>': [film], "2026-11-26": null } }] } })).card(), "");
   await act("cinema-vote", evil);
   assert.doesNotMatch(el.shadowRoot.innerHTML, /<img src=x/);
   assert.match((await open({ films: one({ ...film, poster: "https://cinema.example/p.jpg" }) })).card(), /<img src="https:\/\/cinema.example\/p.jpg"/);
@@ -185,7 +202,7 @@ test("the overview keeps one line, which opens the view; the question is on both
   assert.match(html(), /data-view="outings">Outings<[\s\S]*card vote[\s\S]*card outings[\s\S]*card cinema/);
   el._view = "home";
   el._render();
-  assert.match(html(), /card vote[\s\S]*data-view="outings"><span class="vic">[\s\S]*This weekend and at the cinema<\/b><span class="small muted">Outings: 6 · Films: 4 \(today\)/);
+  assert.match(html(), /card vote[\s\S]*data-view="outings"><span class="vic">[\s\S]*This weekend and at the cinema<\/b><span class="small muted">Outings: 6 · Films: 4 \(today, The Lantern\)/);
   assert.doesNotMatch(html(), /card outings|card cinema/);
   const films = (await open({ inv: { outings: null } })).el;
   films._view = "home";
@@ -194,3 +211,40 @@ test("the overview keeps one line, which opens the view; the question is on both
   // Neither: no view, no line
   assert.doesNotMatch((await open({ films: null, inv: { outings: null, cinema: null } })).el.shadowRoot.innerHTML, /data-view="outings"/);
 }));
+
+test("a vote ends before a film about to start; two versions at the same time are told apart", at(NOW, async () => {
+  const day = (shows) => ({ cinemas: [{ code: "a", name: "The Lantern", days: { "2026-11-26": [{ id: "f", title: "Film", shows }] } }] });
+  const soon = await open({ films: day([{ start: "2026-11-26T17:55:00", version: "VF" }]) });
+  await soon.act("cinema-vote", "f");
+  assert.equal(soon.el._voteDraft.end, "2026-11-26T17:55");
+  const both = await open({
+    films: day([{ start: "2026-11-26T20:00:00", version: "VF" }, { start: "2026-11-26T20:00:00", version: "VO" }]),
+    planned: [{ summary: "Film", start: { dateTime: "2026-11-26T20:00:00" }, description: "VO\nhttps://cinema.example" }],
+  });
+  assert.doesNotMatch(both.card(), /class="in"/);
+  await both.act("cinema-time", "f", { show: "2026-11-26T20:00:00|VO" });
+  assert.match(both.card(), /class="in"/);
+  await both.act("cinema-vote", "f");
+  assert.equal(both.el._voteDraft.choices[0], "Film · Thu 20:00 VO, The Lantern");
+  // A calendar that cannot be read any more: what was known stays
+  both.hass.callApi = async () => {
+    throw new Error("503");
+  };
+  await both.el._fetch();
+  assert.match(both.card(), /class="in"/);
+}));
+
+test("the sheet of a film: the same as on the cinema's own cards", () => {
+  const hass = { locale: { language: "en", time_format: "24" } };
+  const sheet = (at, liked = new Set()) => fp.fpFilmSheet(hass, cinemas, cinemas.cinemas, { id: "fox", day: "2026-11-26", prices: true, ...at }, liked, NOW);
+  const html = sheet();
+  for (const part of [/<h2 id="sheet-title">The Fox and the Lighthouse</, /Le Renard et le Phare/, /Directed by Robin Sample/, /France · Nov 18, 2026 · 1 h 32<i>Animation, Family</, /<b>3\.9<\/b><span>\/5</, /<b>7\.4<\/b><span>\/10</, /Synopsis/, /Cast<\/h3><p>Lou Example/, /Showings \(4\)/])
+    assert.match(html, part);
+  assert.match(html, /class="slot hot" href="https:\/\/cinema\.example\/book\/2026-11-26-1815"[^>]*><b>18:15<\/b><span>VF</);
+  // The other cinemas say so too
+  assert.match(html, /Harbour Cinema[\s\S]*5 km · Sampletown[\s\S]*No showing that day/);
+  assert.match(sheet({ day: "2026-11-28" }), /<b>14:00<\/b>/);
+  assert.match(sheet({}, new Set(["P0002"])), /class="like on" data-action="like" data-arg="P0002" aria-pressed="true" title="Remove Harbour Cinema/);
+  // No longer listed
+  assert.equal(sheet({ id: "over" }), null);
+});

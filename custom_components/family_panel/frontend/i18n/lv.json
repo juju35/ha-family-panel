@@ -277,5 +277,16 @@
   "outings_view": "Izklaides",
   "outings_home": "Šajā nedēļas nogalē un kino",
   "outings_count": "Izklaides: {n}",
-  "cinema_count": "Filmas: {n}"
+  "cinema_count": "Filmas: {n}",
+  "film_close": "Aizvērt",
+  "film_directed_by": "Režisors: {name}",
+  "film_synopsis": "Sižets",
+  "film_cast": "Lomās",
+  "film_trailer": "Treileris",
+  "film_page": "Filmas lapa",
+  "film_showings": "Seansi",
+  "film_prices": "Cenas",
+  "film_like": "Pievienot {name} izlasei",
+  "film_unlike": "Noņemt {name} no izlases",
+  "film_not_that_day": "Tajā dienā seansu nav"
 }

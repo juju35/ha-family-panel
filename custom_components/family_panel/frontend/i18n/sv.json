@@ -277,5 +277,16 @@
   "outings_view": "Utflykter",
   "outings_home": "I helgen och på bio",
   "outings_count": "Utflykter: {n}",
-  "cinema_count": "Filmer: {n}"
+  "cinema_count": "Filmer: {n}",
+  "film_close": "Stäng",
+  "film_directed_by": "Regi: {name}",
+  "film_synopsis": "Handling",
+  "film_cast": "Medverkande",
+  "film_trailer": "Trailer",
+  "film_page": "Filmens sida",
+  "film_showings": "Föreställningar",
+  "film_prices": "Priser",
+  "film_like": "Lägg till {name} i dina favoriter",
+  "film_unlike": "Ta bort {name} från dina favoriter",
+  "film_not_that_day": "Ingen föreställning den dagen"
 }

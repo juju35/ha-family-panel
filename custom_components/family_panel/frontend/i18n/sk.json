@@ -277,5 +277,16 @@
   "outings_view": "Výlety",
   "outings_home": "Tento víkend a v kine",
   "outings_count": "Výlety: {n}",
-  "cinema_count": "Filmy: {n}"
+  "cinema_count": "Filmy: {n}",
+  "film_close": "Zavrieť",
+  "film_directed_by": "Réžia: {name}",
+  "film_synopsis": "Dej",
+  "film_cast": "Hrajú",
+  "film_trailer": "Trailer",
+  "film_page": "Stránka filmu",
+  "film_showings": "Predstavenia",
+  "film_prices": "Ceny",
+  "film_like": "Pridať {name} medzi obľúbené",
+  "film_unlike": "Odstrániť {name} z obľúbených",
+  "film_not_that_day": "V ten deň sa nepremieta"
 }

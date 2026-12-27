@@ -277,5 +277,16 @@
   "outings_view": "Izlasci",
   "outings_home": "Ovog vikenda i u bioskopu",
   "outings_count": "Izlasci: {n}",
-  "cinema_count": "Filmovi: {n}"
+  "cinema_count": "Filmovi: {n}",
+  "film_close": "Zatvori",
+  "film_directed_by": "Režija: {name}",
+  "film_synopsis": "Sadržaj",
+  "film_cast": "Uloge",
+  "film_trailer": "Najava",
+  "film_page": "Stranica filma",
+  "film_showings": "Projekcije",
+  "film_prices": "Cene",
+  "film_like": "Dodaj {name} u omiljene",
+  "film_unlike": "Ukloni {name} iz omiljenih",
+  "film_not_that_day": "Nema projekcija tog dana"
 }

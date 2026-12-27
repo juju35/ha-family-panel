@@ -277,5 +277,16 @@
   "outings_view": "Излизания",
   "outings_home": "Този уикенд и на кино",
   "outings_count": "Излизания: {n}",
-  "cinema_count": "Филми: {n}"
+  "cinema_count": "Филми: {n}",
+  "film_close": "Затваряне",
+  "film_directed_by": "Режисьор: {name}",
+  "film_synopsis": "Сюжет",
+  "film_cast": "В ролите",
+  "film_trailer": "Трейлър",
+  "film_page": "Страница на филма",
+  "film_showings": "Прожекции",
+  "film_prices": "Цени",
+  "film_like": "Добави {name} в любими",
+  "film_unlike": "Премахни {name} от любими",
+  "film_not_that_day": "Няма прожекции този ден"
 }

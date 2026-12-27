@@ -277,5 +277,16 @@
   "outings_view": "Έξοδοι",
   "outings_home": "Αυτό το Σαββατοκύριακο και στον κινηματογράφο",
   "outings_count": "Έξοδοι: {n}",
-  "cinema_count": "Ταινίες: {n}"
+  "cinema_count": "Ταινίες: {n}",
+  "film_close": "Κλείσιμο",
+  "film_directed_by": "Σκηνοθεσία: {name}",
+  "film_synopsis": "Υπόθεση",
+  "film_cast": "Ηθοποιοί",
+  "film_trailer": "Τρέιλερ",
+  "film_page": "Σελίδα της ταινίας",
+  "film_showings": "Προβολές",
+  "film_prices": "Τιμές",
+  "film_like": "Προσθήκη: {name} στα αγαπημένα",
+  "film_unlike": "Αφαίρεση: {name} από τα αγαπημένα",
+  "film_not_that_day": "Καμία προβολή εκείνη την ημέρα"
 }
