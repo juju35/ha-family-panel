@@ -20,7 +20,7 @@ const FP_FILM_BROKEN = new Set();
 
 // ── The listings, in the time of the cinemas ──
 const fpZoned = new Map();
-const fpDayIn = (ms, zone) => {
+export const fpDayIn = (ms, zone) => {
   if (!fpZoned.has(zone)) fpZoned.set(zone, new Intl.DateTimeFormat("sv-SE", { timeZone: zone, dateStyle: "short" }));
   return fpZoned.get(zone).format(new Date(ms));
 };
@@ -46,6 +46,8 @@ export const fpFilmsOn = (cinema, day, now, zone) => {
   }
   return [...films.values()].sort((a, b) => a.shows[0].at - b.shows[0].at || a.title.localeCompare(b.title));
 };
+/** The day `n` days after an instant. */
+export const fpDayAfter = (ms, n, zone) => new Date(fpNoon(fpDayIn(ms, zone)) + n * 864e5).toISOString().slice(0, 10);
 /** The days a cinema lists, from today on. */
 export const fpFilmDays = (cinema, now, zone) => {
   const today = fpDayIn(now, zone);
@@ -66,6 +68,8 @@ export const fpFilmLength = (minutes) => {
 export const fpFilmSheet = (hass, seen, cinemas, at, liked, now) => {
   const zone = fpZone(seen);
   const date = (ms, options) => new Intl.DateTimeFormat(fpLang(hass), { ...options, timeZone: zone }).format(new Date(ms));
+  // A day, not an instant: the same everywhere
+  const dayName = (day, options) => new Intl.DateTimeFormat(fpLang(hass), { ...options, timeZone: "UTC" }).format(fpNoon(day));
   const clock = { 12: { hour12: true }, 24: { hourCycle: "h23" } }[hass.locale?.time_format] || {};
   const num = (n, options) => new Intl.NumberFormat(fpLang(hass), options).format(n);
   const find = (cinema, day) => fpFilmsOn(cinema, day, now, zone).find((f) => f.id === at.id);
@@ -76,7 +80,7 @@ export const fpFilmSheet = (hass, seen, cinemas, at, liked, now) => {
   const back = fpFilmPicture(film.still_path) || fpFilmPicture(film.poster);
   const poster = fpFilmPicture(film.poster);
   const close = fpEsc(fpT("film_close"));
-  const released = Number.isFinite(fpNoon(film.release_date)) ? date(fpNoon(film.release_date), { day: "numeric", month: "short", year: "numeric" }) : "";
+  const released = Number.isFinite(fpNoon(film.release_date)) ? dayName(film.release_date, { day: "numeric", month: "short", year: "numeric" }) : "";
   const facts = [film.countries, released, fpFilmLength(film.runtime)].filter(Boolean).join(" · ");
   const hero = `<div class="hero">
       <button class="close" data-action="close" title="${close}" aria-label="${close}">${fpFilmIcon("close")}</button>
@@ -109,7 +113,7 @@ export const fpFilmSheet = (hass, seen, cinemas, at, liked, now) => {
   const next = places.flatMap((p) => p.shows).sort((a, b) => a.at - b.at)[0];
   const priced = places.some((p) => p.shows.some((s) => Number(s.price) > 0));
   const toggle = priced ? `<button class="switch" role="switch" aria-checked="${at.prices}" data-action="prices">${fpEsc(fpT("film_prices"))}<i></i></button>` : "";
-  const tab = (d) => `<button class="day${d.day === at.day ? " on" : ""}" data-action="sheet-day" data-arg="${fpEsc(d.day)}" aria-pressed="${d.day === at.day}"${d.count ? "" : " disabled"}>${fpEsc(date(fpNoon(d.day), { weekday: "short" }))}<br>${fpEsc(date(fpNoon(d.day), { day: "numeric", month: "short" }))}</button>`;
+  const tab = (d) => `<button class="day${d.day === at.day ? " on" : ""}" data-action="sheet-day" data-arg="${fpEsc(d.day)}" aria-pressed="${d.day === at.day}"${d.count ? "" : " disabled"}>${fpEsc(dayName(d.day, { weekday: "short" }))}<br>${fpEsc(dayName(d.day, { day: "numeric", month: "short" }))}</button>`;
   const slot = (cinema, s) => {
     const price = at.prices && Number(s.price) > 0 ? `<span>${fpEsc(num(Number(s.price), { style: "currency", currency: "EUR" }))}</span>` : "";
     const url = /^https:\/\//i.test(s.url || "") ? s.url : `https://www.allocine.fr/seance/salle_gen_csalle=${encodeURIComponent(cinema.code)}.html`;
@@ -207,18 +211,30 @@ Object.assign(FamilyPanel.prototype, {
       /* none known */
     }
   },
-  async _toggleLiked(code) {
-    const before = this._liked || new Set();
-    const after = new Set(before);
-    if (!after.delete(code)) after.add(code);
-    this._liked = after;
-    this._refresh();
-    try {
-      await this._hass.callWS({ type: "frontend/set_user_data", key: FP_FILM_FAVORITES, value: { favorites: [...after] } });
-    } catch (_e) {
-      this._liked = before;
+  /**
+   * One cinema added to the favourites, or taken out: shown at once, saved over the list read again just before, one
+   * change after the other. A list that cannot be read is never written over.
+   */
+  _toggleLiked(code) {
+    const on = !this._liked?.has(code);
+    const show = (codes) => {
+      this._liked = new Set(codes);
       this._refresh();
-    }
+    };
+    const change = (codes) => (on ? [...codes.filter((c) => c !== code), code] : codes.filter((c) => c !== code));
+    const before = [...(this._liked || [])];
+    show(change(before));
+    this._liking = Promise.resolve(this._liking).then(async () => {
+      try {
+        const { value } = await this._hass.callWS({ type: "frontend/get_user_data", key: FP_FILM_FAVORITES });
+        const favorites = change(Array.isArray(value?.favorites) ? value.favorites : []);
+        await this._hass.callWS({ type: "frontend/set_user_data", key: FP_FILM_FAVORITES, value: { ...value, favorites } });
+        show(favorites);
+      } catch (_e) {
+        show(before);
+      }
+    });
+    return this._liking;
   },
 
   _openFilm(id, day) {

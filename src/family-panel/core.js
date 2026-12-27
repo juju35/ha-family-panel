@@ -367,13 +367,14 @@ const fpHour12 = (hass) => {
   if (f === "24") return false;
   return undefined;
 };
-export const fpTime = (hass, v) => {
+// `zone`: in the time of that place, else the one of the browser
+export const fpTime = (hass, v, zone) => {
   const t = typeof v === "number" ? v : Date.parse(v);
   if (Number.isNaN(t)) return "";
   const h12 = fpHour12(hass);
-  return new Intl.DateTimeFormat(fpLang(hass), { hour: h12 ? "numeric" : "2-digit", minute: "2-digit", hour12: h12 }).format(t);
+  return new Intl.DateTimeFormat(fpLang(hass), { hour: h12 ? "numeric" : "2-digit", minute: "2-digit", hour12: h12, timeZone: zone }).format(t);
 };
-export const fpWeekday = (hass, v, style = "long") => new Intl.DateTimeFormat(fpLang(hass), { weekday: style }).format(new Date(v));
+export const fpWeekday = (hass, v, style = "long", zone = undefined) => new Intl.DateTimeFormat(fpLang(hass), { weekday: style, timeZone: zone }).format(new Date(v));
 export const fpDate = (hass, v, opts = { day: "numeric", month: "long" }) => new Intl.DateTimeFormat(fpLang(hass), opts).format(new Date(v));
 /** Minutes as "1 h 10" or "45 min". */
 export const fpMinutes = (m) => {

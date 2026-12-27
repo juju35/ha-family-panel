@@ -213,7 +213,7 @@ test("the overview keeps one line, which opens the view; the question is on both
 }));
 
 test("a vote ends before a film about to start; two versions at the same time are told apart", at(NOW, async () => {
-  const day = (shows) => ({ cinemas: [{ code: "a", name: "The Lantern", days: { "2026-11-26": [{ id: "f", title: "Film", shows }] } }] });
+  const day = (shows) => ({ zone: cinemas.zone, cinemas: [{ code: "a", name: "The Lantern", days: { "2026-11-26": [{ id: "f", title: "Film", shows }] } }] });
   const soon = await open({ films: day([{ start: "2026-11-26T17:55:00", version: "VF" }]) });
   await soon.act("cinema-vote", "f");
   assert.equal(soon.el._voteDraft.end, "2026-11-26T17:55");
@@ -248,3 +248,56 @@ test("the sheet of a film: the same as on the cinema's own cards", () => {
   // No longer listed
   assert.equal(sheet({ id: "over" }), null);
 });
+
+test("a question begun empty follows the film put in it; its end set by hand stays", at(NOW, async () => {
+  const { el, act } = await open();
+  await el._voteAction({ action: "vote-new" });
+  assert.equal(el._voteDraft.end, "2026-11-26T20:00");
+  await act("cinema-vote", "fox");
+  assert.equal(el._voteDraft.end, "2026-11-26T18:10");
+  await act("cinema-vote", "fox");
+  assert.equal(el._voteDraft.end, "2026-11-26T20:00");
+  el._voteInput({ dataset: { vote: "end" }, value: "2026-11-26T19:00" });
+  await act("cinema-vote", "fox");
+  assert.equal(el._voteDraft.end, "2026-11-26T19:00");
+}));
+
+test("the same film at the same time in two cinemas: only the one in the calendar is ticked", at(NOW, async () => {
+  const day = { "2026-11-26": [{ id: "f", title: "Film", shows: [{ start: "2026-11-26T20:00:00", version: "VF" }] }] };
+  const films = { zone: cinemas.zone, cinemas: [{ code: "a", name: "Harbour Cinema", days: day }, { code: "b", name: "The Lantern", days: day }] };
+  const { el, card } = await open({ films, planned: [{ summary: "Film", start: { dateTime: "2026-11-26T20:00:00" }, location: "The Lantern, Sampletown" }] });
+  assert.doesNotMatch(card(), /class="in"/);
+  el._cineAt = { cinema: "b" };
+  el._render();
+  assert.match(card(), /class="in"/);
+}));
+
+test("the times are those of the cinema, wherever the browser is", at(Date.parse("2026-11-26T16:40:00Z"), async () => {
+  const films = { zone: "Pacific/Auckland", cinemas: [{ code: "a", name: "Far", days: { "2026-11-27": [{ id: "f", title: "Film", shows: [{ start: "2026-11-27T20:30:00+13:00", version: "VF" }] }], "2026-11-28": [{ id: "f", title: "Film", shows: [{ start: "2026-11-28T09:00:00+13:00", version: "VF" }] }] } }] };
+  const { el, act, card } = await open({ films });
+  assert.match(card(), /data-day="2026-11-27">Today<[\s\S]*data-day="2026-11-28">Tomorrow<[\s\S]*>20:30</);
+  await act("cinema-vote", "f");
+  assert.equal(el._voteDraft.choices[0], "Film · Fri 20:30 VF, Far");
+  const sheet = fp.fpFilmSheet(el.hass, films, films.cinemas, { id: "f", day: "2026-11-27", prices: true }, new Set(), Date.now());
+  assert.match(sheet, /class="day on"[^>]*>Fri<br>Nov 27<[\s\S]*<b>20:30<\/b>/);
+}));
+
+test("the favourites: saved over the list just read, never over one that cannot be", at(NOW, async () => {
+  const { el, hass } = await open();
+  let saved = { favorites: ["P0002", "elsewhere"], other: 1 };
+  let down = false;
+  hass.callWS = async (msg) => {
+    if (down) throw new Error("lost");
+    if (msg.type === "frontend/set_user_data") saved = msg.value;
+    return { value: saved };
+  };
+  // Two hearts at once, over a list the panel did not know
+  el._toggleLiked("P0001");
+  await el._toggleLiked("P0003");
+  assert.deepEqual(saved, { favorites: ["P0002", "elsewhere", "P0001", "P0003"], other: 1 });
+  assert.deepEqual([...el._liked], saved.favorites);
+  down = true;
+  await el._toggleLiked("P0001");
+  assert.ok(el._liked.has("P0001"), "shown as saved");
+  assert.equal(saved.favorites.length, 4);
+}));

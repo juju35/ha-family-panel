@@ -181,7 +181,9 @@ Object.assign(FamilyPanel.prototype, {
     const call = (command, data) => this._hass.callWS({ type: `family_panel/vote/${command}`, ...data });
     const v = fpVote(this._voteData);
     if (d.action === "vote-new") {
-      this._voteDraft = { question: "", choices: Array(FP_VOTE_CHOICES).fill(""), end: fpLocalInput(fpVoteEnd(Date.now())) };
+      const end = fpLocalInput(fpVoteEnd(Date.now()));
+      // `auto`: the end as long as it was not set by hand; it follows the outings and the films put in the question
+      this._voteDraft = { question: "", choices: Array(FP_VOTE_CHOICES).fill(""), starts: {}, end, auto: end };
       this._render();
       this.shadowRoot.querySelector('[data-vote="question"]')?.focus?.({ preventScroll: true });
     } else if (d.action === "vote-cancel") {

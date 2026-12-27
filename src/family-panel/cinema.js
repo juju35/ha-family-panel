@@ -1,8 +1,8 @@
 // ── What is on at the cinema, on the Today tab: a showing to put to the family's vote or in the calendar ──
 // Read from Cinema Showtimes over its own subscription (what its cards show); nothing is asked of the cinemas from here.
 // The model (fpCinema) is a pure function.
-import { fpAddDays, fpDayKey, fpEsc, fpT, fpTime, fpWeekday } from "./core.js";
-import { fpFilmDays, fpFilmLength, fpFilmPicture, fpFilmsOn, fpZone } from "./film-sheet.js";
+import { fpAddDays, fpEsc, fpT, fpTime, fpWeekday } from "./core.js";
+import { fpDayAfter, fpDayIn, fpFilmDays, fpFilmLength, fpFilmPicture, fpFilmsOn, fpZone } from "./film-sheet.js";
 import { FP_OUTINGS_ICONS, fpOutingIcon } from "./outings.js";
 import { FamilyPanel } from "./panel.js";
 
@@ -22,11 +22,12 @@ const FP_CINEMA_OPEN = "M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.
  */
 export const fpCinema = (seen, now, { cinema = null, day = null } = {}, order = seen?.cinemas || []) => {
   const zone = fpZone(seen);
-  const last = fpDayKey(fpAddDays(now, FP_CINEMA_DAYS - 1));
+  const today = fpDayIn(now, zone);
+  const last = fpDayAfter(now, FP_CINEMA_DAYS - 1, zone);
   const cinemas = order
     .map((c) => {
-      const today = fpFilmsOn(c, fpDayKey(now), now, zone).length ? [fpDayKey(now)] : [];
-      const days = [...new Set([...today, ...fpFilmDays(c, now, zone)])]
+      const late = fpFilmsOn(c, today, now, zone).length ? [today] : [];
+      const days = [...new Set([...late, ...fpFilmDays(c, now, zone)])]
         .filter((key) => key <= last)
         .map((key) => ({ key, films: fpFilmsOn(c, key, now, zone) }))
         .filter((d) => d.films.length);
@@ -34,7 +35,7 @@ export const fpCinema = (seen, now, { cinema = null, day = null } = {}, order = 
     })
     .filter((c) => c.days.length);
   const at = cinemas.find((c) => c.code === cinema) || cinemas[0] || null;
-  return { cinemas, cinema: at, day: at?.days.find((d) => d.key === day) || at?.days[0] || null };
+  return { zone, cinemas, cinema: at, day: at?.days.find((d) => d.key === day) || at?.days[0] || null };
 };
 
 FamilyPanel.STYLE += `
@@ -75,14 +76,14 @@ Object.assign(FamilyPanel.prototype, {
   },
   /** A showing as a choice of the vote: its film, its time, its version and its cinema. */
   _cineOption(film, show, model) {
-    return { text: this._choiceOf(film.title, show.start, { version: show.version || "", place: model.cinema.name }), at: Date.parse(show.start) };
+    return { text: this._choiceOf(film.title, show.start, { version: show.version || "", place: model.cinema.name, zone: model.zone }), at: Date.parse(show.start) };
   },
-  /** Whether a showing is in the calendar: an event of the same name at the same time, its version told by its first line. */
-  _cineAdded(film, show) {
+  /** Whether a showing is in the calendar: an event of the same name at the same time, in this cinema when it says where, its version told by its first line. */
+  _cineAdded(film, show, cinema) {
     const at = Date.parse(show.start);
     const twin = film.shows.some((s) => s !== show && Date.parse(s.start) === at);
     return !!this._planned?.some(
-      ([, ev]) => ev.summary === film.title && Date.parse(ev.start?.dateTime ?? "") === at && (!twin || String(ev.description || "").split("\n")[0] === show.version),
+      ([, ev]) => ev.summary === film.title && Date.parse(ev.start?.dateTime ?? "") === at && (!ev.location || ev.location.includes(cinema.name)) && (!twin || String(ev.description || "").split("\n")[0] === show.version),
     );
   },
 
@@ -107,7 +108,8 @@ Object.assign(FamilyPanel.prototype, {
     return `<button class="card outline" data-action="view" data-view="outings"><span class="vic">${fpOutingIcon(FP_OUTINGS_ICONS[outings ? "other" : "cinema"], 22)}</span><span class="t"><b>${fpEsc(fpT(title))}</b><span class="small muted">${fpEsc(counts)}</span></span>${fpOutingIcon(FP_CINEMA_OPEN, 22)}</button>`;
   },
   _cineDay(key, now, style) {
-    return key === fpDayKey(now) ? fpT("today") : key === fpDayKey(fpAddDays(now, 1)) ? fpT("tomorrow") : fpWeekday(this._hass, `${key}T12:00:00`, style);
+    const zone = fpZone(this._seenOf("cinema"));
+    return key === fpDayIn(now, zone) ? fpT("today") : key === fpDayAfter(now, 1, zone) ? fpT("tomorrow") : fpWeekday(this._hass, `${key}T12:00:00`, style);
   },
 
   _cinemaCard(now) {
@@ -123,10 +125,10 @@ Object.assign(FamilyPanel.prototype, {
       const line = [cinema.name, fpFilmLength(f.runtime), f.genres, versions.size === 1 ? show.version : ""].filter(Boolean).join(" · ");
       const data = `data-film="${fpEsc(f.id)}"`;
       const times = f.shows
-        .map((s) => chip(s === show, `data-action="cinema-time" ${data} data-show="${fpEsc(this._cineKey(s))}"`, `${fpEsc(fpTime(this._hass, s.start))}${versions.size > 1 && s.version ? ` <small>${fpEsc(s.version)}</small>` : ""}`))
+        .map((s) => chip(s === show, `data-action="cinema-time" ${data} data-show="${fpEsc(this._cineKey(s))}"`, `${fpEsc(fpTime(this._hass, s.start, model.zone))}${versions.size > 1 && s.version ? ` <small>${fpEsc(s.version)}</small>` : ""}`))
         .join("");
       const vote = this._voteButton(`data-action="cinema-vote" ${data}`, this._cineOption(f, show, model).text);
-      const calendar = this._calendarButton(this._cineAdded(f, show), target, `data-action="cinema-add" ${data}`, this._cineAdding === f.id);
+      const calendar = this._calendarButton(this._cineAdded(f, show, cinema), target, `data-action="cinema-add" ${data}`, this._cineAdding === f.id);
       const open = `data-action="cinema-film" ${data}`;
       const title = `<button class="ftitle" ${open}><b>${fpEsc(f.title)}</b></button>`;
       const poster = fpFilmPicture(f.poster) ? `<img src="${fpEsc(f.poster)}" alt="" decoding="sync" referrerpolicy="no-referrer">` : "";
@@ -187,7 +189,7 @@ Object.assign(FamilyPanel.prototype, {
     try {
       await this._hass.callService("calendar", "create_event", event, { entity_id: target });
       // Known at once: some calendars take a while to give back what was just added
-      const added = [target, { summary: film.title, start: { dateTime: show.start }, description: event.description }, Date.now()];
+      const added = [target, { summary: film.title, start: { dateTime: show.start }, location: event.location, description: event.description }, Date.now()];
       this._planned = [...(this._planned || []), added];
       this._justAdded = [...(this._justAdded || []), added];
     } catch (err) {

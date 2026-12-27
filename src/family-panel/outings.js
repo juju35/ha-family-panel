@@ -158,8 +158,8 @@ Object.assign(FamilyPanel.prototype, {
     return this._btn("", `${data} aria-pressed="${chosen}"${full ? " disabled" : ""}`, "acc", fpVoteIcon("bars", 16) + label);
   },
   /** « Winter tales · Sat 15:00 », « Orbit Nine · Sat 20:45 VO, The Lantern »: a choice of the vote, within its length. */
-  _choiceOf(title, start, { version = "", place = "" } = {}) {
-    const when = ` · ${fpWeekday(this._hass, start, "short")} ${fpTime(this._hass, start)}${version ? ` ${version.slice(0, 20)}` : ""}${place ? `, ${place.slice(0, 40)}` : ""}`;
+  _choiceOf(title, start, { version = "", place = "", zone } = {}) {
+    const when = ` · ${fpWeekday(this._hass, start, "short", zone)} ${fpTime(this._hass, start, zone)}${version ? ` ${version.slice(0, 20)}` : ""}${place ? `, ${place.slice(0, 40)}` : ""}`;
     return `${title.slice(0, 120 - when.length).trim()}${when}`;
   },
   _outChoice(o) {
