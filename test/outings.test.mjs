@@ -24,9 +24,10 @@ const open = async (seen = votes.none, out = outings, { fail = false, inv = {} }
     },
   };
   el.route = { path: "/today" };
+  el._view = "outings";
   el.hass = hass;
   await wait();
-  const card = () => /<div class="card outings">[\s\S]*?(?=<div class="card">)/.exec(el.shadowRoot.innerHTML)?.[0] || "";
+  const card = () => /<div class="card outings">[\s\S]*?(?=<div class="card |<\/main>)/.exec(el.shadowRoot.innerHTML)?.[0] || "";
   return { el, hass, calls, card, act: (action, id) => el._outingAction({ action, outing: id }), titles: () => [...card().matchAll(/data-outing="([^"]+)"/g)].map((m) => m[1]).filter((id, i, all) => all.indexOf(id) === i) };
 };
 let places = 0;

@@ -273,5 +273,9 @@
   "cinema_question": "Welchen Film sehen wir uns an?",
   "event_calendar": "Kalender für Ausflüge und Filme",
   "event_calendar_none": "Nicht gewählt",
-  "event_calendar_hint": "Dort trägt die Kalender-Schaltfläche von „Heute“ sie ein."
+  "event_calendar_hint": "Dort trägt die Kalender-Schaltfläche von „Heute“ sie ein.",
+  "outings_view": "Ausflüge",
+  "outings_home": "Dieses Wochenende und im Kino",
+  "outings_count": "Ausflüge: {n}",
+  "cinema_count": "Filme: {n}"
 }

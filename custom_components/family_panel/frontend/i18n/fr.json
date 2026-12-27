@@ -273,5 +273,9 @@
   "cinema_question": "Quel film va-t-on voir ?",
   "event_calendar": "Agenda des sorties et des films",
   "event_calendar_none": "Non choisi",
-  "event_calendar_hint": "Là où le bouton Agenda d’Aujourd’hui les ajoute."
+  "event_calendar_hint": "Là où le bouton Agenda d’Aujourd’hui les ajoute.",
+  "outings_view": "Sorties",
+  "outings_home": "Ce week-end et au cinéma",
+  "outings_count": "Sorties : {n}",
+  "cinema_count": "Films : {n}"
 }

@@ -59,6 +59,7 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
       };
       const el = document.createElement("family-panel");
       el.route = { path: "/today" };
+      el._view = "outings";
       document.body.appendChild(el);
       el.hass = hass;
       await frames(20);
@@ -97,7 +98,7 @@ test("a redraw keeps the scroll position and the field being typed", { skip: !br
       widths.push(width());
       inside('[data-action="vote-cancel"]').click();
       await frames(4);
-      inside('[data-action="vote-new"]').scrollIntoView({ block: "center" });
+      window.scrollTo(0, 60);
       await frames(4);
       await at("the form", () => inside('[data-action="vote-new"]').click());
       const field = inside('[data-vote="question"]');

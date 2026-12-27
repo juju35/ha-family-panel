@@ -273,5 +273,9 @@
   "cinema_question": "¿Qué película vemos?",
   "event_calendar": "Calendario para salidas y películas",
   "event_calendar_none": "Sin elegir",
-  "event_calendar_hint": "Donde los añade el botón Calendario de Hoy."
+  "event_calendar_hint": "Donde los añade el botón Calendario de Hoy.",
+  "outings_view": "Salidas",
+  "outings_home": "Este fin de semana y en el cine",
+  "outings_count": "Salidas: {n}",
+  "cinema_count": "Películas: {n}"
 }

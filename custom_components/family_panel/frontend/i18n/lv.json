@@ -273,5 +273,9 @@
   "cinema_question": "Kuru filmu skatīsimies?",
   "event_calendar": "Kalendārs izklaidēm un filmām",
   "event_calendar_none": "Nav izvēlēts",
-  "event_calendar_hint": "Šeit tos pievieno cilnes Šodien kalendāra poga."
+  "event_calendar_hint": "Šeit tos pievieno cilnes Šodien kalendāra poga.",
+  "outings_view": "Izklaides",
+  "outings_home": "Šajā nedēļas nogalē un kino",
+  "outings_count": "Izklaides: {n}",
+  "cinema_count": "Filmas: {n}"
 }

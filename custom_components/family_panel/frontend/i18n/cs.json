@@ -273,5 +273,9 @@
   "cinema_question": "Na který film půjdeme?",
   "event_calendar": "Kalendář pro výlety a filmy",
   "event_calendar_none": "Nevybrán",
-  "event_calendar_hint": "Sem je přidává tlačítko kalendáře na kartě Dnes."
+  "event_calendar_hint": "Sem je přidává tlačítko kalendáře na kartě Dnes.",
+  "outings_view": "Výlety",
+  "outings_home": "Tento víkend a v kině",
+  "outings_count": "Výlety: {n}",
+  "cinema_count": "Filmy: {n}"
 }

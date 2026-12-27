@@ -273,5 +273,9 @@
   "cinema_question": "Какой фильм посмотрим?",
   "event_calendar": "Календарь для прогулок и фильмов",
   "event_calendar_none": "Не выбран",
-  "event_calendar_hint": "Сюда их добавляет кнопка календаря на вкладке «Сегодня»."
+  "event_calendar_hint": "Сюда их добавляет кнопка календаря на вкладке «Сегодня».",
+  "outings_view": "Прогулки",
+  "outings_home": "В эти выходные и в кино",
+  "outings_count": "Прогулки: {n}",
+  "cinema_count": "Фильмы: {n}"
 }

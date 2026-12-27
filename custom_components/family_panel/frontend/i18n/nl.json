@@ -273,5 +273,9 @@
   "cinema_question": "Welke film gaan we zien?",
   "event_calendar": "Agenda voor uitstapjes en films",
   "event_calendar_none": "Niet gekozen",
-  "event_calendar_hint": "Waar de agendaknop van Vandaag ze toevoegt."
+  "event_calendar_hint": "Waar de agendaknop van Vandaag ze toevoegt.",
+  "outings_view": "Uitstapjes",
+  "outings_home": "Dit weekend en in de bioscoop",
+  "outings_count": "Uitstapjes: {n}",
+  "cinema_count": "Films: {n}"
 }

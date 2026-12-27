@@ -273,5 +273,9 @@
   "cinema_question": "Kateri film si bomo ogledali?",
   "event_calendar": "Koledar za izlete in filme",
   "event_calendar_none": "Ni izbran",
-  "event_calendar_hint": "Sem jih doda gumb za koledar na zavihku Danes."
+  "event_calendar_hint": "Sem jih doda gumb za koledar na zavihku Danes.",
+  "outings_view": "Izleti",
+  "outings_home": "Ta konec tedna in v kinu",
+  "outings_count": "Izleti: {n}",
+  "cinema_count": "Filmi: {n}"
 }

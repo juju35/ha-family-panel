@@ -33,9 +33,10 @@ const open = async ({ films = cinemas, inv = {}, vote = votes.none, admin = true
     },
   };
   el.route = { path: "/today" };
+  el._view = "outings";
   el.hass = hass;
   await wait();
-  const card = () => /<div class="card cinema">[\s\S]*?(?=<div class="card">)/.exec(el.shadowRoot.innerHTML)?.[0] || "";
+  const card = () => /<div class="card cinema">[\s\S]*?(?=<div class="card |<\/main>)/.exec(el.shadowRoot.innerHTML)?.[0] || "";
   return { el, hass, calls, read, card, act: (action, film, more = {}) => el._cinemaAction({ action, film, ...more }) };
 };
 const at = (time, fn) => async () => {
@@ -176,4 +177,20 @@ test("what comes from outside is escaped, only https is linked or shown", at(NOW
   await act("cinema-vote", evil);
   assert.doesNotMatch(el.shadowRoot.innerHTML, /<img src=x/);
   assert.match((await open({ films: one({ ...film, poster: "https://cinema.example/p.jpg" }) })).card(), /<img src="https:\/\/cinema.example\/p.jpg"/);
+}));
+
+test("the overview keeps one line, which opens the view; the question is on both", at(NOW, async () => {
+  const { el } = await open({ out: outings, vote: votes.own });
+  const html = () => el.shadowRoot.innerHTML;
+  assert.match(html(), /data-view="outings">Outings<[\s\S]*card vote[\s\S]*card outings[\s\S]*card cinema/);
+  el._view = "home";
+  el._render();
+  assert.match(html(), /card vote[\s\S]*data-view="outings"><span class="vic">[\s\S]*This weekend and at the cinema<\/b><span class="small muted">Outings: 6 · Films: 4 \(today\)/);
+  assert.doesNotMatch(html(), /card outings|card cinema/);
+  const films = (await open({ inv: { outings: null } })).el;
+  films._view = "home";
+  films._render();
+  assert.match(films.shadowRoot.innerHTML, /<b>At the cinema<\/b><span class="small muted">Films: 4/);
+  // Neither: no view, no line
+  assert.doesNotMatch((await open({ films: null, inv: { outings: null, cinema: null } })).el.shadowRoot.innerHTML, /data-view="outings"/);
 }));

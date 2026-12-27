@@ -94,7 +94,7 @@ export const FP_CALENDAR_PIC = `<svg width="52" height="52" viewBox="0 0 58 58" 
 
 export class FamilyPanel extends HTMLElement {
   static STYLE = `
-    .fp-tools {display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+    .fp-tools {scroll-margin-top:120px;display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
     .fp-tools button {border:1px solid color-mix(in srgb,var(--fp-accent) 24%,transparent);background:var(--card-background-color);color:var(--fp-accent);padding:9px 15px;border-radius:20px;cursor:pointer;font-family:inherit;font-weight:600}
     .fp-tools button:hover {background:color-mix(in srgb,var(--fp-accent) 12%,transparent)}
     .fp-tools button[aria-pressed=true] {border-color:var(--fp-accent);box-shadow:inset 0 0 0 1px var(--fp-accent)}
@@ -657,7 +657,13 @@ export class FamilyPanel extends HTMLElement {
     const el = ev.composedPath().find((n) => n instanceof Element && (n.dataset?.tab || n.dataset?.action || n.dataset?.child || n.dataset?.theme || n.dataset?.phone || n.dataset?.stop));
     if (!el || el.dataset.stop) return;
     const d = el.dataset;
-    if (d.action === "view") { this._view = d.view; this._render(); return; }
+    if (d.action === "view") {
+      this._view = d.view;
+      this._render();
+      // Opened from further down the page: its first cards, not its middle
+      this.shadowRoot.querySelector(".fp-tools")?.scrollIntoView?.({ block: "nearest" });
+      return;
+    }
     if (d.action && (await this._richAction(d, el))) return;
     if (d.tab && el.classList.contains("tab")) {
       this._openTab(d.tab);

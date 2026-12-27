@@ -273,5 +273,9 @@
   "cinema_question": "Који филм ћемо гледати?",
   "event_calendar": "Календар за изласке и филмове",
   "event_calendar_none": "Није изабран",
-  "event_calendar_hint": "Овде их додаје дугме календара на картици Данас."
+  "event_calendar_hint": "Овде их додаје дугме календара на картици Данас.",
+  "outings_view": "Изласци",
+  "outings_home": "Овог викенда и у биоскопу",
+  "outings_count": "Изласци: {n}",
+  "cinema_count": "Филмови: {n}"
 }

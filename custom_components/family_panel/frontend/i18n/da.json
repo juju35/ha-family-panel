@@ -273,5 +273,9 @@
   "cinema_question": "Hvilken film skal vi se?",
   "event_calendar": "Kalender til udflugter og film",
   "event_calendar_none": "Ikke valgt",
-  "event_calendar_hint": "Her tilføjer kalenderknappen under I dag dem."
+  "event_calendar_hint": "Her tilføjer kalenderknappen under I dag dem.",
+  "outings_view": "Udflugter",
+  "outings_home": "I weekenden og i biografen",
+  "outings_count": "Udflugter: {n}",
+  "cinema_count": "Film: {n}"
 }

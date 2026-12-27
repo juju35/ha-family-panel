@@ -273,5 +273,9 @@
   "cinema_question": "Quale film andiamo a vedere?",
   "event_calendar": "Calendario per uscite e film",
   "event_calendar_none": "Non scelto",
-  "event_calendar_hint": "Dove li aggiunge il pulsante Calendario di Oggi."
+  "event_calendar_hint": "Dove li aggiunge il pulsante Calendario di Oggi.",
+  "outings_view": "Uscite",
+  "outings_home": "Questo weekend e al cinema",
+  "outings_count": "Uscite: {n}",
+  "cinema_count": "Film: {n}"
 }

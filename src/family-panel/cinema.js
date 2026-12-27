@@ -11,6 +11,7 @@ const FP_CINEMA_MOST = 12;
 const FP_CINEMA_DAYS = 7;
 // A film without its length given
 const FP_CINEMA_MINUTES = 120;
+const FP_CINEMA_OPEN = "M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z";
 
 /**
  * One cinema on one day: its films with a showing left, by the next one. `cinema` and `day` are what was picked, kept
@@ -39,6 +40,10 @@ export const fpCinema = (seen, now, { cinema = null, day = null } = {}) => {
 };
 
 FamilyPanel.STYLE += `
+  .outview { display:grid; gap:14px; align-items:start; grid-template-columns:repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+  button.outline { border:var(--ha-card-border-width, 0) solid var(--fp-line); font:inherit; color:inherit; text-align:left; width:100%; cursor:pointer; display:flex; align-items:center; gap:12px; }
+  .outline .t { flex:1; min-width:0; } .outline .t > * { display:block; } .outline .t b { font-size:15px; } .outline > svg { flex:none; color:var(--fp-muted); }
+  .outline:hover .t b { text-decoration:underline; } .outline:focus-visible { outline:2px solid var(--fp-accent); outline-offset:2px; }
   .cinema .seg { gap:6px; margin-bottom:10px; } .cinema button.chip { min-height:32px; }
   .cinema select { max-width:min(60%, 280px); margin-left:auto; }
   .cinema .out { align-items:flex-start; } .cinema .out .btns { align-self:center; }
@@ -71,14 +76,35 @@ Object.assign(FamilyPanel.prototype, {
     return !!this._planned?.some(([, ev]) => ev.summary === film.title && Date.parse(ev.start?.dateTime ?? "") === at);
   },
 
+  /** Today's view of the outings and the films: the family's question first, which both fill in. */
+  _outingsView(now) {
+    const cinema = this._cinemaCard(now);
+    return `<div class="outview"><div class="col">${this._voteCard(now)}${this._outingsCard(now)}</div>${cinema ? `<div class="col">${cinema}</div>` : ""}</div>`;
+  },
+  _hasOutings(now) {
+    return this._outShown(now).total > 0 || !!this._cineNow(now).day;
+  },
+  /** The line of the overview that opens it: how many outings this weekend, how many films on the next day with some. */
+  _outingsLine(now) {
+    const outings = this._outShown(now).total;
+    const day = fpCinema(this._seenOf("cinema"), now).day;
+    if (!outings && !day) return "";
+    const title = outings && day ? "outings_home" : day ? "cinema_title" : "outings_title";
+    const counts = [
+      outings ? fpT("outings_count", { n: outings }) : "",
+      day ? `${fpT("cinema_count", { n: day.films.length })} (${this._cineDay(day.key, now, "long").toLocaleLowerCase()})` : "",
+    ].filter(Boolean).join(" · ");
+    return `<button class="card outline" data-action="view" data-view="outings"><span class="vic">${fpOutingIcon(FP_OUTINGS_ICONS[outings ? "other" : "cinema"], 22)}</span><span class="t"><b>${fpEsc(fpT(title))}</b><span class="small muted">${fpEsc(counts)}</span></span>${fpOutingIcon(FP_CINEMA_OPEN, 22)}</button>`;
+  },
+  _cineDay(key, now, style) {
+    return key === fpDayKey(now) ? fpT("today") : key === fpDayKey(fpAddDays(now, 1)) ? fpT("tomorrow") : fpWeekday(this._hass, `${key}T12:00:00`, style);
+  },
+
   _cinemaCard(now) {
     const model = this._cineNow(now);
     const { cinemas, cinema, day } = model;
     if (!day) return "";
-    const today = fpDayKey(now);
-    const tomorrow = fpDayKey(fpAddDays(now, 1));
     const target = this._eventCalendar();
-    const label = (key) => (key === today ? fpT("today") : key === tomorrow ? fpT("tomorrow") : fpWeekday(this._hass, `${key}T12:00:00`, "short"));
     const chip = (on, data, text) => `<button class="chip${on ? " sel" : ""}" aria-pressed="${on}" ${data}>${text}</button>`;
     const list = day.films.slice(0, this._cineAll ? FP_CINEMA_MOST : FP_CINEMA_SHOWN);
     const rows = list.map((f) => {
@@ -98,7 +124,7 @@ Object.assign(FamilyPanel.prototype, {
     const where = cinemas.length > 1
       ? `<select data-cinema aria-label="${fpEsc(fpT("cinema_title"))}">${cinemas.map((c) => `<option value="${fpEsc(c.code)}"${c === cinema ? " selected" : ""}>${fpEsc(c.name)}</option>`).join("")}</select>`
       : `<span class="small muted">${fpEsc(cinema.name)}</span>`;
-    const days = cinema.days.length > 1 ? `<div class="seg">${cinema.days.map((d) => chip(d === day, `data-action="cinema-day" data-day="${d.key}"`, fpEsc(label(d.key)))).join("")}</div>` : "";
+    const days = cinema.days.length > 1 ? `<div class="seg">${cinema.days.map((d) => chip(d === day, `data-action="cinema-day" data-day="${d.key}"`, fpEsc(this._cineDay(d.key, now, "short")))).join("")}</div>` : "";
     const more = Math.min(day.films.length, FP_CINEMA_MOST) - list.length;
     const failed = this._cineError ? `<p class="note" role="alert" style="color:var(--fp-bad);margin:10px 0 0">${fpEsc(this._cineError)}</p>` : "";
     return `<div class="card cinema"><div class="h"><b>${fpEsc(fpT("cinema_title"))}</b>${where}</div>${days}${rows.join("")}${failed}${more > 0 ? `<button class="omore" data-action="cinema-more">${fpEsc(fpT("outings_more", { n: more }))}</button>` : ""}</div>`;

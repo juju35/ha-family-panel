@@ -273,5 +273,9 @@
   "cinema_question": "Que filme vamos ver?",
   "event_calendar": "Calendário para passeios e filmes",
   "event_calendar_none": "Não escolhido",
-  "event_calendar_hint": "Onde o botão Calendário de Hoje os adiciona."
+  "event_calendar_hint": "Onde o botão Calendário de Hoje os adiciona.",
+  "outings_view": "Passeios",
+  "outings_home": "Este fim de semana e no cinema",
+  "outings_count": "Passeios: {n}",
+  "cinema_count": "Filmes: {n}"
 }

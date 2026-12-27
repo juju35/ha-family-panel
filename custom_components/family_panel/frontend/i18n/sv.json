@@ -273,5 +273,9 @@
   "cinema_question": "Vilken film ska vi se?",
   "event_calendar": "Kalender för utflykter och filmer",
   "event_calendar_none": "Inte vald",
-  "event_calendar_hint": "Dit kalenderknappen under Idag lägger till dem."
+  "event_calendar_hint": "Dit kalenderknappen under Idag lägger till dem.",
+  "outings_view": "Utflykter",
+  "outings_home": "I helgen och på bio",
+  "outings_count": "Utflykter: {n}",
+  "cinema_count": "Filmer: {n}"
 }

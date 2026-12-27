@@ -273,5 +273,9 @@
   "cinema_question": "Ce film vedem?",
   "event_calendar": "Calendar pentru ieșiri și filme",
   "event_calendar_none": "Neales",
-  "event_calendar_hint": "Aici le adaugă butonul de calendar din Astăzi."
+  "event_calendar_hint": "Aici le adaugă butonul de calendar din Astăzi.",
+  "outings_view": "Ieșiri",
+  "outings_home": "În acest weekend și la cinema",
+  "outings_count": "Ieșiri: {n}",
+  "cinema_count": "Filme: {n}"
 }
