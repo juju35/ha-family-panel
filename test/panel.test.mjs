@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { events, inventory, mockWS, NOW, services, states } from "../scripts/mock-states.mjs";
 import { defined, fp } from "./load.mjs";
@@ -27,7 +28,8 @@ const open = async (tab, hass = makeHass()) => {
 
 test("the panel is defined and its version follows the integration", () => {
   assert.ok(defined.get("family-panel"));
-  assert.equal(fp.FAMILY_PANEL_VERSION, "2.9.0");
+  const manifest = JSON.parse(readFileSync(new URL("../custom_components/family_panel/manifest.json", import.meta.url), "utf8"));
+  assert.equal(fp.FAMILY_PANEL_VERSION, manifest.version);
 });
 
 test("Today: the header, the children, tonight and the meals", async () => {
