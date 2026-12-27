@@ -37,6 +37,8 @@ export function fpViews(p, kids, now, overview) {
       );
   };
   if (p._tab === "today") {
+    // What to do together, away from the overview: it only keeps a line that opens this view
+    if (p._hasOutings(now)) add("outings", fpT("outings_view"), () => p._outingsView(now));
     const waste = fpWaste(h, inv.waste, now);
     const dates = fpCountdowns(h, inv.countdowns, now);
     if (waste.length || dates.length)

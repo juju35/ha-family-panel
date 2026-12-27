@@ -6,9 +6,12 @@ import { FP_VOTE_CHOICES, fpLocalInput, fpVoteEnd, fpVoteIcon } from "./vote.js"
 
 const FP_OUTINGS_SHOWN = 3;
 const FP_OUTINGS_MOST = 12;
-const FP_OUTINGS_RETRY = 30000;
+const FP_SOURCE_RETRY = 30000;
+// What fills in a question starts at least this late: an hour and a half; and the shortest vote
+const FP_VOTE_AHEAD = 54e5;
+const FP_VOTE_LEAST = 3e5;
 const FP_OUTINGS_CHILD = 12;
-const FP_OUTINGS_ICONS = {
+export const FP_OUTINGS_ICONS = {
   market: "M5.06 3C4.63 3 4.22 3.14 3.84 3.42C3.46 3.7 3.24 4.06 3.14 4.5L2.11 8.91C1.86 10 2.06 10.92 2.69 11.73C2.81 11.85 2.93 11.97 3.04 12.07C3.63 12.64 4.28 13 5.22 13C6.16 13 6.91 12.59 7.47 12.05C8.1 12.67 8.86 13 9.8 13C10.64 13 11.44 12.63 12 12.07C12.68 12.7 13.45 13 14.3 13C15.17 13 15.91 12.67 16.54 12.05C17.11 12.62 17.86 13 18.81 13C19.76 13 20.43 12.65 21 12.06C21.09 11.97 21.18 11.87 21.28 11.77C21.94 10.95 22.14 10 21.89 8.91L20.86 4.5C20.73 4.06 20.5 3.7 20.13 3.42C19.77 3.14 19.38 3 18.94 3M18.89 4.97L19.97 9.38C20.06 9.81 19.97 10.2 19.69 10.55C19.44 10.86 19.13 11 18.75 11C18.44 11 18.17 10.9 17.95 10.66C17.73 10.43 17.61 10.16 17.58 9.84L16.97 5M5.06 5H7.03L6.42 9.84C6.3 10.63 5.91 11 5.25 11C4.84 11 4.53 10.86 4.31 10.55C4.03 10.2 3.94 9.81 4.03 9.38M9.05 5H11V9.7C11 10.05 10.89 10.35 10.64 10.62C10.39 10.88 10.08 11 9.7 11C9.36 11 9.07 10.88 8.84 10.59C8.61 10.3 8.5 10 8.5 9.66V9.5M13 5H14.95L15.5 9.5C15.58 9.92 15.5 10.27 15.21 10.57C14.95 10.87 14.61 11 14.2 11C13.89 11 13.61 10.88 13.36 10.62C13.11 10.35 13 10.05 13 9.7M3 14.03V19C3 20.11 3.89 21 5 21C9.67 21 14.33 21 19 21C20.1 21 21 20.11 21 19V14.05C20.45 14.63 19.75 14.96 19 15C18 15.03 17.25 14.74 16.54 14.05C15.94 14.65 15.14 15 14.3 15C13.4 15 12.6 14.64 12 14.07C11.43 14.64 10.65 15 9.78 15C8.87 15 8.07 14.65 7.47 14.05C6.89 14.64 6.1 15 5.23 15C4.33 15 3.66 14.65 3 14.03Z",
   workshop: "M17.5,12A1.5,1.5 0 0,1 16,10.5A1.5,1.5 0 0,1 17.5,9A1.5,1.5 0 0,1 19,10.5A1.5,1.5 0 0,1 17.5,12M14.5,8A1.5,1.5 0 0,1 13,6.5A1.5,1.5 0 0,1 14.5,5A1.5,1.5 0 0,1 16,6.5A1.5,1.5 0 0,1 14.5,8M9.5,8A1.5,1.5 0 0,1 8,6.5A1.5,1.5 0 0,1 9.5,5A1.5,1.5 0 0,1 11,6.5A1.5,1.5 0 0,1 9.5,8M6.5,12A1.5,1.5 0 0,1 5,10.5A1.5,1.5 0 0,1 6.5,9A1.5,1.5 0 0,1 8,10.5A1.5,1.5 0 0,1 6.5,12M12,3A9,9 0 0,0 3,12A9,9 0 0,0 12,21A1.5,1.5 0 0,0 13.5,19.5C13.5,19.11 13.35,18.76 13.11,18.5C12.88,18.23 12.73,17.88 12.73,17.5A1.5,1.5 0 0,1 14.23,16H16A5,5 0 0,0 21,11C21,6.58 16.97,3 12,3Z",
   reading: "M19 2L14 6.5V17.5L19 13V2M6.5 5C4.55 5 2.45 5.4 1 6.5V21.16C1 21.41 1.25 21.66 1.5 21.66C1.6 21.66 1.65 21.59 1.75 21.59C3.1 20.94 5.05 20.5 6.5 20.5C8.45 20.5 10.55 20.9 12 22C13.35 21.15 15.8 20.5 17.5 20.5C19.15 20.5 20.85 20.81 22.25 21.56C22.35 21.61 22.4 21.59 22.5 21.59C22.75 21.59 23 21.34 23 21.09V6.5C22.4 6.05 21.75 5.75 21 5.5V19C19.9 18.65 18.7 18.5 17.5 18.5C15.8 18.5 13.35 19.15 12 20V6.5C10.55 5.4 8.45 5 6.5 5Z",
@@ -24,14 +27,14 @@ const FP_OUTINGS_ICONS = {
   other: "M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z",
 };
 const FP_OUTINGS_COLORS = { market: "warn", workshop: "teal", reading: "teal", music: "info", exhibition: "info", nature: "good", sport: "good", party: "bad" };
-const FP_CALENDAR_ICONS = {
+export const FP_CALENDAR_ICONS = {
   add: "M19 19V8H5V19H19M16 1H18V3H19C20.11 3 21 3.9 21 5V19C21 20.11 20.11 21 19 21H5C3.89 21 3 20.1 3 19V5C3 3.89 3.89 3 5 3H6V1H8V3H16V1M11 9.5H13V12.5H16V14.5H13V17.5H11V14.5H8V12.5H11V9.5Z",
   added: "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z",
 };
-const fpOutingIcon = (path, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
-// What was last received, by calendar: Home Assistant builds the panel again at every visit, and a card that came late
+export const fpOutingIcon = (path, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
+// What was last received, by source: Home Assistant builds the panel again at every visit, and a card that came late
 // would push down what is under it
-const FP_OUTINGS_SEEN = new Map();
+const FP_SOURCES_SEEN = new Map();
 
 /** The days of this weekend still to come: Saturday and Sunday, or Sunday alone. */
 export const fpWeekend = (now) => {
@@ -96,38 +99,71 @@ FamilyPanel.STYLE += `
 `;
 
 Object.assign(FamilyPanel.prototype, {
-  /** Follows the outings of Sorties France; refused (it may still be starting), asked again with a later state. */
-  async _watchOutings() {
+  /**
+   * Follows what another integration sends its own cards (the outings, the cinemas), found in the inventory under `name`;
+   * refused (it may still be starting), asked again with a later state.
+   */
+  async _watchSource(name, message) {
     const connection = this._hass?.connection;
-    const id = this._inv?.outings;
-    if (this._outOff || !id || !connection?.subscribeMessage || Date.now() < (this._outAgain || 0)) return;
-    const token = (this._outOff = {});
+    const id = this._inv?.[name];
+    const sources = (this._followed ??= {});
+    if (sources[name]?.on || !id || !connection?.subscribeMessage || Date.now() < (sources[name]?.again || 0)) return;
+    const token = (sources[name] = { on: true });
     try {
       const off = await connection.subscribeMessage((seen) => {
         const next = JSON.stringify(seen);
-        if (this._outOff !== token || next === FP_OUTINGS_SEEN.get(id)?.key) return;
-        FP_OUTINGS_SEEN.set(id, { key: next, seen });
+        if (sources[name] !== token || next === FP_SOURCES_SEEN.get(id)?.key) return;
+        FP_SOURCES_SEEN.set(id, { key: next, seen });
         this._refresh();
-      }, { type: "sorties_france/subscribe", entity_id: id });
-      if (this._outOff === token) token.off = off;
+      }, message);
+      if (sources[name] === token) token.off = off;
       else off();
     } catch (_e) {
-      if (this._outOff !== token) return;
-      this._outOff = null;
-      this._outAgain = Date.now() + FP_OUTINGS_RETRY;
+      if (sources[name] === token) sources[name] = { again: Date.now() + FP_SOURCE_RETRY };
     }
   },
-  _unwatchOutings() {
-    this._outOff?.off?.();
-    this._outOff = null;
+  _watchOutings() {
+    return this._watchSource("outings", { type: "sorties_france/subscribe", entity_id: this._inv?.outings });
+  },
+  _unwatchSources() {
+    for (const source of Object.values(this._followed || {})) source.off?.();
+    this._followed = {};
+  },
+  _seenOf(name) {
+    return FP_SOURCES_SEEN.get(this._inv?.[name])?.seen || null;
   },
   _outSeen() {
-    return FP_OUTINGS_SEEN.get(this._inv?.outings)?.seen || null;
+    return this._seenOf("outings");
   },
-  /** « Winter tales · Sat 15:00 »: an outing as a choice of the vote, within the length a choice may have. */
+  /** The calendar chosen in the panel's settings, for a user who may write in it. */
+  _eventCalendar() {
+    const id = this._inv?.event_calendar;
+    return id && this._hass.states[id] ? id : null;
+  },
+  /** « In the calendar », or the button that adds; without a calendar, the button leads an administrator to the setting. */
+  _calendarButton(added, can, data, busy) {
+    if (added) return `<span class="in">${fpOutingIcon(FP_CALENDAR_ICONS.added, 18)}${fpEsc(fpT("outings_added"))}</span>`;
+    if (!can && !this._hass.user?.is_admin) return "";
+    const action = can ? data : 'data-action="event-settings"';
+    return this._btn(fpT("outings_calendar"), `${action} aria-label="${fpEsc(fpT(can ? "outings_add" : "event_calendar"))}"${busy ? " disabled" : ""}`, "", fpOutingIcon(FP_CALENDAR_ICONS.add, 16));
+  },
+  /** The button that puts something in the question being written, or takes it out. */
+  _voteButton(data, text) {
+    if (!this._outMayVote()) return "";
+    const choices = this._voteDraft?.choices;
+    const chosen = !!choices?.includes(text);
+    const full = !!choices && !chosen && choices.every((c) => c.trim());
+    // Both labels in the same place: the button keeps its width, the text beside it its lines
+    const label = `<span class="obtn"><span${chosen ? " hidden" : ""}>${fpEsc(fpT("outings_vote"))}</span><span${chosen ? "" : " hidden"}>${fpEsc(fpT("outings_in_vote"))}</span></span>`;
+    return this._btn("", `${data} aria-pressed="${chosen}"${full ? " disabled" : ""}`, "acc", fpVoteIcon("bars", 16) + label);
+  },
+  /** « Winter tales · Sat 15:00 », « Orbit Nine · Sat 20:45 VO, The Lantern »: a choice of the vote, within its length. */
+  _choiceOf(title, start, { version = "", place = "", zone } = {}) {
+    const when = ` · ${fpWeekday(this._hass, start, "short", zone)} ${fpTime(this._hass, start, zone)}${version ? ` ${version.slice(0, 20)}` : ""}${place ? `, ${place.slice(0, 40)}` : ""}`;
+    return `${title.slice(0, 120 - when.length).trim()}${when}`;
+  },
   _outChoice(o) {
-    const when = ` · ${fpWeekday(this._hass, o.start, "short")} ${fpTime(this._hass, o.start)}`;
-    return `${o.title.slice(0, 120 - when.length).trim()}${when}`;
+    return this._choiceOf(o.title, o.start);
   },
   _outShown(now) {
     // Those in the question being written stay, whatever else comes
@@ -147,23 +183,16 @@ Object.assign(FamilyPanel.prototype, {
     if (!total) return "";
     const today = fpDayKey(now);
     const tomorrow = fpDayKey(fpAddDays(now, 1));
-    const may = this._outMayVote();
-    const draft = may && this._voteDraft;
+    const target = this._eventCalendar();
     const rows = list
       .map((o) => {
         const started = Date.parse(o.start) < now;
         const day = o.day === today ? fpT("today") : o.day === tomorrow ? fpT("tomorrow") : fpWeekday(this._hass, `${o.day}T12:00:00`);
         const time = started ? fpT("vote_until", { time: fpTime(this._hass, o.end) }).toLowerCase() : fpTime(this._hass, o.start);
         const line = [`${day.charAt(0).toLocaleUpperCase()}${day.slice(1)}, ${time}`, o.place, `${fpFmtNum(this._hass, o.km)} km`, fpOutingAges(o)].filter(Boolean).join(" · ");
-        const chosen = !!draft && draft.choices.includes(this._outChoice(o));
-        const full = !!draft && !chosen && draft.choices.every((c) => c.trim());
         const data = `data-outing="${fpEsc(o.id)}"`;
-        // Both labels in the same place: the button keeps its width, the text beside it its lines
-        const label = `<span class="obtn"><span${chosen ? " hidden" : ""}>${fpEsc(fpT("outings_vote"))}</span><span${chosen ? "" : " hidden"}>${fpEsc(fpT("outings_in_vote"))}</span></span>`;
-        const vote = may ? this._btn("", `data-action="outing-vote" ${data} aria-pressed="${chosen}"${full ? " disabled" : ""}`, "acc", fpVoteIcon("bars", 16) + label) : "";
-        const calendar = seen.added.includes(o.id)
-          ? `<span class="in">${fpOutingIcon(FP_CALENDAR_ICONS.added, 18)}${fpEsc(fpT("outings_added"))}</span>`
-          : seen.can_add ? this._btn(fpT("outings_calendar"), `data-action="outing-add" ${data} aria-label="${fpEsc(fpT("outings_add"))}"${this._outAdding === o.id ? " disabled" : ""}`, "", fpOutingIcon(FP_CALENDAR_ICONS.add, 16)) : "";
+        const vote = this._voteButton(`data-action="outing-vote" ${data}`, this._outChoice(o));
+        const calendar = this._calendarButton(seen.added.includes(o.id), target || seen.can_add, `data-action="outing-add" ${data}`, this._outAdding === o.id);
         const title = /^https:\/\//.test(o.url) ? `<a href="${fpEsc(o.url)}" target="_blank" rel="noopener noreferrer">${fpEsc(o.title)}</a>` : `<b>${fpEsc(o.title)}</b>`;
         return `<div class="out" style="--c:var(--fp-${FP_OUTINGS_COLORS[o.kind] || "accent"})"><span class="vic">${fpOutingIcon(FP_OUTINGS_ICONS[o.kind] || FP_OUTINGS_ICONS.other, 22)}</span><span class="t">${title}<span class="small muted">${fpEsc(line)}</span></span>${vote || calendar ? `<span class="btns">${vote}${calendar}</span>` : ""}</div>`;
       })
@@ -174,6 +203,11 @@ Object.assign(FamilyPanel.prototype, {
   },
 
   async _outingAction(d) {
+    if (d.action === "event-settings") {
+      this._openTab("settings");
+      this.shadowRoot.querySelector('[data-setting="event_calendar"]')?.scrollIntoView?.({ block: "center" });
+      return true;
+    }
     if (!d.action?.startsWith("outing-")) return false;
     const now = Date.now();
     const o = this._outSeen()?.outings.find((x) => x.id === d.outing);
@@ -181,16 +215,20 @@ Object.assign(FamilyPanel.prototype, {
       this._outAll = true;
       this._render();
     } else if (d.action === "outing-vote" && o && this._outMayVote()) {
-      if (this._voteDraft) this._outToggle(o);
-      else this._outAsk(o, now);
-      this._render();
-      this.shadowRoot.querySelector(".card.vform")?.scrollIntoView?.({ block: "nearest" });
+      const option = (x) => ({ text: this._outChoice(x), at: Date.parse(x.start) });
+      if (this._voteDraft) this._voteToggle(option(o));
+      else {
+        const others = this._outShown(now).list.filter((x) => x.id !== o.id && !x.long_run);
+        this._voteWith(fpT("outings_question"), [o, ...others].map(option), now);
+      }
+      this._showVote();
     } else if (d.action === "outing-add" && o && !this._outAdding) {
+      const target = this._eventCalendar();
       this._outAdding = o.id;
       this._outError = null;
       this._render();
       try {
-        await this._hass.callService("sorties_france", "add_to_calendar", { event: o.id }, { entity_id: this._inv.outings });
+        await this._hass.callService("sorties_france", "add_to_calendar", { event: o.id, ...(target ? { calendar: target } : {}) }, { entity_id: this._inv.outings });
       } catch (err) {
         this._outError = fpT("outings_failed", { msg: err?.message || "" });
       }
@@ -199,21 +237,36 @@ Object.assign(FamilyPanel.prototype, {
     }
     return true;
   },
-  /** In the question being written: added to its first empty choice, or taken out. */
-  _outToggle(o) {
-    const { choices } = this._voteDraft;
-    const text = this._outChoice(o);
-    const at = choices.includes(text) ? choices.indexOf(text) : choices.findIndex((c) => !c.trim());
-    if (at >= 0) choices[at] = choices[at] === text ? "" : text;
+  _showVote() {
+    this._render();
+    this.shadowRoot.querySelector(".card.vform")?.scrollIntoView?.({ block: "nearest" });
   },
-  /** A new question with this outing and the next ones shown, to change before it is sent; answered before the first starts. */
-  _outAsk(o, now) {
-    const others = this._outShown(now).list.filter((x) => x.id !== o.id && !x.long_run);
-    const asked = [o, ...others].slice(0, FP_VOTE_CHOICES);
-    const first = Math.min(...asked.map((x) => Date.parse(x.start)).filter((t) => t > now), Number.POSITIVE_INFINITY);
-    const end = Math.max(now + 18e5, Math.min(fpVoteEnd(now), first - 36e5));
-    const choices = asked.map((x) => this._outChoice(x));
-    // An outing is longer than a film: one choice per line
-    this._voteDraft = { stacked: true, question: fpT("outings_question"), choices: [...choices, ...Array(FP_VOTE_CHOICES - choices.length).fill("")], end: fpLocalInput(end) };
+  /** In the question being written: added to its first empty choice, or taken out. */
+  _voteToggle({ text, at }) {
+    const { choices } = this._voteDraft;
+    const n = choices.includes(text) ? choices.indexOf(text) : choices.findIndex((c) => !c.trim());
+    if (n >= 0) this._voteChoice(n, choices[n] === text ? null : { text, at });
+  },
+  /** A choice changed, or emptied: the end follows the first start, unless it was set by hand. */
+  _voteChoice(n, option) {
+    const d = this._voteDraft;
+    d.choices[n] = option?.text || "";
+    if (option) d.starts = { ...d.starts, [option.text]: option.at };
+    if (d.starts && d.end === d.auto) d.end = d.auto = this._voteEndFor(d, Date.now());
+  },
+  /** At 20:00 or an hour before the first start; for one close to starting, half an hour at most, never after it. */
+  _voteEndFor(d, now) {
+    const first = Math.min(...d.choices.map((c) => d.starts[c]).filter((t) => t > now), Number.POSITIVE_INFINITY);
+    const end = Math.min(fpVoteEnd(now), first - 36e5);
+    return fpLocalInput(end >= now + 18e5 ? end : Math.max(now + FP_VOTE_LEAST, Math.min(now + 18e5, first)));
+  },
+  /** A new question with this choice and the next ones that leave the time to vote, to change before it is sent. */
+  _voteWith(question, [picked, ...others], now) {
+    const asked = [picked, ...others.filter((x) => x.at >= now + FP_VOTE_AHEAD)].slice(0, FP_VOTE_CHOICES);
+    const choices = [...asked.map((x) => x.text), ...Array(FP_VOTE_CHOICES - asked.length).fill("")];
+    const starts = Object.fromEntries(asked.map((x) => [x.text, x.at]));
+    const end = this._voteEndFor({ choices, starts }, now);
+    // They are long: one choice per line
+    this._voteDraft = { stacked: true, question, choices, starts, end, auto: end };
   },
 });

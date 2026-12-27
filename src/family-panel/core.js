@@ -11,7 +11,7 @@
  * English is built in; the other languages are loaded on demand from /family_panel/i18n/<lang>.json.
  */
 
-export const FAMILY_PANEL_VERSION = "2.7.1";
+export const FAMILY_PANEL_VERSION = "2.8.0";
 export const FP_TABS = ["today", "school", "library", "agenda", "meals", "chores", "screens", "settings"];
 export const FP_ACCENT = "#7c4ddb";
 // One colour per calendar, in order, for the agenda and the timeline
@@ -288,6 +288,26 @@ export const FP_EN = {
   outings_from: "From {a} years",
   outings_ages: "{a} to {b} years",
   outings_failed: "Home Assistant refused: {msg}",
+  outings_view: "Outings",
+  outings_home: "This weekend and at the cinema",
+  outings_count: "Outings: {n}",
+  cinema_count: "Films: {n}",
+  cinema_title: "At the cinema",
+  film_close: "Close",
+  film_directed_by: "Directed by {name}",
+  film_synopsis: "Synopsis",
+  film_cast: "Cast",
+  film_trailer: "Trailer",
+  film_page: "Film page",
+  film_showings: "Showings",
+  film_prices: "Prices",
+  film_like: "Add {name} to your favourites",
+  film_unlike: "Remove {name} from your favourites",
+  film_not_that_day: "No showing that day",
+  cinema_question: "Which film shall we see?",
+  event_calendar: "Calendar for outings and films",
+  event_calendar_none: "Not chosen",
+  event_calendar_hint: "Where the Calendar button of Today adds them.",
 };
 
 /** HTML-escaped text, for every value written into the panel. */
@@ -347,13 +367,14 @@ const fpHour12 = (hass) => {
   if (f === "24") return false;
   return undefined;
 };
-export const fpTime = (hass, v) => {
+// `zone`: in the time of that place, else the one of the browser
+export const fpTime = (hass, v, zone) => {
   const t = typeof v === "number" ? v : Date.parse(v);
   if (Number.isNaN(t)) return "";
   const h12 = fpHour12(hass);
-  return new Intl.DateTimeFormat(fpLang(hass), { hour: h12 ? "numeric" : "2-digit", minute: "2-digit", hour12: h12 }).format(t);
+  return new Intl.DateTimeFormat(fpLang(hass), { hour: h12 ? "numeric" : "2-digit", minute: "2-digit", hour12: h12, timeZone: zone }).format(t);
 };
-export const fpWeekday = (hass, v, style = "long") => new Intl.DateTimeFormat(fpLang(hass), { weekday: style }).format(new Date(v));
+export const fpWeekday = (hass, v, style = "long", zone = undefined) => new Intl.DateTimeFormat(fpLang(hass), { weekday: style, timeZone: zone }).format(new Date(v));
 export const fpDate = (hass, v, opts = { day: "numeric", month: "long" }) => new Intl.DateTimeFormat(fpLang(hass), opts).format(new Date(v));
 /** Minutes as "1 h 10" or "45 min". */
 export const fpMinutes = (m) => {

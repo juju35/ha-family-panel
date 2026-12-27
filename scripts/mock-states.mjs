@@ -25,6 +25,8 @@ const loanOf = ([title, , n, author], i) => ({ title, author, due_date: day(n), 
 
 export const inventory = {
   outings: "calendar.sorties_outings",
+  cinema: "sensor.lantern_movies",
+  event_calendar: "calendar.family",
   children: [
     {
       id: "alex",
@@ -99,7 +101,7 @@ export const inventory = {
   saint: "sensor.saint_of_the_day",
   workday: "binary_sensor.workday_tomorrow",
   mealie: ["mealie_entry"],
-  settings: { admin_only: false, illustration_theme: "auto" },
+  settings: { admin_only: false, illustration_theme: "auto", event_calendar: "calendar.family" },
 };
 
 export const states = Object.fromEntries(
@@ -224,8 +226,8 @@ export const states = Object.fromEntries(
     st("sensor.noe_blocked_apps", 3),
     st("switch.noe_lock", "off"),
     st("button.noe_add_bonus", "unknown"),
-    st("calendar.activities", "off", { friendly_name: "Activities" }),
-    st("calendar.family", "off", { friendly_name: "Family" }),
+    st("calendar.activities", "off", { friendly_name: "Activities", supported_features: 1 }),
+    st("calendar.family", "off", { friendly_name: "Family", supported_features: 1 }),
     st("calendar.school_events", "off", { friendly_name: "School" }),
     st("calendar.mealie_lunch", "off", { friendly_name: "Mealie Lunch" }),
     st("calendar.mealie_dinner", "off", { friendly_name: "Mealie Dinner" }),
@@ -503,7 +505,53 @@ export const outings = {
   ],
 };
 /** Home Assistant's connection, as far as the vote and the outings need it: `push` sends another answer of the vote. */
-export const voteConnection = (seen, out = null) => {
+// Their posters, drawn: a colour, a moon and a hill
+const COLOURS = { fox: ["#f0a35c", "#fff1cf", "#8c4a2f"], orbit: ["#1b2a52", "#f3e3b3", "#4a5fa8"], bakery: ["#cfe3ee", "#ffffff", "#7d9db3"] };
+export const poster = (id) => {
+  const [sky, moon, hill] = COLOURS[id] || ["#1c2f4a", "#d9e4f0", "#35506f"];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300"><rect width="200" height="300" fill="${sky}"/><circle cx="135" cy="85" r="32" fill="${moon}"/><path d="M0 215Q55 165 110 210T200 205V300H0Z" fill="${hill}"/></svg>`;
+};
+// The films of two invented cinemas, today and on Saturday; one showing after midnight, on the evening before
+const show = (date, time, version = "VF") => ({ start: `${date}T${time}:00`, version, url: `https://cinema.example/book/${date}-${time.replace(":", "")}` });
+const film = (id, title, runtime, genres, shows) => ({
+  id,
+  title,
+  poster: `https://cinema.example/${id}.svg`,
+  synopsis: `${title}: an invented film for the captures, with an invented story.`,
+  director: "Robin Sample",
+  runtime,
+  genres: genres.join(", "),
+  allocine_rating: 3.9,
+  // One with nearly all a sheet can show
+  ...(id === "fox" ? { original_title: "Le Renard et le Phare", countries: "France", release_date: "2026-11-18", cast: "Lou Example, Max Neutral", imdb_rating: 7.4 } : {}),
+  shows,
+});
+export const cinemas = {
+  zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  cinemas: [
+    {
+      code: "P0001",
+      entity_id: "sensor.lantern_movies",
+      name: "The Lantern",
+      city: "Sampletown",
+      km: 2,
+      days: {
+        "2026-11-26": [
+          film("fox", "The Fox and the Lighthouse", 92, ["Animation", "Family"], [show("2026-11-26", "14:00"), show("2026-11-26", "18:15"), show("2026-11-26", "20:30")]),
+          film("orbit", "Orbit Nine", 131, ["Science fiction"], [show("2026-11-26", "20:45"), show("2026-11-26", "21:15", "VO")]),
+          film("bakery", "A Bakery in Winter", null, ["Comedy"], [show("2026-11-26", "19:00")]),
+          film("night", "Night Train", 110, ["Thriller"], [show("2026-11-27", "00:10")]),
+          film("over", "The Morning Post", 95, ["Drama"], [show("2026-11-26", "11:00")]),
+        ],
+        "2026-11-28": [film("fox", "The Fox and the Lighthouse", 92, ["Animation", "Family"], [show("2026-11-28", "14:00"), show("2026-11-28", "16:30")])],
+        "2026-12-09": [film("later", "Next Month", 100, [], [show("2026-12-09", "20:00")])],
+      },
+    },
+    { code: "P0002", entity_id: "sensor.harbour_movies", name: "Harbour Cinema", city: "Sampletown", km: 5, days: { "2026-11-27": [film("orbit", "Orbit Nine", 131, ["Science fiction"], [show("2026-11-27", "20:00")])] } },
+    { code: "P0003", entity_id: "sensor.closed_movies", name: "Closed", city: "Sampletown", km: 9, days: null },
+  ],
+};
+export const voteConnection = (seen, out = null, films = null) => {
   const connection = {
     subscriptions: 0,
     push: () => {},
@@ -514,6 +562,13 @@ export const voteConnection = (seen, out = null) => {
         connection.outings = (connection.outings || 0) + 1;
         callback(out);
         return () => connection.outings--;
+      }
+      if (message.type === "cinema_showtimes/subscribe") {
+        if (!films) throw { code: "unknown_command" };
+        connection.pushFilms = callback;
+        connection.films = (connection.films || 0) + 1;
+        callback(films);
+        return () => connection.films--;
       }
       connection.subscriptions++;
       connection.push = callback;

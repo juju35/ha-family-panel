@@ -1,7 +1,7 @@
 """Constants for the Family Panel integration."""
 
 DOMAIN = "family_panel"
-VERSION = "2.7.1"
+VERSION = "2.8.0"
 
 # Files served by the integration, and the sidebar panel (its own path, not /family_panel, so the frontend's panel
 # route never shadows the files)
@@ -23,6 +23,8 @@ WASTE_PLATFORMS = ("waste_collection_schedule",)
 SAINT_PLATFORM = "saint_of_the_day"
 # The outings around home, as a calendar: they have their own card on Today
 OUTINGS_PLATFORM = "sorties_france"
+# What is on at the cinema: its card follows the integration's own subscription
+CINEMA_PLATFORM = "cinema_showtimes"
 WORKDAY_PLATFORM = "workday"
 
 # Sources picked in the options (entity lists); left empty, the panel finds them by integration
@@ -42,8 +44,11 @@ THEMES = ("auto", "day", "night")
 # The header on phones: "normal" (90 px) or "tall" (118 px, the scene under the title)
 CONF_PHONE_HEADER = "phone_header"
 PHONE_HEADERS = ("normal", "tall")
+# The calendar the outings and the films are added to; empty: not chosen
+CONF_EVENT_CALENDAR = "event_calendar"
 DEFAULTS = {
     CONF_ADMIN_ONLY: False,
     CONF_ILLUSTRATION_THEME: "auto",
     CONF_PHONE_HEADER: "normal",
+    CONF_EVENT_CALENDAR: "",
 }

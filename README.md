@@ -25,7 +25,8 @@ Home Assistant integration that adds a **Family** panel to the sidebar: the chil
 - **Illustrated top bar**, one picture per tab drawn from your data, by day with a light theme and by night with a dark one: the house, the family, the bins with their next collection and the time of the first lesson; the school's front with the homework left; the library bus with the pile of books on loan and the next one to return; the week's planner; the kitchen and tonight's dish; the laundry and its star chart, a row per person; the children's living room and the hourglass of the time left; the hall with a key per member. Today shows what needs handling (green when all is good), the date and whether there is school tomorrow; the other tabs their name with their own result (to sign, overdue, left to do, time left…) and what comes next, and a round **Refresh** button; text tabs under it, the active one underlined. Scrolling down folds the bar and the tabs into one sticky bar with the tabs as icon pills
 - **Today**: tomorrow in big (school and the first lesson, or no school), one line per child with their first and last lesson and the canceled ones, tonight's bins, the name day and the birthdays; **To handle**, one list with its action — an overdue chore or homework due tomorrow to tick off, a word of the liaison book to **Sign**, unread school messages to **Read**, a screen time limit reached to extend by **+15 min**; **Who's home** (zone, since when, distance and direction from Proximity, phone battery); tonight's dinner with its servings; the day's events and the next countdowns
 - **Family vote**, on Today: ask the family a question with two or three choices and an end time; each choice is a bar with the faces of who picked it, then the winner stays for a day. On their own phone, everyone votes for themselves; on a tablet shared by the house, tap your face first. One question at a time, kept across restarts; whoever asked it, or an administrator, can end it early
-- **This weekend's outings**, on Today, with [Sorties France](https://github.com/juju35/ha-sorties-france): three events around home, those for children first, one of each day in turn. **Put to a vote** fills in the family's question with them; **Calendar** adds one to your calendar.
+- **This weekend's outings**, in Today's **Outings** view, with [Sorties France](https://github.com/juju35/ha-sorties-france): three events around home, those for children first, one of each day in turn. **Put to a vote** fills in the family's question with them; **Calendar** adds one to your calendar.
+- **At the cinema**, in the same view, with [Cinema Showtimes](https://github.com/juju35/ha-cinema-showtimes): the films of the day at your cinemas, by next showing. Pick a day and a time, then **Put to a vote** or **Calendar**, as for the outings. Tap a film for its sheet on the whole screen, the same as on the cinema's own cards.
 - **School**, per child: average with the class's, homework, new grades, absences (not justified), late arrivals and unread news; today's and the next school day's **timetable**, styled like the Pronote and Skolengo cards — each lesson with its subject's colour (Pronote's and Skolengo's own, else one colour per subject name for the other integrations), a red badge on a canceled lesson, an orange one with the reason on a changed one, a green **Now** on the lesson going on, tests and outings; **homework** by due day, each with its subject's colour dot, ticked off through ENT ONE's notebooks, and the liaison book's words to sign; the latest **grades** with the class average, min and max, averages per subject with the class marker, and the past **periods** (terms, semesters); absences, late arrivals and punishments; the canteen's next lunch and the school's news. Only the cards the child's integration feeds are shown
 - **Library** (shown once a library is found): a bookcase with one compartment per child, each book's spine with its return date and a red bookmark when overdue, yellow when due within three days; what goes back first, the later returns by date, the reservations with their pick-up date or place in the queue. **Renew** where the library integration allows it; with a to-do list per child instead, **Add a book** with its return date and **Returned** to tick it off. The books overdue or due soon also show in **To handle**
 - **Agenda**: the family calendars over a week, one colour per calendar, with previous / today / next
@@ -66,6 +67,7 @@ Only the academy or holiday region and year are requested. Successful responses 
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/.github/assets/logo-waste-collection.png" alt="" height="32"> | [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule) | Today: the bin to put out tonight |
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/.github/assets/logo-saint.png" alt="" height="32"> | [Saint of the day](https://github.com/juju35/ha-saint-of-the-day) | Today: the name day |
 | | [Sorties France](https://github.com/juju35/ha-sorties-france) | Today: the public events of the weekend around home (France) |
+| | [Cinema Showtimes](https://github.com/juju35/ha-cinema-showtimes) | Today: the films and their showings at the cinemas followed |
 | | [Danske Biblioteker](https://github.com/PTST/DanskeBiblioteker-HomeAssistant) | Library: loans, reservations and renewal (Denmark) |
 | | [Bibliotheek.be](https://github.com/myTselection/bibliotheek_be) | Library: loans and renewal (Flanders) |
 | | [OMNIS](https://github.com/TheUndefined/omnis-ha) | Library: loans and renewal (Poland) |
@@ -121,7 +123,7 @@ The sources are found by integration: the children from the school integrations 
 | Waste collections | `sensor`, `calendar` | Waste Collection Schedule |
 | Countdowns | `sensor`, `calendar`, `input_datetime` | None |
 
-The panel's own settings (header picture, header on phones, administrators only) are in its **Settings** tab, for administrators.
+The panel's own settings (header picture, header on phones, calendar for outings and films, administrators only) are in its **Settings** tab, for administrators.
 
 ## Panel
 
@@ -134,8 +136,11 @@ The **Family** entry of the sidebar, at `/family`. Every user sees it, unless **
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-vote-tablet.png" alt="Family vote on a shared tablet" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-vote-tablet-dark.png" alt="Family vote on a shared tablet dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-vote-result.png" alt="Result of the vote" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-vote-result-dark.png" alt="Result of the vote dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-vote-ask.png" alt="Asking the family a question" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-vote-ask-dark.png" alt="Asking the family a question dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-outings-view.png" alt="Outings view" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-outings-view-dark.png" alt="Outings view, dark theme" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-outings.png" alt="This weekend's outings" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-outings-dark.png" alt="This weekend's outings, dark theme" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-outings-vote.png" alt="Outings put to the vote" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-outings-vote-dark.png" alt="Outings put to the vote, dark theme" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-cinema.png" alt="What is on at the cinema" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-cinema-dark.png" alt="What is on at the cinema, dark theme" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-film.png" alt="Sheet of a film" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-film-dark.png" alt="Sheet of a film, dark theme" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-school.png" alt="School tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-school-dark.png" alt="School tab dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-library.png" alt="Library tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-library-dark.png" alt="Library tab dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-library-todo.png" alt="Library tab with to-do lists" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-family-panel/main/screenshots/panel-library-todo-dark.png" alt="Library tab with to-do lists dark" width="400"> |
@@ -168,11 +173,22 @@ The question is kept by the integration itself, no helper to create. The voters 
 
 ### This weekend's outings
 
-Shown when [Sorties France](https://github.com/juju35/ha-sorties-france) is set up; the types, the interests, the distance and the calendar to add to are chosen in **its** options.
+In the **Outings** view of Today, with the cinema; the overview keeps one line that opens it. The family's question is on both: it is written in this view and shows on the overview once asked.
+
+Shown when [Sorties France](https://github.com/juju35/ha-sorties-france) is set up; the types, the interests and the distance are chosen in **its** options.
 
 - **Put to a vote** opens the question with this outing and the next ones; tap the others to add or remove them, change the texts, then ask. The question ends at 20:00, or an hour before the first of these outings. The button is hidden while a question is running, and with fewer than two family members.
-- **Calendar** adds the outing to the calendar chosen in Sorties France, with the rights of the user who taps. Without a calendar chosen there, the button is hidden.
+- **Calendar** adds the outing at once, no vote needed, to the **Calendar for outings and films** of the panel's Settings tab, else to the one chosen in Sorties France, with the rights of the user who taps. With neither, the button opens the setting for an administrator and is hidden for the others.
 - The calendar of the outings is left out of the Agenda tab, which it would fill; pick it in the panel's options to have it there too.
+
+### At the cinema
+
+Shown when [Cinema Showtimes](https://github.com/juju35/ha-cinema-showtimes) is set up; the cinemas are chosen in **its** options. The panel reads what the integration already holds: it asks the cinemas nothing.
+
+- One cinema and one day at a time, over the coming week; showings already begun are left out.
+- A tap on a film opens its sheet: picture, ratings, synopsis, and its showings day by day in every cinema, each opening the booking. The favourite cinemas (the heart) are shared with the cinema's own cards and come first.
+- **Put to a vote** opens the question with this showing and those of the next films. Only showings that leave an hour and a half to vote are filled in; each choice names its cinema and its version. Picking another time for a film in the question changes it there too, and the end follows.
+- **Calendar** creates an event with the film's length (two hours when it is not known), the cinema, the version and the booking link in the calendar chosen in the Settings tab. **In the calendar** shows for an event of the same name at the same time.
 
 ## Development
 

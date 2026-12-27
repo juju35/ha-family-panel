@@ -295,3 +295,10 @@ async def test_the_outings_have_their_card_not_the_agenda(hass: HomeAssistant):
     assert (inv["outings"], inv["calendars"]) == (entity, ["calendar.family"])
     # Picked on purpose, they are in the agenda too
     assert async_inventory(hass, {"calendars": [entity]})["calendars"] == [entity]
+
+
+async def test_the_cinemas_are_found(hass: HomeAssistant):
+    assert async_inventory(hass, {})["cinema"] is None
+    entry, cinema = _device(hass, "cinema_showtimes", "The Lantern")
+    entity = _entity(hass, entry, cinema, "sensor", "cinema_showtimes", "P0001_movies", "movies").entity_id
+    assert async_inventory(hass, {})["cinema"] == entity
