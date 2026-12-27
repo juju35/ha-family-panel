@@ -217,22 +217,26 @@ Object.assign(FamilyPanel.prototype, {
    */
   _toggleLiked(code) {
     const on = !this._liked?.has(code);
+    const change = (codes) => [...codes.filter((c) => c !== code), ...(on ? [code] : [])];
     const show = (codes) => {
       this._liked = new Set(codes);
       this._refresh();
     };
-    const change = (codes) => (on ? [...codes.filter((c) => c !== code), code] : codes.filter((c) => c !== code));
-    const before = [...(this._liked || [])];
-    show(change(before));
+    const shown = [...(this._liked || [])];
+    // What Home Assistant holds, as last known: shown again once every change is answered
+    if (!this._likings) this._likedKept = shown;
+    this._likings = (this._likings || 0) + 1;
+    show(change(shown));
     this._liking = Promise.resolve(this._liking).then(async () => {
       try {
         const { value } = await this._hass.callWS({ type: "frontend/get_user_data", key: FP_FILM_FAVORITES });
         const favorites = change(Array.isArray(value?.favorites) ? value.favorites : []);
         await this._hass.callWS({ type: "frontend/set_user_data", key: FP_FILM_FAVORITES, value: { ...value, favorites } });
-        show(favorites);
+        this._likedKept = favorites;
       } catch (_e) {
-        show(before);
+        /* refused: what is kept stays */
       }
+      if (!--this._likings) show(this._likedKept);
     });
     return this._liking;
   },

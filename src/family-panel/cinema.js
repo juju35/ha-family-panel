@@ -81,9 +81,11 @@ Object.assign(FamilyPanel.prototype, {
   /** Whether a showing is in the calendar: an event of the same name at the same time, in this cinema when it says where, its version told by its first line. */
   _cineAdded(film, show, cinema) {
     const at = Date.parse(show.start);
+    // Its whole name: « Rex » is not « Rex Studio »
+    const here = ({ location: where }) => !where || where === cinema.name || where.startsWith(`${cinema.name},`);
     const twin = film.shows.some((s) => s !== show && Date.parse(s.start) === at);
     return !!this._planned?.some(
-      ([, ev]) => ev.summary === film.title && Date.parse(ev.start?.dateTime ?? "") === at && (!ev.location || ev.location.includes(cinema.name)) && (!twin || String(ev.description || "").split("\n")[0] === show.version),
+      ([, ev]) => ev.summary === film.title && Date.parse(ev.start?.dateTime ?? "") === at && here(ev) && (!twin || String(ev.description || "").split("\n")[0] === show.version),
     );
   },
 

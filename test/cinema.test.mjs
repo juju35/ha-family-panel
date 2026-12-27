@@ -264,7 +264,7 @@ test("a question begun empty follows the film put in it; its end set by hand sta
 
 test("the same film at the same time in two cinemas: only the one in the calendar is ticked", at(NOW, async () => {
   const day = { "2026-11-26": [{ id: "f", title: "Film", shows: [{ start: "2026-11-26T20:00:00", version: "VF" }] }] };
-  const films = { zone: cinemas.zone, cinemas: [{ code: "a", name: "Harbour Cinema", days: day }, { code: "b", name: "The Lantern", days: day }] };
+  const films = { zone: cinemas.zone, cinemas: [{ code: "a", name: "The", days: day }, { code: "b", name: "The Lantern", days: day }] };
   const { el, card } = await open({ films, planned: [{ summary: "Film", start: { dateTime: "2026-11-26T20:00:00" }, location: "The Lantern, Sampletown" }] });
   assert.doesNotMatch(card(), /class="in"/);
   el._cineAt = { cinema: "b" };
@@ -300,4 +300,8 @@ test("the favourites: saved over the list just read, never over one that cannot 
   await el._toggleLiked("P0001");
   assert.ok(el._liked.has("P0001"), "shown as saved");
   assert.equal(saved.favorites.length, 4);
+  // Two at once, both refused: neither stays
+  el._toggleLiked("new1");
+  await el._toggleLiked("new2");
+  assert.deepEqual([...el._liked], saved.favorites);
 }));
