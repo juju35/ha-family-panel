@@ -27,6 +27,7 @@ import { HD_STYLE, hdHeader } from "./header.js";
 import { FP_PHONE_CSS, fpPhoneWatch } from "./phone.js";
 import { FP_FAMILY_LINK_SVG, fpDevice } from "./scene.js";
 import { fpVote } from "./vote.js";
+import { rcMorph } from "./in-place-redraw.js";
 
 // Contrast (ha-* charter: soft-shadowed cards): the cards stand out from the page and their rows from the cards, in a
 // light theme (deeper soft shadow, rows tinted from the text colour) as in a dark one (cards raised a step with a thin
@@ -376,7 +377,7 @@ export class FamilyPanel extends HTMLElement {
     } catch (_e) {
       this._inv = null;
       this._drawn = null;
-      this.shadowRoot.innerHTML = `<style>${FamilyPanel.STYLE}${HD_STYLE}${FP_PHONE_CSS}</style><main><div class="card note">${fpEsc(fpT("failed"))}</div></main>`;
+      rcMorph(this.shadowRoot, `<style>${FamilyPanel.STYLE}${HD_STYLE}${FP_PHONE_CSS}</style><main><div class="card note">${fpEsc(fpT("failed"))}</div></main>`);
       return;
     }
     this._render();
@@ -537,7 +538,7 @@ export class FamilyPanel extends HTMLElement {
     this._drawn = html;
     this._fold?.detach();
     const slid = this.shadowRoot.querySelector(".tabs")?.scrollLeft;
-    this.shadowRoot.innerHTML = html;
+    rcMorph(this.shadowRoot, html);
     // The tabs stay where they were slid; another one chosen is brought into sight
     const bar = this.shadowRoot.querySelector(".tabs");
     const active = bar?.querySelector(".active");

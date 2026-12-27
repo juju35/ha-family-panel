@@ -174,6 +174,8 @@ export function fpFold(host, o) {
   return {
     detach() {
       io?.disconnect();
+      // Its own nodes go: the page is then written in place, without them.
+      for (const node of [style, sense, fold]) node.remove();
       host.removeAttribute("pf-folded");
     },
   };
