@@ -79,6 +79,8 @@ This builds on other Home Assistant integrations, so keep the `## Supported inte
 - `src/family-panel/cinema.js`: the **Outings** tab and the films, over `cinema_showtimes/subscribe`; nothing is asked of the cinemas from here. `film-sheet.js` is the sheet of a film, the same as on the cards of ha-cinema-showtimes (the owner's choice, Dec. 2026: a dialog on the whole screen); a change there is made here too. While it is open the panel is not drawn.
 - `custom_components/family_panel/discovery.py` finds the sources by integration platform (school, Family Link, meals, shopping, chores, waste, outings, saint, workday); the integration's options override each list.
 - Tests evaluate the bundle (`test/load.mjs`), not a source file; mock data for the tests and the screenshots lives in `scripts/mock-states.mjs` (neutral names only).
+- The release adds a `.gz` next to each JavaScript file: Home Assistant serves it in the file's place. Replacing a file of an
+  installed release by hand means removing its `.gz` too.
 
 ## Translations
 - English is the source. Keep every language in sync when a user-facing string changes.
