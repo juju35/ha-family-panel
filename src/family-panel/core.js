@@ -11,7 +11,7 @@
  * English is built in; the other languages are loaded on demand from /family_panel/i18n/<lang>.json.
  */
 
-export const FAMILY_PANEL_VERSION = "2.9.2";
+export const FAMILY_PANEL_VERSION = "2.9.3";
 // Every day first, then the weekend, then what is looked at now and then
 export const FP_TABS = ["today", "agenda", "school", "meals", "chores", "outings", "library", "screens", "settings"];
 export const FP_ACCENT = "#7c4ddb";
